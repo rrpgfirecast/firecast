@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMAnotacoes" align="client" theme="light" margins="{top=1}">
+<scrollBox align="client">
+<rectangle name="fundoanotacoes" left="0" top="0" width="1320" height="1560" color="#e3e1dc" strokeSize="0">
+<image left="0" top="0" width="1320" height="1560" src="images/bg_anotacoes.jpg" style="stretch" optimize="true" hitTest="false"/>
+<textEditor name="txanotacoes1" left="40" top="176" width="1241" height="497" field="notas_diario" transparent="true" fontSize="14.4" fontColor="#161616"/>
+<textEditor name="txanotacoes2" left="40" top="762" width="605" height="317" field="notas_missoes" transparent="true" fontSize="14.4" fontColor="#161616"/>
+<textEditor name="txanotacoes3" left="676" top="762" width="605" height="317" field="notas_pistas" transparent="true" fontSize="14.4" fontColor="#161616"/>
+<textEditor name="txanotacoes4" left="40" top="1158" width="605" height="353" field="notas_lugares" transparent="true" fontSize="14.4" fontColor="#161616"/>
+<textEditor name="txanotacoes5" left="676" top="1158" width="605" height="353" field="notas_pessoas" transparent="true" fontSize="14.4" fontColor="#161616"/>
+</rectangle>
+</scrollBox>
+
+</form>

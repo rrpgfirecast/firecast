@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMHabilidades" align="client" theme="light" margins="{top=1}">
+<scrollBox align="client">
+<rectangle name="fundohabilidades" left="0" top="0" width="1320" height="1680" color="#e3e1dc" strokeSize="0">
+<image left="0" top="0" width="1320" height="1680" src="images/bg_habilidades.jpg" style="stretch" optimize="true" hitTest="false"/>
+<label name="cbhabilidades1" left="42" top="197" width="358" height="38" field="hab_fonte" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckhabilidades2" left="36" top="197" width="384" height="38" hitTest="true" cursor="handPoint" hint="Clique para escolher: Fonte da habilidade">
+<event name="onClick">ZM.escolher(self, sheet, &quot;hab_fonte&quot;, &quot;Fonte da habilidade&quot;, ZM.fontesDaClasse(sheet), function() sheet.hab_escolha = &quot;&quot;; sheet.hab_previa = &quot;&quot;; end);</event>
+</layout>
+<label name="cbHabEscolha" left="444" top="197" width="406" height="38" field="hab_escolha" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckhabilidades3" left="438" top="197" width="432" height="38" hitTest="true" cursor="handPoint" hint="Clique para escolher: Habilidade">
+<event name="onClick">ZM.escolher(self, sheet, &quot;hab_escolha&quot;, &quot;Habilidade&quot;, ZM.habilidadesDaFonte(sheet.hab_fonte, sheet), function() ZM.previaHabilidade(sheet); end);</event>
+</layout>
+<layout name="ckhabilidades4" left="888" top="197" width="192" height="38" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.adicionarHabilidade(self, sheet);</event>
+</layout>
+<layout name="ckhabilidades5" left="1092" top="197" width="192" height="38" hitTest="true" cursor="handPoint" hint="Adiciona tudo a que o personagem tem direito pela classe, trilha, origem e NSA, e avisa o que ainda falta escolher.">
+<event name="onClick">ZM.habilidadesPorNSA(self, sheet);</event>
+</layout>
+<label name="lbhabilidades6" left="48" top="254" width="1224" height="86" field="hab_previa" fontSize="12.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<recordList name="rclHab" left="36" top="408" width="1248" height="1248" field="habilidades" templateForm="frmZMHab" autoHeight="false" layout="vertical" minQt="0" selectable="false"/>
+</rectangle>
+</scrollBox>
+
+</form>

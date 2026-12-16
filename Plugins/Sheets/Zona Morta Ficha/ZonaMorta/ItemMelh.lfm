@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMMelh" height="48" width="1248" margins="{top=1, bottom=2}" theme="light">
+<script><![CDATA[
+local ZM
+do
+    local ok, m = pcall(require, "ZM.lua")
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "/ZM.lua") end
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "ZonaMorta/ZM.lua") end
+    if ok and type(m) == "table" then ZM = m else error("Zona Morta: não achei ZM.lua") end
+end
+]]></script>
+<image left="0" top="0" width="1248" height="48" src="images/bg_it_melh.jpg" style="stretch" optimize="true" hitTest="false"/>
+<imageCheckBox name="icit_melh1" left="17" top="10" width="29" height="29" field="pronta" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Marque quando a melhoria estiver construída (a DA conta sozinha)."></imageCheckBox>
+<edit name="edit_melh2" left="96" top="5" width="360" height="38" field="nome" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_melh3" left="468" top="8" width="72" height="31" field="pecas" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_melh4" left="552" top="8" width="72" height="31" field="dias" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<label name="lbit_melh5" left="636" top="2" width="571" height="43" field="efeito" fontSize="11.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="true" textTrimming="word"/>
+<layout name="ckit_melh6" left="1214" top="10" width="26" height="29" hitTest="true" cursor="handPoint" hint="Apagar">
+<event name="onClick">ZM.apagar(sheet);</event>
+</layout>
+<dataLink fields="{'pronta'}">
+<event name="onUserChange">ZM.recalc(ZM.raiz(sheet));</event>
+</dataLink>
+</form>

@@ -1,0 +1,35 @@
+ZONA MORTA 1.2 — FICHA DE SOBREVIVENTE PARA FIRECAST
+=====================================================
+
+COMO INSTALAR
+1. Instale o RDK (kit de desenvolvimento do Firecast) no Windows.
+2. Dê dois cliques em "compilar e instalar.bat" (roda "rdk i" nesta pasta).
+3. No Firecast, crie uma ficha nova e escolha "Zona Morta 1.2 — Ficha de Sobrevivente".
+   As fichas que já existem continuam funcionando (mesmo tipo de dado).
+Se o compilador mostrar algum erro, copie a mensagem e mande para correção.
+
+ABAS
+- Ficha: identidade, NSA (botão Subir), origem (marca e troca as perícias sozinha),
+  classe (inclui Mundano), atributos e perícias com rolagem por clique, PV/PE/Saúde,
+  Defesa, deslocamento, carga, condições ativas, retrato, ações rápidas e armas
+  (Atacar / Dano / Supressão, com empunhadura, ágil, alcance em metros e arma suja).
+- Combate: ferimentos por região, ferimento grave (tabela 7.1), proteção e RD
+  (RD gasta e Remendar), condições de ferimento.
+- Saúde: contágio, estresse, estágios, recuperação, doenças, Kuru e o corpo no dia a dia
+  (fome, sede, sono, vício, higiene, botão Fim do dia).
+- Condições: todas as condições com o que faz e quando acaba; perigos por turno
+  (Início do turno, Estabilizar, Fim da cena, veneno, fogo, fumaça e queda).
+- Habilidades: escolha a fonte (só as que a classe pode pegar) e a habilidade;
+  o botão "Pelo NSA" põe tudo a que o personagem tem direito e diz o que falta escolher.
+- Inventário: cartuchos, carga, itens à mão (2, ou 3 com cinto tático), catálogo do
+  livro, mochila, materiais e fabricação. Vestir proteção pelo inventário: apagar o
+  item tira a proteção.
+- Grupo e abrigo: reputação, abrigo, melhorias, ataque, Alerta e população do abrigo
+  (moradores, trabalhos, rações e moral, botão Fechar a semana).
+- Veículos e animais, Sobrevivente e Anotações.
+
+DICAS
+- Os campos de escolha abrem uma lista ao clicar: girar a roda do mouse não muda nada.
+- "DT do teste" (Ficha) faz o chat dizer PASSOU/FALHOU em qualquer teste.
+- "Def. do alvo" faz o ataque dizer se acertou.
+- Clique no grau de TREINO de uma perícia para alternar: — / Treinado / Veterano / Expert.

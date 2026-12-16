@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMSaude" align="client" theme="light" margins="{top=1}">
+<scrollBox align="client">
+<rectangle name="fundosaude" left="0" top="0" width="1320" height="1812" color="#e3e1dc" strokeSize="0">
+<image left="0" top="0" width="1320" height="1812" src="images/bg_saude.jpg" style="stretch" optimize="true" hitTest="false"/>
+<label name="lbsaude1" left="36" top="197" width="240" height="96" field="sa_atual" fontSize="76.8" fontColor="#f0eee9" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbsaude2" left="36" top="310" width="240" height="43" field="sa_max" fontSize="31.2" fontColor="#b5b1a8" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<edit name="edsaude3" left="552" top="185" width="96" height="38" field="sa_contagio" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edsaude4" left="552" top="230" width="96" height="38" field="sa_estresse" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edsaude5" left="552" top="276" width="96" height="38" field="sa_sequela" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edsaude6" left="552" top="322" width="96" height="38" field="sa_bonus" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<label name="lbsaude7" left="36" top="372" width="612" height="26" field="sa_estagio" fontSize="18" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbsaude8" left="36" top="398" width="612" height="43" field="sa_efeito" fontSize="12" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<label name="lbsaude9" left="36" top="466" width="26" height="38" field="sa_mk_1" fontSize="19.2" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbsaude10" left="36" top="506" width="26" height="38" field="sa_mk_2" fontSize="19.2" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbsaude11" left="36" top="547" width="26" height="38" field="sa_mk_3" fontSize="19.2" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbsaude12" left="36" top="588" width="26" height="38" field="sa_mk_4" fontSize="19.2" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbsaude13" left="36" top="629" width="26" height="38" field="sa_mk_5" fontSize="19.2" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbsaude14" left="36" top="670" width="26" height="38" field="sa_mk_6" fontSize="19.2" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbsaude15" left="43" top="737" width="598" height="48" field="sa_marca" fontSize="12" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<label name="cbsaude16" left="678" top="197" width="370" height="36" field="sa_fonte" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="cksaude17" left="672" top="197" width="396" height="36" hitTest="true" cursor="handPoint" hint="Clique para escolher: Fonte de exposição">
+<event name="onClick">ZM.escolher(self, sheet, &quot;sa_fonte&quot;, &quot;Fonte de exposição&quot;, {&#x27;Garras de infectado comum&#x27;, &#x27;Mordida de infectado&#x27;, &#x27;Fluido infectado em ferida aberta&#x27;, &#x27;Água ou comida contaminada&#x27;, &#x27;Área contaminada (esporos), por turno&#x27;, &#x27;Explosão de esporos (Inchado, Mutante)&#x27;}, function()  end);</event>
+</layout>
+<edit name="edsaude18" left="1086" top="197" width="72" height="36" field="sa_dt_extra" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<layout name="cksaude19" left="1170" top="197" width="114" height="36" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.exposicao(sheet);</event>
+</layout>
+<label name="cbsaude20" left="678" top="422" width="460" height="36" field="sa_fator" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="cksaude21" left="672" top="422" width="486" height="36" hitTest="true" cursor="handPoint" hint="Clique para escolher: Fator de estresse">
+<event name="onClick">ZM.escolher(self, sheet, &quot;sa_fator&quot;, &quot;Fator de estresse&quot;, {&#x27;Tensão&#x27;, &#x27;Privação&#x27;, &#x27;Horror&#x27;, &#x27;Perda grave&#x27;}, function()  end);</event>
+</layout>
+<layout name="cksaude22" left="1170" top="422" width="114" height="36" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.testeEstresse(sheet);</event>
+</layout>
+<layout name="cksaude23" left="672" top="650" width="194" height="41" hitTest="true" cursor="handPoint" hint="1d4 de Estresse (uma vez por acampamento).">
+<event name="onClick">ZM.recuperar(sheet, &quot;estresse&quot;, &quot;1d4&quot;, &quot;Noite em abrigo&quot;);</event>
+</layout>
+<layout name="cksaude24" left="878" top="650" width="194" height="41" hitTest="true" cursor="handPoint" hint="1d6 de Estresse (quem cuida faz DT 15).">
+<event name="onClick">ZM.recuperar(sheet, &quot;estresse&quot;, &quot;1d6&quot;, &quot;Cuidado em grupo&quot;);</event>
+</layout>
+<layout name="cksaude25" left="1085" top="650" width="194" height="41" hitTest="true" cursor="handPoint" hint="+1 por dia, um item.">
+<event name="onClick">ZM.recuperarFixo(sheet, &quot;estresse&quot;, 1, &quot;Item de conforto&quot;);</event>
+</layout>
+<layout name="cksaude26" left="672" top="701" width="194" height="41" hitTest="true" cursor="handPoint" hint="2d6 de Estresse, uma vez por semana (DT 20).">
+<event name="onClick">ZM.recuperar(sheet, &quot;estresse&quot;, &quot;2d6&quot;, &quot;Terapia&quot;);</event>
+</layout>
+<layout name="cksaude27" left="878" top="701" width="194" height="41" hitTest="true" cursor="handPoint" hint="Recupera Contágio pelo valor no campo ao lado (Antiviral, protocolos, Soro).">
+<event name="onClick">ZM.recuperarManual(sheet);</event>
+</layout>
+<edit name="edsaude28" left="1085" top="701" width="84" height="41" field="sa_trat" transparent="true" fontSize="19.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" hint="Quanto de Contágio o tratamento recupera." keyboardType="numbersAndPunctuation"/>
+<label name="cbsaude29" left="42" top="890" width="334" height="38" field="doenca_atual" fontSize="15.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="cksaude30" left="36" top="890" width="360" height="38" hitTest="true" cursor="handPoint" hint="Clique para escolher: Doença atual">
+<event name="onClick">ZM.escolher(self, sheet, &quot;doenca_atual&quot;, &quot;Doença atual&quot;, {&#x27;&#x27;, &#x27;Gripe&#x27;, &#x27;Dor nas costas&#x27;, &#x27;Gastroenterite&#x27;, &#x27;Enxaqueca&#x27;, &#x27;Insônia&#x27;, &#x27;Febre&#x27;, &#x27;Ansiedade&#x27;, &#x27;Tosse persistente&#x27;, &#x27;Conjuntivite&#x27;, &#x27;Sarna ou micose&#x27;, &#x27;Infecção urinária&#x27;, &#x27;Dengue (só com chuva ou calor; se não, role de novo)&#x27;, &#x27;Ferida infectada&#x27;, &#x27;Intoxicação alimentar&#x27;, &#x27;Desidratação&#x27;, &#x27;Frio ou calor extremo&#x27;}, function() ZM.escolherDoenca(sheet); end);</event>
+</layout>
+<edit name="edsaude31" left="414" top="890" width="108" height="38" field="doenca_dias" transparent="true" fontSize="19.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbsaude32" left="550" top="881" width="725" height="84" field="doenca_efeito" fontSize="12.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<layout name="cksaude33" left="36" top="941" width="156" height="38" hitTest="true" cursor="handPoint" hint="Fortitude contra doença comum (DT pelo estágio). Falhou: rola 1d12.">
+<event name="onClick">ZM.testeDoenca(sheet);</event>
+</layout>
+<layout name="cksaude34" left="204" top="941" width="156" height="38" hitTest="true" cursor="handPoint" hint="Um dia doente: −1 de Saúde (Estresse) e −1 dia.">
+<event name="onClick">ZM.passarDiaDoente(sheet);</event>
+</layout>
+<layout name="cksaude35" left="372" top="941" width="150" height="38" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.curarDoenca(sheet);</event>
+</layout>
+<label name="cbsaude36" left="42" top="1334" width="238" height="38" field="kuru" fontSize="15.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="cksaude37" left="36" top="1334" width="264" height="38" hitTest="true" cursor="handPoint" hint="Clique para escolher: Estágio do Kuru">
+<event name="onClick">ZM.escolher(self, sheet, &quot;kuru&quot;, &quot;Estágio do Kuru&quot;, {&#x27;—&#x27;, &#x27;Incubação&#x27;, &#x27;1. Tremores&#x27;, &#x27;2. Riso&#x27;, &#x27;3. Insano&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<edit name="edsaude38" left="318" top="1334" width="108" height="38" field="kuru_dias" transparent="true" fontSize="19.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<imageCheckBox name="icsaude39" left="444" top="1339" width="29" height="29" field="kuru_cuidado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Cuidado contínuo (calmante diário e Medicina DT 20 a cada 3 dias): o Kuru não avança."></imageCheckBox>
+<imageCheckBox name="icsaude40" left="444" top="1375" width="29" height="29" field="kuru_portador" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Recuou até o fim: sem sintomas, mas comer carne humana de novo leva direto ao Riso."></imageCheckBox>
+<layout name="cksaude41" left="36" top="1387" width="192" height="41" hitTest="true" cursor="handPoint" hint="Fortitude DT 20. Falhou: Kuru (incubação 1d4+2 dias). Já com Kuru: sobe um estágio.">
+<event name="onClick">ZM.comerCarne(sheet, 20);</event>
+</layout>
+<layout name="cksaude42" left="240" top="1387" width="186" height="41" hitTest="true" cursor="handPoint" hint="Fortitude DT 25.">
+<event name="onClick">ZM.comerCarne(sheet, 25);</event>
+</layout>
+<layout name="cksaude43" left="36" top="1438" width="192" height="41" hitTest="true" cursor="handPoint" hint="Conta um dia: incubação ou avanço (1d4+2 dias por estágio), Riso e Insano perdem 1 de Saúde.">
+<event name="onClick">ZM.diaKuru(sheet);</event>
+</layout>
+<layout name="cksaude44" left="240" top="1438" width="186" height="41" hitTest="true" cursor="handPoint" hint="Duas semanas de cuidado sem comer carne humana, ou Terapia Experimental do Instituto.">
+<event name="onClick">ZM.recuarKuru(sheet);</event>
+</layout>
+<label name="lbsaude45" left="634" top="1325" width="641" height="149" field="kuru_efeito" fontSize="12.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<imageCheckBox name="icsaude46" left="36" top="1567" width="29" height="29" field="hoje_comeu" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true"></imageCheckBox>
+<imageCheckBox name="icsaude47" left="216" top="1567" width="29" height="29" field="hoje_bebeu" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true"></imageCheckBox>
+<imageCheckBox name="icsaude48" left="396" top="1567" width="29" height="29" field="hoje_dormiu" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true"></imageCheckBox>
+<imageCheckBox name="icsaude49" left="576" top="1567" width="29" height="29" field="hoje_dose" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true"></imageCheckBox>
+<imageCheckBox name="icsaude50" left="756" top="1567" width="29" height="29" field="hoje_banho" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true"></imageCheckBox>
+<layout name="cksaude51" left="948" top="1560" width="336" height="43" hitTest="true" cursor="handPoint" hint="Conta o dia: fome, sede, sono (Fortitude), Privação (Estresse), abstinência e higiene. Depois desmarca o HOJE.">
+<event name="onClick">ZM.fimDoDia(sheet);</event>
+</layout>
+<edit name="edsaude52" left="36" top="1630" width="84" height="36" field="dias_sem_comer" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<edit name="edsaude53" left="216" top="1630" width="84" height="36" field="dias_sem_agua" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<edit name="edsaude54" left="396" top="1630" width="84" height="36" field="noites_sem_dormir" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<edit name="edsaude55" left="576" top="1630" width="84" height="36" field="dias_sem_banho" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<edit name="edsaude56" left="756" top="1630" width="84" height="36" field="pv_fome" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="cbsaude57" left="954" top="1630" width="178" height="36" field="vicio" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="cksaude58" left="948" top="1630" width="204" height="36" hitTest="true" cursor="handPoint" hint="Clique para escolher: Vício">
+<event name="onClick">ZM.escolher(self, sheet, &quot;vicio&quot;, &quot;Vício&quot;, {&#x27;Nenhum&#x27;, &#x27;Cigarro&#x27;, &#x27;Álcool&#x27;, &#x27;Calmante&#x27;, &#x27;Morfina&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<edit name="edsaude59" left="1164" top="1630" width="120" height="36" field="dias_sem_dose" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<imageCheckBox name="icsaude60" left="36" top="1680" width="29" height="29" field="sujo" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Sujo: DT das doenças comuns +2, ferida infectada DT 18, −2 em Diplomacia com quem vive em abrigo limpo."></imageCheckBox>
+<label name="lbsaude61" left="168" top="1680" width="1104" height="98" field="corpo_resumo" fontSize="12.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+</rectangle>
+</scrollBox>
+
+</form>

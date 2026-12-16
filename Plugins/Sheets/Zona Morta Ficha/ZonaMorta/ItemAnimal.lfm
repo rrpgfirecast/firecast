@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMAni" height="108" width="1248" margins="{top=1, bottom=2}" theme="light">
+<script><![CDATA[
+local ZM
+do
+    local ok, m = pcall(require, "ZM.lua")
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "/ZM.lua") end
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "ZonaMorta/ZM.lua") end
+    if ok and type(m) == "table" then ZM = m else error("Zona Morta: não achei ZM.lua") end
+end
+]]></script>
+<image left="0" top="0" width="1248" height="108" src="images/bg_it_ani.jpg" style="stretch" optimize="true" hitTest="false"/>
+<label name="cbit_ani1" left="25" top="17" width="262" height="36" field="tipo" fontSize="15.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckit_ani2" left="19" top="17" width="288" height="36" hitTest="true" cursor="handPoint" hint="Clique para escolher: Animal">
+<event name="onClick">ZM.escolher(self, sheet, &quot;tipo&quot;, &quot;Animal&quot;, {&#x27;Cão de guarda&#x27;, &#x27;Cavalo&#x27;, &#x27;Mula&#x27;, &#x27;Falcão / corvo&#x27;, &#x27;Cabra / galinha&#x27;}, function() ZM.aplicarAnimal(sheet); end);</event>
+</layout>
+<edit name="edit_ani3" left="324" top="17" width="264" height="36" field="nome" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_ani4" left="606" top="17" width="84" height="36" field="pv_atual" transparent="true" fontSize="19.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<label name="lbit_ani5" left="708" top="17" width="144" height="36" field="stats" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckit_ani6" left="1214" top="10" width="26" height="29" hitTest="true" cursor="handPoint" hint="Apagar">
+<event name="onClick">ZM.apagar(sheet);</event>
+</layout>
+<label name="lbit_ani7" left="19" top="58" width="1200" height="48" field="texto" fontSize="11.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<dataLink field="tipo">
+<event name="onUserChange">ZM.aplicarAnimal(sheet);</event>
+</dataLink>
+</form>

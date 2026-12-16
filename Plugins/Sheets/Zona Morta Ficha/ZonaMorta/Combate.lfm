@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMCombate" align="client" theme="light" margins="{top=1}">
+<scrollBox align="client">
+<rectangle name="fundocombate" left="0" top="0" width="1320" height="1548" color="#e3e1dc" strokeSize="0">
+<image left="0" top="0" width="1320" height="1548" src="images/bg_combate.jpg" style="stretch" optimize="true" hitTest="false"/>
+<label name="cbcombate1" left="54" top="234" width="190" height="34" field="reg_cabeca" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcombate2" left="48" top="234" width="216" height="34" hitTest="true" cursor="handPoint" hint="Estado da região: contusão (−1d20 até descansar) ou lesão leve, média, grave, crítica.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;reg_cabeca&quot;, &quot;Cabeça&quot;, {&#x27;—&#x27;, &#x27;Contusão&#x27;, &#x27;Leve&#x27;, &#x27;Média&#x27;, &#x27;Grave&#x27;, &#x27;Crítica&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<label name="cbcombate3" left="54" top="384" width="190" height="34" field="reg_braco_e" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcombate4" left="48" top="384" width="216" height="34" hitTest="true" cursor="handPoint" hint="Estado da região: contusão (−1d20 até descansar) ou lesão leve, média, grave, crítica.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;reg_braco_e&quot;, &quot;Braço esq.&quot;, {&#x27;—&#x27;, &#x27;Contusão&#x27;, &#x27;Leve&#x27;, &#x27;Média&#x27;, &#x27;Grave&#x27;, &#x27;Crítica&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<label name="cbcombate5" left="54" top="528" width="190" height="34" field="reg_abdomen" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcombate6" left="48" top="528" width="216" height="34" hitTest="true" cursor="handPoint" hint="Estado da região: contusão (−1d20 até descansar) ou lesão leve, média, grave, crítica.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;reg_abdomen&quot;, &quot;Abdômen&quot;, {&#x27;—&#x27;, &#x27;Contusão&#x27;, &#x27;Leve&#x27;, &#x27;Média&#x27;, &#x27;Grave&#x27;, &#x27;Crítica&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<label name="cbcombate7" left="54" top="678" width="190" height="34" field="reg_perna_e" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcombate8" left="48" top="678" width="216" height="34" hitTest="true" cursor="handPoint" hint="Estado da região: contusão (−1d20 até descansar) ou lesão leve, média, grave, crítica.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;reg_perna_e&quot;, &quot;Perna esq.&quot;, {&#x27;—&#x27;, &#x27;Contusão&#x27;, &#x27;Leve&#x27;, &#x27;Média&#x27;, &#x27;Grave&#x27;, &#x27;Crítica&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<label name="cbcombate9" left="546" top="234" width="190" height="34" field="reg_peito" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcombate10" left="540" top="234" width="216" height="34" hitTest="true" cursor="handPoint" hint="Estado da região: contusão (−1d20 até descansar) ou lesão leve, média, grave, crítica.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;reg_peito&quot;, &quot;Peito&quot;, {&#x27;—&#x27;, &#x27;Contusão&#x27;, &#x27;Leve&#x27;, &#x27;Média&#x27;, &#x27;Grave&#x27;, &#x27;Crítica&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<label name="cbcombate11" left="546" top="384" width="190" height="34" field="reg_braco_d" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcombate12" left="540" top="384" width="216" height="34" hitTest="true" cursor="handPoint" hint="Estado da região: contusão (−1d20 até descansar) ou lesão leve, média, grave, crítica.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;reg_braco_d&quot;, &quot;Braço dir.&quot;, {&#x27;—&#x27;, &#x27;Contusão&#x27;, &#x27;Leve&#x27;, &#x27;Média&#x27;, &#x27;Grave&#x27;, &#x27;Crítica&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<label name="cbcombate13" left="546" top="528" width="190" height="34" field="reg_extremidades" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcombate14" left="540" top="528" width="216" height="34" hitTest="true" cursor="handPoint" hint="Estado da região: contusão (−1d20 até descansar) ou lesão leve, média, grave, crítica.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;reg_extremidades&quot;, &quot;Mãos e pés&quot;, {&#x27;—&#x27;, &#x27;Contusão&#x27;, &#x27;Leve&#x27;, &#x27;Média&#x27;, &#x27;Grave&#x27;, &#x27;Crítica&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<label name="cbcombate15" left="546" top="678" width="190" height="34" field="reg_perna_d" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcombate16" left="540" top="678" width="216" height="34" hitTest="true" cursor="handPoint" hint="Estado da região: contusão (−1d20 até descansar) ou lesão leve, média, grave, crítica.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;reg_perna_d&quot;, &quot;Perna dir.&quot;, {&#x27;—&#x27;, &#x27;Contusão&#x27;, &#x27;Leve&#x27;, &#x27;Média&#x27;, &#x27;Grave&#x27;, &#x27;Crítica&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<label name="cbcombate17" left="798" top="199" width="250" height="36" field="fer_regiao" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcombate18" left="792" top="199" width="276" height="36" hitTest="true" cursor="handPoint" hint="Clique para escolher: Região do ferimento">
+<event name="onClick">ZM.escolher(self, sheet, &quot;fer_regiao&quot;, &quot;Região do ferimento&quot;, {&#x27;Sem escolher (1d10)&#x27;, &#x27;Cabeça&#x27;, &#x27;Peito&#x27;, &#x27;Abdômen&#x27;, &#x27;Braço&#x27;, &#x27;Perna&#x27;, &#x27;Extremidades&#x27;}, function()  end);</event>
+</layout>
+<imageCheckBox name="iccombate19" left="1086" top="204" width="26" height="26" field="fer_calibre" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Arma de alto calibre: +1 no resultado e DT 20 para virar contusão."></imageCheckBox>
+<imageCheckBox name="iccombate20" left="1086" top="238" width="26" height="26" field="fer_protecao" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Proteção pesada no local: −1 no resultado."></imageCheckBox>
+<layout name="ckcombate21" left="792" top="276" width="240" height="43" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.ferimentoGrave(sheet);</event>
+</layout>
+<layout name="ckcombate22" left="1044" top="276" width="240" height="43" hitTest="true" cursor="handPoint" hint="Fortitude DT 15 (20 com alto calibre): passou, o ferimento vira contusão.">
+<event name="onClick">ZM.testeFerimento(sheet);</event>
+</layout>
+<label name="lbcombate23" left="802" top="336" width="473" height="101" field="fer_ultimo" fontSize="13.2" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<label name="cbcombate24" left="798" top="530" width="274" height="36" field="protecao" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcombate25" left="792" top="530" width="300" height="36" hitTest="true" cursor="handPoint" hint="Clique para escolher: Proteção vestida">
+<event name="onClick">ZM.escolher(self, sheet, &quot;protecao&quot;, &quot;Proteção vestida&quot;, {&#x27;Nenhuma&#x27;, &#x27;Leve (+5)&#x27;, &#x27;Pesada (+10, RD 2)&#x27;, &#x27;Colete de sucata (+3)&#x27;}, function() ZM.aplicarProtecao(sheet); end);</event>
+</layout>
+<label name="cbcombate26" left="1116" top="530" width="148" height="36" field="escudo" fontSize="13.2" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcombate27" left="1110" top="530" width="174" height="36" hitTest="true" cursor="handPoint" hint="Clique para escolher: Escudo">
+<event name="onClick">ZM.escolher(self, sheet, &quot;escudo&quot;, &quot;Escudo&quot;, {&#x27;Nenhum&#x27;, &#x27;Escudo (+2)&#x27;, &#x27;Escudo de placa (+1)&#x27;}, function() ZM.aplicarProtecao(sheet); end);</event>
+</layout>
+<label name="lbcombate28" left="792" top="571" width="492" height="41" field="prot_notas" fontSize="11.4" fontColor="#5a5752" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<edit name="edcombate29" left="792" top="655" width="89" height="38" field="rd_b" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edcombate30" left="890" top="655" width="89" height="38" field="rd_c" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edcombate31" left="989" top="655" width="89" height="38" field="rd_i" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edcombate32" left="1087" top="655" width="89" height="38" field="rd_p" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edcombate33" left="1186" top="655" width="89" height="38" field="rd_fogo" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edcombate34" left="888" top="722" width="72" height="34" field="rd_gasta" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" hint="Cada ferimento grave numa região coberta pela proteção tira 1 de RD (a ficha conta sozinha)." keyboardType="numbersAndPunctuation"/>
+<layout name="ckcombate35" left="972" top="722" width="180" height="34" hitTest="true" cursor="handPoint" hint="Kit de costura ou Manutenção do acampamento: devolve a RD.">
+<event name="onClick">ZM.remendar(sheet);</event>
+</layout>
+<layout name="ckcombate36" left="1164" top="722" width="120" height="34" hitTest="true" cursor="handPoint" hint="Recalcula Defesa e RD da proteção.">
+<event name="onClick">ZM.aplicarProtecao(sheet);</event>
+</layout>
+<imageCheckBox name="iccombate37" left="48" top="900" width="29" height="29" field="f_sangramento_leve" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Medicina DT 10 (bandagem, ação padrão). Protocolo Estancar."></imageCheckBox>
+<layout name="ckcombate38" left="84" top="888" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Medicina DT 10 (bandagem, ação padrão). Protocolo Estancar.">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccombate39" left="678" top="900" width="29" height="29" field="f_sangramento_severo" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Medicina DT 15 (torniquete ou compressão, ação padrão). Hemorragia interna: só cirurgia."></imageCheckBox>
+<layout name="ckcombate40" left="714" top="888" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Medicina DT 15 (torniquete ou compressão, ação padrão). Hemorragia interna: só cirurgia.">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccombate41" left="48" top="984" width="29" height="29" field="f_fratura" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Imobilização (DT 15, tala): uso parcial com −1d20. Cura plena em 1d6 descansos confortáveis."></imageCheckBox>
+<layout name="ckcombate42" left="84" top="972" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Imobilização (DT 15, tala): uso parcial com −1d20. Cura plena em 1d6 descansos confortáveis.">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccombate43" left="678" top="984" width="29" height="29" field="f_amputacao" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Torniquete (DT 10) para parar o sangramento. Cirurgia para fechar."></imageCheckBox>
+<layout name="ckcombate44" left="714" top="972" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Torniquete (DT 10) para parar o sangramento. Cirurgia para fechar.">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccombate45" left="48" top="1068" width="29" height="29" field="f_sufocando" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Medicina DT 20 (selar) ou Cirurgia de Campo."></imageCheckBox>
+<layout name="ckcombate46" left="84" top="1056" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Medicina DT 20 (selar) ou Cirurgia de Campo.">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccombate47" left="678" top="1068" width="29" height="29" field="f_contusao" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Descansar. Cuidado em grupo ou analgésico a encerra na hora."></imageCheckBox>
+<layout name="ckcombate48" left="714" top="1056" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Descansar. Cuidado em grupo ou analgésico a encerra na hora.">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccombate49" left="48" top="1152" width="29" height="29" field="f_hemorragia_interna" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Só cirurgia. Morfina e repouso dobram o intervalo."></imageCheckBox>
+<layout name="ckcombate50" left="84" top="1140" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Só cirurgia. Morfina e repouso dobram o intervalo.">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccombate51" left="678" top="1152" width="29" height="29" field="f_concussao" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Repouso de uma noite (DT 15 de Medicina para acompanhar). Sem repouso, vira lesão leve."></imageCheckBox>
+<layout name="ckcombate52" left="714" top="1140" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Repouso de uma noite (DT 15 de Medicina para acompanhar). Sem repouso, vira lesão leve.">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccombate53" left="48" top="1236" width="29" height="29" field="f_queimadura_leve" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Água limpa e bandagem (Medicina DT 10). Sara em 2 dias."></imageCheckBox>
+<layout name="ckcombate54" left="84" top="1224" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Água limpa e bandagem (Medicina DT 10). Sara em 2 dias.">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccombate55" left="678" top="1236" width="29" height="29" field="f_queimadura_grave" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Medicina DT 18 com kit e água limpa, troca diária. Lesão média."></imageCheckBox>
+<layout name="ckcombate56" left="714" top="1224" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Medicina DT 18 com kit e água limpa, troca diária. Lesão média.">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccombate57" left="48" top="1320" width="29" height="29" field="f_estilhaco_alojado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Medicina DT 18 e kit para retirar (1 PV de dano). Falhar por 5: sangramento leve."></imageCheckBox>
+<layout name="ckcombate58" left="84" top="1308" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Medicina DT 18 e kit para retirar (1 PV de dano). Falhar por 5: sangramento leve.">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccombate59" left="678" top="1320" width="29" height="29" field="f_ferida_infectada" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Antibiótico e Medicina DT 15. Supressor e Antiviral não funcionam."></imageCheckBox>
+<layout name="ckcombate60" left="714" top="1308" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Antibiótico e Medicina DT 15. Supressor e Antiviral não funcionam.">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccombate61" left="48" top="1404" width="29" height="29" field="f_choque" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Tratamento: Manter aquecido, deitado e hidratado por 10 min (Medicina DT 15). Some com o primeiro descanso."></imageCheckBox>
+<layout name="ckcombate62" left="84" top="1392" width="570" height="79" hitTest="true" cursor="handPoint" hint="Tratamento: Manter aquecido, deitado e hidratado por 10 min (Medicina DT 15). Some com o primeiro descanso.">
+<event name="onClick"></event>
+</layout>
+</rectangle>
+</scrollBox>
+
+</form>

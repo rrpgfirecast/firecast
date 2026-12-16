@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMCondicoes" align="client" theme="light" margins="{top=1}">
+<scrollBox align="client">
+<rectangle name="fundocondicoes" left="0" top="0" width="1320" height="2090" color="#e3e1dc" strokeSize="0">
+<image left="0" top="0" width="1320" height="2090" src="images/bg_condicoes.jpg" style="stretch" optimize="true" hitTest="false"/>
+<imageCheckBox name="iccondicoes1" left="50" top="194" width="29" height="29" field="c_abalado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="−1d20 em testes. Abalado de novo vira apavorado. (Medo)  ·  Acaba: Fim da cena"></imageCheckBox>
+<layout name="ckcondicoes2" left="86" top="182" width="358" height="103" hitTest="true" cursor="handPoint" hint="−1d20 em testes. Abalado de novo vira apavorado. (Medo)  ·  Acaba: Fim da cena">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes3" left="470" top="194" width="29" height="29" field="c_agarrado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Desprevenido e imóvel; −1d20 em ataques; só ataca com armas leves. (Paralisia)  ·  Acaba: Ao se soltar (padrão, teste oposto)"></imageCheckBox>
+<layout name="ckcondicoes4" left="506" top="182" width="358" height="103" hitTest="true" cursor="handPoint" hint="Desprevenido e imóvel; −1d20 em ataques; só ataca com armas leves. (Paralisia)  ·  Acaba: Ao se soltar (padrão, teste oposto)">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes5" left="890" top="194" width="29" height="29" field="c_apavorado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="−2d20 em perícias; deve fugir da fonte do medo. (Medo)  ·  Acaba: Fim da cena, ou 1 rodada sem ver a fonte"></imageCheckBox>
+<layout name="ckcondicoes6" left="926" top="182" width="358" height="103" hitTest="true" cursor="handPoint" hint="−2d20 em perícias; deve fugir da fonte do medo. (Medo)  ·  Acaba: Fim da cena, ou 1 rodada sem ver a fonte">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes7" left="50" top="302" width="29" height="29" field="c_asfixiado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Sem ar (afogando, garroteado, preso sem ar). Prende a respiração por Vigor rodadas (mínimo 1); depois Fortitude por rodada (DT 5, +5 por teste); falhou: inconsciente e −1d6 PV por rodada.  ·  Acaba: Ao respirar de novo"></imageCheckBox>
+<layout name="ckcondicoes8" left="86" top="290" width="358" height="103" hitTest="true" cursor="handPoint" hint="Sem ar (afogando, garroteado, preso sem ar). Prende a respiração por Vigor rodadas (mínimo 1); depois Fortitude por rodada (DT 5, +5 por teste); falhou: inconsciente e −1d6 PV por rodada.  ·  Acaba: Ao respirar de novo">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes9" left="470" top="302" width="29" height="29" field="c_atordoado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Desprevenido e sem ações. (Mental)  ·  Acaba: Efeito (quase sempre 1 rodada)"></imageCheckBox>
+<layout name="ckcondicoes10" left="506" top="290" width="358" height="103" hitTest="true" cursor="handPoint" hint="Desprevenido e sem ações. (Mental)  ·  Acaba: Efeito (quase sempre 1 rodada)">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes11" left="890" top="302" width="29" height="29" field="c_caido" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="−2d20 em ataques corpo a corpo; deslocamento 1,5 m; −5 na Defesa contra corpo a corpo e +5 contra distância.  ·  Acaba: Ao levantar (movimento)"></imageCheckBox>
+<layout name="ckcondicoes12" left="926" top="290" width="358" height="103" hitTest="true" cursor="handPoint" hint="−2d20 em ataques corpo a corpo; deslocamento 1,5 m; −5 na Defesa contra corpo a corpo e +5 contra distância.  ·  Acaba: Ao levantar (movimento)">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes13" left="50" top="410" width="29" height="29" field="c_cego" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Desprevenido e lento; sem Percepção visual; −2d20 em Agilidade e Força; alvos têm camuflagem total contra você. (Sentidos)  ·  Acaba: Efeito; ofuscamento e fumaça: ao sair dela"></imageCheckBox>
+<layout name="ckcondicoes14" left="86" top="398" width="358" height="103" hitTest="true" cursor="handPoint" hint="Desprevenido e lento; sem Percepção visual; −2d20 em Agilidade e Força; alvos têm camuflagem total contra você. (Sentidos)  ·  Acaba: Efeito; ofuscamento e fumaça: ao sair dela">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes15" left="470" top="410" width="29" height="29" field="c_confuso" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Role 1d6 a cada turno: 1 anda ao acaso; 2–3 balbucia; 4–5 ataca o mais próximo; 6 volta ao normal. (Mental)  ·  Acaba: Efeito, ou um 6 no dado"></imageCheckBox>
+<layout name="ckcondicoes16" left="506" top="398" width="358" height="103" hitTest="true" cursor="handPoint" hint="Role 1d6 a cada turno: 1 anda ao acaso; 2–3 balbucia; 4–5 ataca o mais próximo; 6 volta ao normal. (Mental)  ·  Acaba: Efeito, ou um 6 no dado">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes17" left="890" top="410" width="29" height="29" field="c_debilitado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="−2d20 em Agilidade, Força e Vigor. De novo: inconsciente.  ·  Acaba: Efeito; por fome, sono ou frio: dormir abrigado"></imageCheckBox>
+<layout name="ckcondicoes18" left="926" top="398" width="358" height="103" hitTest="true" cursor="handPoint" hint="−2d20 em Agilidade, Força e Vigor. De novo: inconsciente.  ·  Acaba: Efeito; por fome, sono ou frio: dormir abrigado">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes19" left="50" top="518" width="29" height="29" field="c_desprevenido" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="−5 na Defesa e −1d20 em Reflexos. Fica assim contra quem não percebe.  ·  Acaba: Ao perceber o atacante"></imageCheckBox>
+<layout name="ckcondicoes20" left="86" top="506" width="358" height="103" hitTest="true" cursor="handPoint" hint="−5 na Defesa e −1d20 em Reflexos. Fica assim contra quem não percebe.  ·  Acaba: Ao perceber o atacante">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes21" left="470" top="518" width="29" height="29" field="c_doente" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Sofre os efeitos de uma doença (Capítulo 8).  ·  Acaba: Ao curar a doença"></imageCheckBox>
+<layout name="ckcondicoes22" left="506" top="506" width="358" height="103" hitTest="true" cursor="handPoint" hint="Sofre os efeitos de uma doença (Capítulo 8).  ·  Acaba: Ao curar a doença">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes23" left="890" top="518" width="29" height="29" field="c_em_chamas" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="1d6 de fogo no início do turno. Três turnos seguidos em chamas: queimadura leve.  ·  Acaba: Ação padrão (rolar no chão), água, cobertor ou imersão"></imageCheckBox>
+<layout name="ckcondicoes24" left="926" top="506" width="358" height="103" hitTest="true" cursor="handPoint" hint="1d6 de fogo no início do turno. Três turnos seguidos em chamas: queimadura leve.  ·  Acaba: Ação padrão (rolar no chão), água, cobertor ou imersão">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes25" left="50" top="626" width="29" height="29" field="c_enjoado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Uma ação padrão ou de movimento por rodada.  ·  Acaba: Efeito (veneno, comida, fumaça)"></imageCheckBox>
+<layout name="ckcondicoes26" left="86" top="614" width="358" height="103" hitTest="true" cursor="handPoint" hint="Uma ação padrão ou de movimento por rodada.  ·  Acaba: Efeito (veneno, comida, fumaça)">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes27" left="470" top="626" width="29" height="29" field="c_enredado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Lento, vulnerável e −1d20 em ataques. (Paralisia)  ·  Acaba: Ao se soltar (Atletismo ou Acrobacia contra a DT, padrão)"></imageCheckBox>
+<layout name="ckcondicoes28" left="506" top="614" width="358" height="103" hitTest="true" cursor="handPoint" hint="Lento, vulnerável e −1d20 em ataques. (Paralisia)  ·  Acaba: Ao se soltar (Atletismo ou Acrobacia contra a DT, padrão)">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes29" left="890" top="626" width="29" height="29" field="c_envenenado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Sofre o efeito do veneno (veja Venenos): dano por rodada, outra condição ou os dois. Venenos diferentes acumulam; a mesma dose recomeça a duração.  ·  Acaba: Duração do veneno, ou tratado"></imageCheckBox>
+<layout name="ckcondicoes30" left="926" top="614" width="358" height="103" hitTest="true" cursor="handPoint" hint="Sofre o efeito do veneno (veja Venenos): dano por rodada, outra condição ou os dois. Venenos diferentes acumulam; a mesma dose recomeça a duração.  ·  Acaba: Duração do veneno, ou tratado">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes31" left="50" top="734" width="29" height="29" field="c_esmorecido" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="−2d20 em Intelecto e Presença. (Mental)  ·  Acaba: Fim da cena"></imageCheckBox>
+<layout name="ckcondicoes32" left="86" top="722" width="358" height="103" hitTest="true" cursor="handPoint" hint="−2d20 em Intelecto e Presença. (Mental)  ·  Acaba: Fim da cena">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes33" left="470" top="734" width="29" height="29" field="c_exausto" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Debilitado, lento e vulnerável. De novo: inconsciente. (Fadiga)  ·  Acaba: Uma noite de descanso normal ou melhor"></imageCheckBox>
+<layout name="ckcondicoes34" left="506" top="722" width="358" height="103" hitTest="true" cursor="handPoint" hint="Debilitado, lento e vulnerável. De novo: inconsciente. (Fadiga)  ·  Acaba: Uma noite de descanso normal ou melhor">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes35" left="890" top="734" width="29" height="29" field="c_fascinado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="−2d20 em Percepção; só observa o que o fascinou; ação hostil contra ele anula. (Mental)  ·  Acaba: Efeito ou concentração"></imageCheckBox>
+<layout name="ckcondicoes36" left="926" top="722" width="358" height="103" hitTest="true" cursor="handPoint" hint="−2d20 em Percepção; só observa o que o fascinou; ação hostil contra ele anula. (Mental)  ·  Acaba: Efeito ou concentração">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes37" left="50" top="842" width="29" height="29" field="c_fatigado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Fraco e vulnerável. De novo: exausto. (Fadiga)  ·  Acaba: Uma noite de descanso (qualquer)"></imageCheckBox>
+<layout name="ckcondicoes38" left="86" top="830" width="358" height="103" hitTest="true" cursor="handPoint" hint="Fraco e vulnerável. De novo: exausto. (Fadiga)  ·  Acaba: Uma noite de descanso (qualquer)">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes39" left="470" top="842" width="29" height="29" field="c_fraco" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="−1d20 em Agilidade, Força e Vigor. De novo: debilitado.  ·  Acaba: Efeito; senão, um descanso"></imageCheckBox>
+<layout name="ckcondicoes40" left="506" top="830" width="358" height="103" hitTest="true" cursor="handPoint" hint="−1d20 em Agilidade, Força e Vigor. De novo: debilitado.  ·  Acaba: Efeito; senão, um descanso">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes41" left="890" top="842" width="29" height="29" field="c_frustrado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="−1d20 em Intelecto e Presença. De novo: esmorecido. (Mental)  ·  Acaba: Fim da cena"></imageCheckBox>
+<layout name="ckcondicoes42" left="926" top="830" width="358" height="103" hitTest="true" cursor="handPoint" hint="−1d20 em Intelecto e Presença. De novo: esmorecido. (Mental)  ·  Acaba: Fim da cena">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes43" left="50" top="950" width="29" height="29" field="c_imovel" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Deslocamento 0. (Paralisia)  ·  Acaba: Efeito"></imageCheckBox>
+<layout name="ckcondicoes44" left="86" top="938" width="358" height="103" hitTest="true" cursor="handPoint" hint="Deslocamento 0. (Paralisia)  ·  Acaba: Efeito">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes45" left="470" top="950" width="29" height="29" field="c_inconsciente" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Indefeso, sem ações nem reações.  ·  Acaba: Efeito, cura de 1 PV ou Medicina DT 10"></imageCheckBox>
+<layout name="ckcondicoes46" left="506" top="938" width="358" height="103" hitTest="true" cursor="handPoint" hint="Indefeso, sem ações nem reações.  ·  Acaba: Efeito, cura de 1 PV ou Medicina DT 10">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes47" left="890" top="950" width="29" height="29" field="c_indefeso" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Desprevenido, −10 na Defesa, falha automática em Reflexos; sofre golpe de misericórdia.  ·  Acaba: Enquanto durar a causa"></imageCheckBox>
+<layout name="ckcondicoes48" left="926" top="938" width="358" height="103" hitTest="true" cursor="handPoint" hint="Desprevenido, −10 na Defesa, falha automática em Reflexos; sofre golpe de misericórdia.  ·  Acaba: Enquanto durar a causa">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes49" left="50" top="1058" width="29" height="29" field="c_insano" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Efeito do Kuru (Saúde). −1d20 em Diplomacia, Intuição e Vontade; ao sofrer dano ou ver sangue, Vontade DT 15 ou confuso por 1 rodada.  ·  Acaba: Só com o tratamento do Kuru"></imageCheckBox>
+<layout name="ckcondicoes50" left="86" top="1046" width="358" height="103" hitTest="true" cursor="handPoint" hint="Efeito do Kuru (Saúde). −1d20 em Diplomacia, Intuição e Vontade; ao sofrer dano ou ver sangue, Vontade DT 15 ou confuso por 1 rodada.  ·  Acaba: Só com o tratamento do Kuru">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes51" left="470" top="1058" width="29" height="29" field="c_lento" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Deslocamento pela metade; sem corrida nem investida. (Paralisia)  ·  Acaba: Efeito"></imageCheckBox>
+<layout name="ckcondicoes52" left="506" top="1046" width="358" height="103" hitTest="true" cursor="handPoint" hint="Deslocamento pela metade; sem corrida nem investida. (Paralisia)  ·  Acaba: Efeito">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes53" left="890" top="1058" width="29" height="29" field="c_machucado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Metade ou menos dos PV totais.  ·  Acaba: Curado acima da metade"></imageCheckBox>
+<layout name="ckcondicoes54" left="926" top="1046" width="358" height="103" hitTest="true" cursor="handPoint" hint="Metade ou menos dos PV totais.  ·  Acaba: Curado acima da metade">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes55" left="50" top="1166" width="29" height="29" field="c_desmaiado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Efeito de dano massivo. Inconsciente, indefeso e sem ações. Qualquer um pode finalizá-lo (padrão, acerto automático, mata). Acordado antes por um aliado (Medicina DT 10, padrão). Ao fim, se estava a 0 PV, passa a Morrendo.  ·  Acaba: 1d2 turnos"></imageCheckBox>
+<layout name="ckcondicoes56" left="86" top="1154" width="358" height="103" hitTest="true" cursor="handPoint" hint="Efeito de dano massivo. Inconsciente, indefeso e sem ações. Qualquer um pode finalizá-lo (padrão, acerto automático, mata). Acordado antes por um aliado (Medicina DT 10, padrão). Ao fim, se estava a 0 PV, passa a Morrendo.  ·  Acaba: 1d2 turnos">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes57" left="470" top="1166" width="29" height="29" field="c_morrendo" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="0 PV. Três turnos na cena e morre.  ·  Acaba: Medicina DT 20 (+5 por estabilização prévia na cena) ou cura"></imageCheckBox>
+<layout name="ckcondicoes58" left="506" top="1154" width="358" height="103" hitTest="true" cursor="handPoint" hint="0 PV. Três turnos na cena e morre.  ·  Acaba: Medicina DT 20 (+5 por estabilização prévia na cena) ou cura">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes59" left="890" top="1166" width="29" height="29" field="c_ofuscado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="−1d20 em ataques e Percepção. (Sentidos)  ·  Acaba: Efeito (luz forte: 1 rodada)"></imageCheckBox>
+<layout name="ckcondicoes60" left="926" top="1154" width="358" height="103" hitTest="true" cursor="handPoint" hint="−1d20 em ataques e Percepção. (Sentidos)  ·  Acaba: Efeito (luz forte: 1 rodada)">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes61" left="50" top="1274" width="29" height="29" field="c_paralisado" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Imóvel e indefeso; só ações mentais. (Paralisia)  ·  Acaba: Efeito"></imageCheckBox>
+<layout name="ckcondicoes62" left="86" top="1262" width="358" height="103" hitTest="true" cursor="handPoint" hint="Imóvel e indefeso; só ações mentais. (Paralisia)  ·  Acaba: Efeito">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes63" left="470" top="1274" width="29" height="29" field="c_pasmo" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Sem ações. (Mental)  ·  Acaba: Efeito (quase sempre 1 rodada)"></imageCheckBox>
+<layout name="ckcondicoes64" left="506" top="1262" width="358" height="103" hitTest="true" cursor="handPoint" hint="Sem ações. (Mental)  ·  Acaba: Efeito (quase sempre 1 rodada)">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes65" left="890" top="1274" width="29" height="29" field="c_sangrando" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Perde PV no início do turno: leve 1 PV; severo 1d6 PV. Um segundo leve vira severo. Detalhes em Condições de ferimento.  ·  Acaba: Medicina (leve DT 10, severo DT 15, padrão); leve também para sozinho após 10 rodadas sem esforço"></imageCheckBox>
+<layout name="ckcondicoes66" left="926" top="1262" width="358" height="103" hitTest="true" cursor="handPoint" hint="Perde PV no início do turno: leve 1 PV; severo 1d6 PV. Um segundo leve vira severo. Detalhes em Condições de ferimento.  ·  Acaba: Medicina (leve DT 10, severo DT 15, padrão); leve também para sozinho após 10 rodadas sem esforço">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes67" left="50" top="1382" width="29" height="29" field="c_surdo" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Sem Percepção auditiva; −2d20 em Iniciativa. (Sentidos)  ·  Acaba: Efeito; senão, fim da cena"></imageCheckBox>
+<layout name="ckcondicoes68" left="86" top="1370" width="358" height="103" hitTest="true" cursor="handPoint" hint="Sem Percepção auditiva; −2d20 em Iniciativa. (Sentidos)  ·  Acaba: Efeito; senão, fim da cena">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes69" left="470" top="1382" width="29" height="29" field="c_surpreendido" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Desprevenido e sem ações.  ·  Acaba: Fim da primeira rodada"></imageCheckBox>
+<layout name="ckcondicoes70" left="506" top="1370" width="358" height="103" hitTest="true" cursor="handPoint" hint="Desprevenido e sem ações.  ·  Acaba: Fim da primeira rodada">
+<event name="onClick"></event>
+</layout>
+<imageCheckBox name="iccondicoes71" left="890" top="1382" width="29" height="29" field="c_vulneravel" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="−2 na Defesa.  ·  Acaba: Efeito"></imageCheckBox>
+<layout name="ckcondicoes72" left="926" top="1370" width="358" height="103" hitTest="true" cursor="handPoint" hint="−2 na Defesa.  ·  Acaba: Efeito">
+<event name="onClick"></event>
+</layout>
+<label name="lbcondicoes73" left="48" top="1543" width="1224" height="120" field="pen_resumo" fontSize="14.4" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<layout name="ckcondicoes74" left="1080" top="1495" width="192" height="29" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.limparCondicoes(sheet);</event>
+</layout>
+<layout name="ckcondicoes75" left="36" top="1730" width="396" height="48" hitTest="true" cursor="handPoint" hint="Aplica o que acontece no início do seu turno: em chamas, sangramento, veneno, sufocando, morrendo e asfixiado.">
+<event name="onClick">ZM.inicioTurno(sheet);</event>
+</layout>
+<layout name="ckcondicoes76" left="444" top="1730" width="264" height="48" hitTest="true" cursor="handPoint" hint="Medicina DT 20 (+5 por estabilização anterior na cena; +5 em choque), ação padrão. Rola com a perícia deste personagem.">
+<event name="onClick">ZM.estabilizar(sheet);</event>
+</layout>
+<layout name="ckcondicoes77" left="720" top="1730" width="264" height="48" hitTest="true" cursor="handPoint" hint="Zera as contagens da cena e tira abalado, apavorado, frustrado, esmorecido e surpreendido.">
+<event name="onClick">ZM.fimDaCena(sheet);</event>
+</layout>
+<edit name="edcondicoes78" left="1002" top="1742" width="84" height="36" field="turnos_chamas" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<edit name="edcondicoes79" left="1110" top="1742" width="84" height="36" field="sangue_rodadas" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="cbcondicoes80" left="56" top="1834" width="334" height="34" field="veneno_escolha" fontSize="13.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcondicoes81" left="50" top="1834" width="360" height="34" hitTest="true" cursor="handPoint" hint="Clique para escolher: Veneno">
+<event name="onClick">ZM.escolher(self, sheet, &quot;veneno_escolha&quot;, &quot;Veneno&quot;, {&#x27;Raticida (chumbinho)&#x27;, &#x27;Inseticida agrícola&#x27;, &#x27;Clorofórmio ou éter&#x27;, &#x27;Sedativo injetável&#x27;, &#x27;Anestésico veterinário&#x27;, &#x27;Veneno de jararaca&#x27;, &#x27;Escorpião amarelo&#x27;, &#x27;Semente de mamona moída&#x27;, &#x27;Comigo-ninguém-pode&#x27;, &#x27;Metanol (bebida batizada)&#x27;, &#x27;Gás de cloro caseiro&#x27;, &#x27;Veneno de Bancada&#x27;}, function() ZM.previaVeneno(sheet); end);</event>
+</layout>
+<edit name="edcondicoes82" left="422" top="1834" width="60" height="34" field="veneno_dt" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" hint="DT do veneno (Bancada: 15 + Int de quem fez; Dose Calculada: +2)." keyboardType="numbersAndPunctuation"/>
+<layout name="ckcondicoes83" left="492" top="1834" width="144" height="34" hitTest="true" cursor="handPoint" hint="Fortitude contra a DT. Falhou: envenenado; o dano por rodada entra no Início do turno.">
+<event name="onClick">ZM.resistirVeneno(sheet);</event>
+</layout>
+<label name="lbcondicoes84" left="50" top="1872" width="586" height="60" field="veneno_previa" fontSize="10.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<layout name="ckcondicoes85" left="50" top="1934" width="180" height="34" hitTest="true" cursor="handPoint" hint="Medicina com kit, ação completa, contra a DT do veneno. O antídoto certo encerra sem teste.">
+<event name="onClick">ZM.tratarVeneno(sheet);</event>
+</layout>
+<edit name="edcondicoes86" left="384" top="1934" width="96" height="34" field="veneno_dano" transparent="true" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center"/>
+<edit name="edcondicoes87" left="490" top="1934" width="60" height="34" field="veneno_rodadas" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="cbcondicoes88" left="692" top="1834" width="370" height="34" field="fogo_escolha" fontSize="13.2" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckcondicoes89" left="686" top="1834" width="396" height="34" hitTest="true" cursor="handPoint" hint="Clique para escolher: Fogo">
+<event name="onClick">ZM.escolher(self, sheet, &quot;fogo_escolha&quot;, &quot;Fogo&quot;, {&#x27;Chama pequena (fogueira, tocha, carro começando a queimar)&#x27;, &#x27;Poça de combustível acesa (3 m)&#x27;, &#x27;Cômodo em chamas&#x27;, &#x27;Prédio, posto ou galpão em chamas&#x27;}, function()  end);</event>
+</layout>
+<layout name="ckcondicoes90" left="1092" top="1834" width="180" height="34" hitTest="true" cursor="handPoint" hint="Rola o dano do fogo e Reflexos; falhou, fica em chamas.">
+<event name="onClick">ZM.expostoFogo(sheet);</event>
+</layout>
+<layout name="ckcondicoes91" left="686" top="1934" width="144" height="34" hitTest="true" cursor="handPoint" hint="Rolar no chão (ação padrão), água, cobertor ou imersão.">
+<event name="onClick">ZM.apagarFogo(sheet);</event>
+</layout>
+<layout name="ckcondicoes92" left="840" top="1934" width="168" height="34" hitTest="true" cursor="handPoint" hint="Fumaça densa, início do turno: Fortitude DT 10 (+1 por teste anterior). Falhou: perde o turno; duas falhas seguidas: −1d6 PV.">
+<event name="onClick">ZM.fumaca(sheet);</event>
+</layout>
+<layout name="ckcondicoes93" left="1018" top="1934" width="132" height="34" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.sairFumaca(sheet);</event>
+</layout>
+<imageCheckBox name="iccondicoes94" left="1162" top="1938" width="26" height="26" field="mascara_filtro" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Máscara com filtro: imune à fumaça e ao gás."></imageCheckBox>
+<edit name="edcondicoes95" left="768" top="2016" width="96" height="36" field="queda_m" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<imageCheckBox name="iccondicoes96" left="882" top="2021" width="26" height="26" field="queda_agua" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Caiu em água funda (mais de 2 m): −4d6."></imageCheckBox>
+<layout name="ckcondicoes97" left="1008" top="2011" width="264" height="43" hitTest="true" cursor="handPoint" hint="Rola Acrobacia para amortecer e o dano; aplica nos PV e deixa caído.">
+<event name="onClick">ZM.queda(sheet);</event>
+</layout>
+</rectangle>
+</scrollBox>
+
+</form>

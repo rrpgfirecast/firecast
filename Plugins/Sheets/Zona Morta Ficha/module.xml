@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module sdkVersion="3.7b">
+    <id>ZonaMorta.FichaSobrevivente</id>
+    <version>1.5</version>
+    <info lang="pt-BR">
+        <name>Zona Morta 1.2 — Ficha de Sobrevivente</name>
+        <description>Ficha automatizada do RPG Zona Morta (Manual do Sobrevivente 1.2): NSA, PV, PE, Saúde, contágio, estresse, doenças, Kuru, perícias, armas, ferimentos localizados, proteção, condições, habilidades do livro, inventário com catálogo, materiais e fabricação, reputação, abrigo, Alerta, veículos, animais e anotações.</description>
+        <author>Zona Morta</author>
+        <site/>
+        <contact/>
+    </info>
+</module>

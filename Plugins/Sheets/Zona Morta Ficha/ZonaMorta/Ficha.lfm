@@ -1,0 +1,368 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMFicha" align="client" theme="light" margins="{top=1}">
+<scrollBox align="client">
+<rectangle name="fundoficha" left="0" top="0" width="1320" height="2094" color="#e3e1dc" strokeSize="0">
+<image left="0" top="0" width="1320" height="2094" src="images/bg_ficha.jpg" style="stretch" optimize="true" hitTest="false"/>
+<edit name="edficha1" left="36" top="149" width="564" height="41" field="nome" transparent="true" fontSize="24" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" fontStyle="bold" textPrompt="Nome"/>
+<edit name="edficha2" left="624" top="149" width="300" height="41" field="jogador" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center"/>
+<label name="cbficha3" left="1092" top="145" width="60" height="53" field="nsa" fontSize="26.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckficha4" left="1086" top="145" width="86" height="53" hitTest="true" cursor="handPoint" hint="NSA: nível de sobrevivência (5% a 100%). Mudar recalcula PV, PE, Saúde e limite de PE.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;nsa&quot;, &quot;NSA&quot;, {&#x27;5%&#x27;, &#x27;10%&#x27;, &#x27;15%&#x27;, &#x27;20%&#x27;, &#x27;25%&#x27;, &#x27;30%&#x27;, &#x27;35%&#x27;, &#x27;40%&#x27;, &#x27;45%&#x27;, &#x27;50%&#x27;, &#x27;55%&#x27;, &#x27;60%&#x27;, &#x27;65%&#x27;, &#x27;70%&#x27;, &#x27;75%&#x27;, &#x27;80%&#x27;, &#x27;85%&#x27;, &#x27;90%&#x27;, &#x27;95%&#x27;, &#x27;100%&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<layout name="ckficha5" left="1178" top="145" width="96" height="53" hitTest="true" cursor="handPoint" hint="Sobe 5% de NSA, soma PV/PE e avisa no chat o que você ganha.">
+<event name="onClick">ZM.subirNSA(sheet);</event>
+</layout>
+<label name="cbficha6" left="42" top="233" width="334" height="38" field="origem" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckficha7" left="36" top="233" width="360" height="38" hitTest="true" cursor="handPoint" hint="Escolha a origem: marca as perícias e adiciona o poder.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;origem&quot;, &quot;Origem&quot;, {&#x27;Acadêmico&#x27;, &#x27;Agente de Saúde&#x27;, &#x27;Ambulante&#x27;, &#x27;Amnésico&#x27;, &#x27;Artista&#x27;, &#x27;Atleta&#x27;, &#x27;Bombeiro&#x27;, &#x27;Caçador&#x27;, &#x27;Catador&#x27;, &#x27;Chef&#x27;, &#x27;Coveiro&#x27;, &#x27;Criminoso&#x27;, &#x27;Desgarrado&#x27;, &#x27;Entregador&#x27;, &#x27;Engenheiro&#x27;, &#x27;Ex-fanático&#x27;, &#x27;Executivo&#x27;, &#x27;Investigador&#x27;, &#x27;Lutador&#x27;, &#x27;Magnata&#x27;, &#x27;Mercenário&#x27;, &#x27;Militar&#x27;, &#x27;Motorista&#x27;, &#x27;Músico de Rua&#x27;, &#x27;Operário&#x27;, &#x27;Pichador&#x27;, &#x27;Policial&#x27;, &#x27;Presidiário&#x27;, &#x27;Professor&#x27;, &#x27;Radioamador&#x27;, &#x27;Religioso&#x27;, &#x27;Servidor Público&#x27;, &#x27;Teórico da Conspiração&#x27;, &#x27;T.I.&#x27;, &#x27;Trabalhador Rural&#x27;, &#x27;Trambiqueiro&#x27;, &#x27;Universitário&#x27;, &#x27;Vítima&#x27;}, function() ZM.aplicarOrigem(sheet, self); end);</event>
+</layout>
+<label name="cbficha8" left="420" top="233" width="226" height="38" field="classe" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckficha9" left="414" top="233" width="252" height="38" hitTest="true" cursor="handPoint" hint="Clique para escolher: Classe">
+<event name="onClick">ZM.escolher(self, sheet, &quot;classe&quot;, &quot;Classe&quot;, {&#x27;Combatente&#x27;, &#x27;Especialista&#x27;, &#x27;Pesquisador&#x27;, &#x27;Mundano&#x27;}, function() ZM.trocouClasse(self, sheet); end);</event>
+</layout>
+<label name="cbTrilha" left="690" top="233" width="226" height="38" field="trilha" fontSize="15.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckficha10" left="684" top="233" width="252" height="38" hitTest="true" cursor="handPoint" hint="As trilhas da sua classe.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;trilha&quot;, &quot;Trilha&quot;, ZM.trilhasDaClasse(sheet.classe), function() ZM.recalc(sheet); end);</event>
+</layout>
+<label name="lbficha11" left="954" top="233" width="156" height="38" field="pe_lim" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<edit name="edficha12" left="1128" top="233" width="156" height="38" field="dt_alvo" transparent="true" fontSize="19.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" hint="Se preencher, todo teste mostra PASSOU/FALHOU contra esta DT. Deixe 0 para não usar." keyboardType="numbersAndPunctuation"/>
+<layout name="ckficha13" left="36" top="348" width="110" height="36" hitTest="true" cursor="handPoint" hint="Rolar Agilidade">
+<event name="onClick">ZM.rolarAtributo(sheet, &quot;agi&quot;);</event>
+</layout>
+<edit name="edficha14" left="36" top="391" width="110" height="79" field="atr_agi" transparent="true" fontSize="52.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<layout name="ckficha15" left="158" top="348" width="110" height="36" hitTest="true" cursor="handPoint" hint="Rolar Força">
+<event name="onClick">ZM.rolarAtributo(sheet, &quot;for&quot;);</event>
+</layout>
+<edit name="edficha16" left="158" top="391" width="110" height="79" field="atr_for" transparent="true" fontSize="52.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<layout name="ckficha17" left="281" top="348" width="110" height="36" hitTest="true" cursor="handPoint" hint="Rolar Intelecto">
+<event name="onClick">ZM.rolarAtributo(sheet, &quot;int&quot;);</event>
+</layout>
+<edit name="edficha18" left="281" top="391" width="110" height="79" field="atr_int" transparent="true" fontSize="52.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<layout name="ckficha19" left="403" top="348" width="110" height="36" hitTest="true" cursor="handPoint" hint="Rolar Presença">
+<event name="onClick">ZM.rolarAtributo(sheet, &quot;pre&quot;);</event>
+</layout>
+<edit name="edficha20" left="403" top="391" width="110" height="79" field="atr_pre" transparent="true" fontSize="52.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<layout name="ckficha21" left="526" top="348" width="110" height="36" hitTest="true" cursor="handPoint" hint="Rolar Vigor">
+<event name="onClick">ZM.rolarAtributo(sheet, &quot;vig&quot;);</event>
+</layout>
+<edit name="edficha22" left="526" top="391" width="110" height="79" field="atr_vig" transparent="true" fontSize="52.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<progressBar name="pbficha23" left="168" top="574" width="288" height="29" field="pv_atual" fieldMax="pv_max" color="#a81c18" hitTest="false"/>
+<edit name="edficha24" left="470" top="569" width="72" height="38" field="pv_atual" transparent="true" fontSize="24" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha25" left="566" top="569" width="70" height="38" field="pv_max" fontSize="24" fontColor="#5a5752" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<progressBar name="pbficha26" left="168" top="653" width="288" height="29" field="pe_atual" fieldMax="pe_max" color="#3a3a3a" hitTest="false"/>
+<edit name="edficha27" left="470" top="648" width="72" height="38" field="pe_atual" transparent="true" fontSize="24" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha28" left="566" top="648" width="70" height="38" field="pe_max" fontSize="24" fontColor="#5a5752" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<progressBar name="pbficha29" left="168" top="732" width="288" height="29" field="sa_atual" fieldMax="sa_max" color="#6e1511" hitTest="false"/>
+<label name="lbficha30" left="470" top="727" width="72" height="38" field="sa_atual" fontSize="24" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha31" left="566" top="727" width="70" height="38" field="sa_max" fontSize="24" fontColor="#5a5752" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha32" left="168" top="766" width="288" height="24" field="sa_estagio" fontSize="14.4" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha33" left="168" top="787" width="468" height="22" field="sa_contagiado" fontSize="12" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha34" left="48" top="869" width="120" height="67" field="defesa" fontSize="48" fontColor="#f0eee9" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha35" left="198" top="871" width="180" height="31" field="prot_nome" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false"/>
+<edit name="edficha36" left="396" top="871" width="72" height="31" field="def_outros" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha37" left="486" top="871" width="150" height="31" field="rd_texto" fontSize="13.2" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false"/>
+<label name="lbficha38" left="198" top="910" width="438" height="22" field="def_notas" fontSize="10.8" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false"/>
+<label name="lbficha39" left="300" top="942" width="102" height="41" field="deslocamento" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha40" left="504" top="942" width="126" height="41" field="carga_texto" fontSize="19.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha41" left="198" top="989" width="438" height="22" field="carga_status" fontSize="12" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha42" left="46" top="1086" width="581" height="101" field="cond_resumo" fontSize="14.4" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" fontStyle="bold" wordWrap="true" textTrimming="word"/>
+<image name="imficha43" left="48" top="1224" width="228" height="216" field="retrato" editable="true" style="autoFit" hint="Clique para escolher uma imagem"/>
+<layout name="ckficha44" left="312" top="1229" width="156" height="41" hitTest="true" cursor="handPoint" hint="Descanso normal: recupera PV e PE pelo limite de PE e Estresse da noite em abrigo.">
+<event name="onClick">ZM.descansar(sheet, &quot;normal&quot;);</event>
+</layout>
+<layout name="ckficha45" left="480" top="1229" width="156" height="41" hitTest="true" cursor="handPoint" hint="Descanso precário (metade).">
+<event name="onClick">ZM.descansar(sheet, &quot;precario&quot;);</event>
+</layout>
+<layout name="ckficha46" left="312" top="1279" width="156" height="41" hitTest="true" cursor="handPoint" hint="Descanso confortável (dobro).">
+<event name="onClick">ZM.descansar(sheet, &quot;confortavel&quot;);</event>
+</layout>
+<layout name="ckficha47" left="480" top="1279" width="156" height="41" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;iniciativa&quot;);</event>
+</layout>
+<edit name="edficha48" left="312" top="1351" width="96" height="41" field="dano_recebido" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<layout name="ckficha49" left="420" top="1351" width="216" height="41" hitTest="true" cursor="handPoint" hint="Subtrai dos PV. Dano de 1/3 dos PV pede ferimento grave; de metade, Fortitude contra desmaio.">
+<event name="onClick">ZM.danoRecebido(sheet);</event>
+</layout>
+<edit name="edficha50" left="312" top="1421" width="96" height="38" field="pen_manual" transparent="true" fontSize="19.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" hint="Dados a menos em todos os testes (situações do mestre)." keyboardType="numbersAndPunctuation"/>
+<edit name="edficha51" left="420" top="1421" width="96" height="38" field="def_alvo" transparent="true" fontSize="19.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" hint="Se preencher, o ataque mostra se acertou." keyboardType="numbersAndPunctuation"/>
+<label name="lbficha52" left="528" top="1421" width="108" height="38" field="al_valor" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha53" left="672" top="362" width="254" height="32" hitTest="true" cursor="handPoint" hint="Acrobacia (AGI). Equilíbrio, amortecer queda, escapar de amarras, passar por espaços apertados.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;acrobacia&quot;);</event>
+</layout>
+<label name="lbficha54" left="924" top="362" width="84" height="32" field="pr_acrobacia" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha55" left="1022" top="365" width="89" height="28" field="trl_acrobacia" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha56" left="1022" top="367" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;acrobacia&quot;);</event>
+</layout>
+<edit name="edficha57" left="1126" top="365" width="67" height="28" field="ou_acrobacia" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha58" left="1207" top="362" width="72" height="32" field="pt_acrobacia" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha59" left="672" top="395" width="254" height="32" hitTest="true" cursor="handPoint" hint="Adestramento (PRE). Lidar com animais e acalmá-los.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;adestramento&quot;);</event>
+</layout>
+<label name="lbficha60" left="924" top="395" width="84" height="32" field="pr_adestramento" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha61" left="1022" top="397" width="89" height="28" field="trl_adestramento" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha62" left="1022" top="400" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;adestramento&quot;);</event>
+</layout>
+<edit name="edficha63" left="1126" top="397" width="67" height="28" field="ou_adestramento" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha64" left="1207" top="395" width="72" height="32" field="pt_adestramento" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha65" left="672" top="427" width="254" height="32" hitTest="true" cursor="handPoint" hint="Artes (PRE). Música, escrita, desenho; distrair e animar o grupo.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;artes&quot;);</event>
+</layout>
+<label name="lbficha66" left="924" top="427" width="84" height="32" field="pr_artes" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha67" left="1022" top="430" width="89" height="28" field="trl_artes" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha68" left="1022" top="432" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;artes&quot;);</event>
+</layout>
+<edit name="edficha69" left="1126" top="430" width="67" height="28" field="ou_artes" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha70" left="1207" top="427" width="72" height="32" field="pt_artes" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha71" left="672" top="460" width="254" height="32" hitTest="true" cursor="handPoint" hint="Atletismo (FOR). Correr, saltar, escalar, nadar, forçar portas.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;atletismo&quot;);</event>
+</layout>
+<label name="lbficha72" left="924" top="460" width="84" height="32" field="pr_atletismo" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha73" left="1022" top="462" width="89" height="28" field="trl_atletismo" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha74" left="1022" top="464" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;atletismo&quot;);</event>
+</layout>
+<edit name="edficha75" left="1126" top="462" width="67" height="28" field="ou_atletismo" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha76" left="1207" top="460" width="72" height="32" field="pt_atletismo" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha77" left="672" top="492" width="254" height="32" hitTest="true" cursor="handPoint" hint="Atualidades (INT). Saber o que aconteceu: rotas, boatos, onde havia o quê.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;atualidades&quot;);</event>
+</layout>
+<label name="lbficha78" left="924" top="492" width="84" height="32" field="pr_atualidades" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha79" left="1022" top="494" width="89" height="28" field="trl_atualidades" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha80" left="1022" top="497" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;atualidades&quot;);</event>
+</layout>
+<edit name="edficha81" left="1126" top="494" width="67" height="28" field="ou_atualidades" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha82" left="1207" top="492" width="72" height="32" field="pt_atualidades" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha83" left="672" top="524" width="254" height="32" hitTest="true" cursor="handPoint" hint="Ciências (INT). Biologia, química, física; estudar amostras e infectados.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;ciencias&quot;);</event>
+</layout>
+<label name="lbficha84" left="924" top="524" width="84" height="32" field="pr_ciencias" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha85" left="1022" top="527" width="89" height="28" field="trl_ciencias" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha86" left="1022" top="529" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;ciencias&quot;);</event>
+</layout>
+<edit name="edficha87" left="1126" top="527" width="67" height="28" field="ou_ciencias" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha88" left="1207" top="524" width="72" height="32" field="pt_ciencias" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha89" left="672" top="557" width="254" height="32" hitTest="true" cursor="handPoint" hint="Crime (AGI). Arrombar, furtar, desarmar armadilhas, esconder itens.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;crime&quot;);</event>
+</layout>
+<label name="lbficha90" left="924" top="557" width="84" height="32" field="pr_crime" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha91" left="1022" top="559" width="89" height="28" field="trl_crime" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha92" left="1022" top="562" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;crime&quot;);</event>
+</layout>
+<edit name="edficha93" left="1126" top="559" width="67" height="28" field="ou_crime" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha94" left="1207" top="557" width="72" height="32" field="pt_crime" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha95" left="672" top="589" width="254" height="32" hitTest="true" cursor="handPoint" hint="Diplomacia (PRE). Negociar, convencer, acalmar, travar alianças.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;diplomacia&quot;);</event>
+</layout>
+<label name="lbficha96" left="924" top="589" width="84" height="32" field="pr_diplomacia" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha97" left="1022" top="592" width="89" height="28" field="trl_diplomacia" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha98" left="1022" top="594" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;diplomacia&quot;);</event>
+</layout>
+<edit name="edficha99" left="1126" top="592" width="67" height="28" field="ou_diplomacia" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha100" left="1207" top="589" width="72" height="32" field="pt_diplomacia" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha101" left="672" top="622" width="254" height="32" hitTest="true" cursor="handPoint" hint="Enganação (PRE). Mentir, disfarçar, fintar.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;enganacao&quot;);</event>
+</layout>
+<label name="lbficha102" left="924" top="622" width="84" height="32" field="pr_enganacao" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha103" left="1022" top="624" width="89" height="28" field="trl_enganacao" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha104" left="1022" top="626" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;enganacao&quot;);</event>
+</layout>
+<edit name="edficha105" left="1126" top="624" width="67" height="28" field="ou_enganacao" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha106" left="1207" top="622" width="72" height="32" field="pt_enganacao" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha107" left="672" top="654" width="254" height="32" hitTest="true" cursor="handPoint" hint="Fortitude (VIG). Resistir a dor, doença, cansaço e dano massivo.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;fortitude&quot;);</event>
+</layout>
+<label name="lbficha108" left="924" top="654" width="84" height="32" field="pr_fortitude" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha109" left="1022" top="656" width="89" height="28" field="trl_fortitude" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha110" left="1022" top="659" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;fortitude&quot;);</event>
+</layout>
+<edit name="edficha111" left="1126" top="656" width="67" height="28" field="ou_fortitude" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha112" left="1207" top="654" width="72" height="32" field="pt_fortitude" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha113" left="672" top="686" width="254" height="32" hitTest="true" cursor="handPoint" hint="Furtividade (AGI). Mover-se sem ser notado, esconder-se. Reduz Ruído.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;furtividade&quot;);</event>
+</layout>
+<label name="lbficha114" left="924" top="686" width="84" height="32" field="pr_furtividade" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha115" left="1022" top="689" width="89" height="28" field="trl_furtividade" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha116" left="1022" top="691" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;furtividade&quot;);</event>
+</layout>
+<edit name="edficha117" left="1126" top="689" width="67" height="28" field="ou_furtividade" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha118" left="1207" top="686" width="72" height="32" field="pt_furtividade" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha119" left="672" top="719" width="254" height="32" hitTest="true" cursor="handPoint" hint="Iniciativa (AGI). Ordem de ação no combate.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;iniciativa&quot;);</event>
+</layout>
+<label name="lbficha120" left="924" top="719" width="84" height="32" field="pr_iniciativa" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha121" left="1022" top="721" width="89" height="28" field="trl_iniciativa" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha122" left="1022" top="724" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;iniciativa&quot;);</event>
+</layout>
+<edit name="edficha123" left="1126" top="721" width="67" height="28" field="ou_iniciativa" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha124" left="1207" top="719" width="72" height="32" field="pt_iniciativa" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha125" left="672" top="751" width="254" height="32" hitTest="true" cursor="handPoint" hint="Intimidação (PRE). Coagir, assustar, impor respeito.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;intimidacao&quot;);</event>
+</layout>
+<label name="lbficha126" left="924" top="751" width="84" height="32" field="pr_intimidacao" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha127" left="1022" top="754" width="89" height="28" field="trl_intimidacao" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha128" left="1022" top="756" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;intimidacao&quot;);</event>
+</layout>
+<edit name="edficha129" left="1126" top="754" width="67" height="28" field="ou_intimidacao" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha130" left="1207" top="751" width="72" height="32" field="pt_intimidacao" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha131" left="672" top="784" width="254" height="32" hitTest="true" cursor="handPoint" hint="Intuição (PRE). Perceber mentiras, intenções e perigo social.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;intuicao&quot;);</event>
+</layout>
+<label name="lbficha132" left="924" top="784" width="84" height="32" field="pr_intuicao" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha133" left="1022" top="786" width="89" height="28" field="trl_intuicao" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha134" left="1022" top="788" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;intuicao&quot;);</event>
+</layout>
+<edit name="edficha135" left="1126" top="786" width="67" height="28" field="ou_intuicao" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha136" left="1207" top="784" width="72" height="32" field="pt_intuicao" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha137" left="672" top="816" width="254" height="32" hitTest="true" cursor="handPoint" hint="Investigação (INT). Vasculhar locais, encontrar pistas, deduzir.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;investigacao&quot;);</event>
+</layout>
+<label name="lbficha138" left="924" top="816" width="84" height="32" field="pr_investigacao" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha139" left="1022" top="818" width="89" height="28" field="trl_investigacao" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha140" left="1022" top="821" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;investigacao&quot;);</event>
+</layout>
+<edit name="edficha141" left="1126" top="818" width="67" height="28" field="ou_investigacao" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha142" left="1207" top="816" width="72" height="32" field="pt_investigacao" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha143" left="672" top="848" width="254" height="32" hitTest="true" cursor="handPoint" hint="Luta (FOR). Ataques corpo a corpo e manobras.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;luta&quot;);</event>
+</layout>
+<label name="lbficha144" left="924" top="848" width="84" height="32" field="pr_luta" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha145" left="1022" top="851" width="89" height="28" field="trl_luta" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha146" left="1022" top="853" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;luta&quot;);</event>
+</layout>
+<edit name="edficha147" left="1126" top="851" width="67" height="28" field="ou_luta" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha148" left="1207" top="848" width="72" height="32" field="pt_luta" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha149" left="672" top="881" width="254" height="32" hitTest="true" cursor="handPoint" hint="Medicina (INT). Primeiros socorros, estancar sangramento, cirurgia, tratar doença.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;medicina&quot;);</event>
+</layout>
+<label name="lbficha150" left="924" top="881" width="84" height="32" field="pr_medicina" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha151" left="1022" top="883" width="89" height="28" field="trl_medicina" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha152" left="1022" top="886" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;medicina&quot;);</event>
+</layout>
+<edit name="edficha153" left="1126" top="883" width="67" height="28" field="ou_medicina" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha154" left="1207" top="881" width="72" height="32" field="pt_medicina" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha155" left="672" top="913" width="254" height="32" hitTest="true" cursor="handPoint" hint="Percepção (PRE). Notar emboscadas, ruídos, detalhes e infectados à espreita.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;percepcao&quot;);</event>
+</layout>
+<label name="lbficha156" left="924" top="913" width="84" height="32" field="pr_percepcao" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha157" left="1022" top="916" width="89" height="28" field="trl_percepcao" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha158" left="1022" top="918" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;percepcao&quot;);</event>
+</layout>
+<edit name="edficha159" left="1126" top="916" width="67" height="28" field="ou_percepcao" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha160" left="1207" top="913" width="72" height="32" field="pt_percepcao" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha161" left="672" top="946" width="254" height="32" hitTest="true" cursor="handPoint" hint="Pilotagem (AGI). Dirigir veículos em situações difíceis.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;pilotagem&quot;);</event>
+</layout>
+<label name="lbficha162" left="924" top="946" width="84" height="32" field="pr_pilotagem" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha163" left="1022" top="948" width="89" height="28" field="trl_pilotagem" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha164" left="1022" top="950" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;pilotagem&quot;);</event>
+</layout>
+<edit name="edficha165" left="1126" top="948" width="67" height="28" field="ou_pilotagem" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha166" left="1207" top="946" width="72" height="32" field="pt_pilotagem" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha167" left="672" top="978" width="254" height="32" hitTest="true" cursor="handPoint" hint="Pontaria (AGI). Ataques à distância e mira.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;pontaria&quot;);</event>
+</layout>
+<label name="lbficha168" left="924" top="978" width="84" height="32" field="pr_pontaria" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha169" left="1022" top="980" width="89" height="28" field="trl_pontaria" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha170" left="1022" top="983" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;pontaria&quot;);</event>
+</layout>
+<edit name="edficha171" left="1126" top="980" width="67" height="28" field="ou_pontaria" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha172" left="1207" top="978" width="72" height="32" field="pt_pontaria" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha173" left="672" top="1010" width="254" height="32" hitTest="true" cursor="handPoint" hint="Profissão (INT). Ofício específico: cozinheiro, mecânico, eletricista...">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;profissao&quot;);</event>
+</layout>
+<label name="lbficha174" left="924" top="1010" width="84" height="32" field="pr_profissao" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha175" left="1022" top="1013" width="89" height="28" field="trl_profissao" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha176" left="1022" top="1015" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;profissao&quot;);</event>
+</layout>
+<edit name="edficha177" left="1126" top="1013" width="67" height="28" field="ou_profissao" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha178" left="1207" top="1010" width="72" height="32" field="pt_profissao" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha179" left="672" top="1043" width="254" height="32" hitTest="true" cursor="handPoint" hint="Reflexos (AGI). Esquivar de explosões, armadilhas e golpes.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;reflexos&quot;);</event>
+</layout>
+<label name="lbficha180" left="924" top="1043" width="84" height="32" field="pr_reflexos" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha181" left="1022" top="1045" width="89" height="28" field="trl_reflexos" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha182" left="1022" top="1048" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;reflexos&quot;);</event>
+</layout>
+<edit name="edficha183" left="1126" top="1045" width="67" height="28" field="ou_reflexos" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha184" left="1207" top="1043" width="72" height="32" field="pt_reflexos" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha185" left="672" top="1075" width="254" height="32" hitTest="true" cursor="handPoint" hint="Religião (PRE). Fé, rituais comunitários, acalentar.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;religiao&quot;);</event>
+</layout>
+<label name="lbficha186" left="924" top="1075" width="84" height="32" field="pr_religiao" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha187" left="1022" top="1078" width="89" height="28" field="trl_religiao" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha188" left="1022" top="1080" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;religiao&quot;);</event>
+</layout>
+<edit name="edficha189" left="1126" top="1078" width="67" height="28" field="ou_religiao" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha190" left="1207" top="1075" width="72" height="32" field="pt_religiao" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha191" left="672" top="1108" width="254" height="32" hitTest="true" cursor="handPoint" hint="Sobrevivência (INT). Orientar-se, caçar, achar água, acampar, rastrear.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;sobrevivencia&quot;);</event>
+</layout>
+<label name="lbficha192" left="924" top="1108" width="84" height="32" field="pr_sobrevivencia" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha193" left="1022" top="1110" width="89" height="28" field="trl_sobrevivencia" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha194" left="1022" top="1112" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;sobrevivencia&quot;);</event>
+</layout>
+<edit name="edficha195" left="1126" top="1110" width="67" height="28" field="ou_sobrevivencia" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha196" left="1207" top="1108" width="72" height="32" field="pt_sobrevivencia" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha197" left="672" top="1140" width="254" height="32" hitTest="true" cursor="handPoint" hint="Tática (INT). Planejar emboscadas e posicionamento; instalar armadilhas.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;tatica&quot;);</event>
+</layout>
+<label name="lbficha198" left="924" top="1140" width="84" height="32" field="pr_tatica" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha199" left="1022" top="1142" width="89" height="28" field="trl_tatica" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha200" left="1022" top="1145" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;tatica&quot;);</event>
+</layout>
+<edit name="edficha201" left="1126" top="1142" width="67" height="28" field="ou_tatica" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha202" left="1207" top="1140" width="72" height="32" field="pt_tatica" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha203" left="672" top="1172" width="254" height="32" hitTest="true" cursor="handPoint" hint="Tecnologia (INT). Eletrônica, rádios, geradores, fechaduras eletrônicas.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;tecnologia&quot;);</event>
+</layout>
+<label name="lbficha204" left="924" top="1172" width="84" height="32" field="pr_tecnologia" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha205" left="1022" top="1175" width="89" height="28" field="trl_tecnologia" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha206" left="1022" top="1177" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;tecnologia&quot;);</event>
+</layout>
+<edit name="edficha207" left="1126" top="1175" width="67" height="28" field="ou_tecnologia" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha208" left="1207" top="1172" width="72" height="32" field="pt_tecnologia" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha209" left="672" top="1205" width="254" height="32" hitTest="true" cursor="handPoint" hint="Vontade (PRE). Resistir a medo, pressão e delírio.">
+<event name="onClick">ZM.rolarPericia(sheet, &quot;vontade&quot;);</event>
+</layout>
+<label name="lbficha210" left="924" top="1205" width="84" height="32" field="pr_vontade" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha211" left="1022" top="1207" width="89" height="28" field="trl_vontade" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<layout name="ckficha212" left="1022" top="1210" width="89" height="23" hitTest="true" cursor="handPoint" hint="Clique para mudar: destreinado (0), treinado (+5), veterano (+10), expert (+15).">
+<event name="onClick">ZM.ciclarTreino(sheet, &quot;vontade&quot;);</event>
+</layout>
+<edit name="edficha213" left="1126" top="1207" width="67" height="28" field="ou_vontade" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbficha214" left="1207" top="1205" width="72" height="32" field="pt_vontade" fontSize="18" fontColor="#a81c18" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbficha215" left="682" top="1328" width="593" height="70" field="origem_poder" fontSize="11.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<label name="lbficha216" left="682" top="1415" width="593" height="107" field="classe_texto" fontSize="11.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<layout name="ckficha217" left="1056" top="1600" width="228" height="36" hitTest="true" cursor="handPoint" hint="Adiciona uma arma. Escolha o modelo para preencher dano, crítico e alcance.">
+<event name="onClick">ZM.novaArma(self, sheet);</event>
+</layout>
+<recordList name="rclArmas" left="36" top="1645" width="1248" height="432" field="armas" templateForm="frmZMArma" autoHeight="false" layout="vertical" minQt="0" selectable="false"/>
+</rectangle>
+</scrollBox>
+
+</form>

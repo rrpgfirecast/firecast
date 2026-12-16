@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMGaragem" align="client" theme="light" margins="{top=1}">
+<scrollBox align="client">
+<rectangle name="fundogaragem" left="0" top="0" width="1320" height="1560" color="#e3e1dc" strokeSize="0">
+<image left="0" top="0" width="1320" height="1560" src="images/bg_garagem.jpg" style="stretch" optimize="true" hitTest="false"/>
+<layout name="ckgaragem1" left="1056" top="180" width="228" height="36" hitTest="true" cursor="handPoint">
+<event name="onClick">self.rclVei:append();</event>
+</layout>
+<recordList name="rclVei" left="36" top="226" width="1248" height="768" field="veiculos" templateForm="frmZMVei" autoHeight="false" layout="vertical" minQt="0" selectable="false"/>
+<layout name="ckgaragem2" left="1056" top="1066" width="228" height="36" hitTest="true" cursor="handPoint">
+<event name="onClick">self.rclAni:append();</event>
+</layout>
+<recordList name="rclAni" left="36" top="1111" width="1248" height="432" field="animais" templateForm="frmZMAni" autoHeight="false" layout="vertical" minQt="0" selectable="false"/>
+</rectangle>
+</scrollBox>
+
+</form>

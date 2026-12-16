@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMArma" height="101" width="1248" margins="{top=1, bottom=2}" theme="light">
+<script><![CDATA[
+local ZM
+do
+    local ok, m = pcall(require, "ZM.lua")
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "/ZM.lua") end
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "ZonaMorta/ZM.lua") end
+    if ok and type(m) == "table" then ZM = m else error("Zona Morta: não achei ZM.lua") end
+end
+]]></script>
+<image left="0" top="0" width="1248" height="101" src="images/bg_it_arma.jpg" style="stretch" optimize="true" hitTest="false"/>
+<layout name="ckit_arma1" left="12" top="10" width="89" height="48" hitTest="true" cursor="handPoint" hint="Rola o ataque (perícia da arma), avisa crítico e a região do acerto. Soma o Alerta da arma.">
+<event name="onClick">ZM.atacar(sheet);</event>
+</layout>
+<edit name="edit_arma2" left="110" top="4" width="348" height="31" field="nome" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" fontStyle="bold" textPrompt="Nome da arma"/>
+<label name="cbit_arma3" left="162" top="36" width="276" height="24" field="modelo" fontSize="12.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckit_arma4" left="156" top="36" width="302" height="24" hitTest="true" cursor="handPoint" hint="Escolher o modelo preenche dano, crítico, alcance e tipo.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;modelo&quot;, &quot;Modelo da arma&quot;, {&#x27;Desarmado (soco, chute, cabeçada)&#x27;, &#x27;Arma improvisada comum (cadeira, cano, pedra)&#x27;, &#x27;Coronhada&#x27;, &#x27;Faca&#x27;, &#x27;Martelo&#x27;, &#x27;Punhal&#x27;, &#x27;Bastão&#x27;, &#x27;Machete&#x27;, &#x27;Lança&#x27;, &#x27;Cajado&#x27;, &#x27;Soco inglês&#x27;, &#x27;Pé de cabra&#x27;, &#x27;Taco de beisebol&#x27;, &#x27;Cassetete / tonfa&#x27;, &#x27;Arco (flechas)&#x27;, &#x27;Besta (flechas)&#x27;, &#x27;Pistola (balas curtas)&#x27;, &#x27;Revólver (balas curtas)&#x27;, &#x27;Fuzil de caça (balas longas)&#x27;, &#x27;Estilingue (pedras)&#x27;, &#x27;Pistola compacta (balas curtas)&#x27;, &#x27;Carabina .22 (balas curtas)&#x27;, &#x27;Machadinha&#x27;, &#x27;Nunchaku / Corrente&#x27;, &#x27;Espada&#x27;, &#x27;Florete&#x27;, &#x27;Machado&#x27;, &#x27;Maça&#x27;, &#x27;Acha&#x27;, &#x27;Gadanho&#x27;, &#x27;Katana&#x27;, &#x27;Marreta&#x27;, &#x27;Montante&#x27;, &#x27;Motosserra&#x27;, &#x27;Luvas com espinhos&#x27;, &#x27;Picareta&#x27;, &#x27;Arco composto&#x27;, &#x27;Balestra&#x27;, &#x27;Submetralhadora (balas curtas)&#x27;, &#x27;Espingarda (cartuchos)&#x27;, &#x27;Espingarda de cano duplo (cartuchos)&#x27;, &#x27;Fuzil de assalto (balas longas)&#x27;, &#x27;Fuzil de precisão (balas longas)&#x27;, &#x27;Bazuca (foguete)&#x27;, &#x27;Lança-chamas (combustível)&#x27;, &#x27;Metralhadora (balas longas)&#x27;, &#x27;Tábua com pregos (improvisada)&#x27;, &#x27;Bastão de arame farpado (improvisada)&#x27;, &#x27;Estilete / lâmina de serra (improvisada)&#x27;, &#x27;Marreta de sucata (improvisada)&#x27;, &#x27;Lança de cabo de vassoura (improvisada)&#x27;, &#x27;Machado de placa de trânsito (improvisada)&#x27;, &#x27;Cadeado na meia (improvisada)&#x27;, &#x27;Corrente de bicicleta (improvisada)&#x27;, &#x27;Chave de roda (improvisada)&#x27;, &#x27;Facão de lâmina de serra (improvisada)&#x27;, &#x27;Besta de sucata (improvisada)&#x27;, &#x27;Arco de cano de PVC (improvisada)&#x27;, &#x27;Zarabatana (improvisada)&#x27;, &#x27;Pistola de cano (zip gun) (improvisada)&#x27;, &#x27;Pistola de pregos (improvisada)&#x27;, &#x27;Escopeta serrada (improvisada)&#x27;, &#x27;Lança-chamas de spray (improvisada)&#x27;, &#x27;Coquetel molotov (improvisada)&#x27;, &#x27;Bomba de cano (improvisada)&#x27;, &#x27;Granada de sucata (improvisada)&#x27;, &#x27;Armadilha de estilhaços (improvisada)&#x27;, &#x27;Outra (manual)&#x27;}, function() ZM.preencherArma(sheet); end);</event>
+</layout>
+<edit name="edit_arma5" left="470" top="7" width="89" height="31" field="dano" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_arma6" left="564" top="7" width="70" height="31" field="critico" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_arma7" left="638" top="7" width="94" height="31" field="alcance" transparent="true" fontSize="14.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<label name="cbit_arma8" left="743" top="7" width="122" height="31" field="mira" fontSize="12.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckit_arma9" left="737" top="7" width="149" height="31" hitTest="true" cursor="handPoint" hint="Região mirada. Cabeça e mãos/pés: −1d20, ou nenhuma penalidade com Mirar (ação de movimento, treinado).">
+<event name="onClick">ZM.escolher(self, sheet, &quot;mira&quot;, &quot;Região mirada&quot;, {&#x27;1d10 (sem escolher)&#x27;, &#x27;Peito&#x27;, &#x27;Abdômen&#x27;, &#x27;Braço&#x27;, &#x27;Perna&#x27;, &#x27;Cabeça (−1d20)&#x27;, &#x27;Mãos e pés (−1d20)&#x27;, &#x27;Cabeça + Mirar&#x27;, &#x27;Mãos e pés + Mirar&#x27;}, function()  end);</event>
+</layout>
+<edit name="edit_arma10" left="890" top="7" width="50" height="31" field="bonus_ataque" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<edit name="edit_arma11" left="946" top="7" width="50" height="31" field="bonus_dano" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbit_arma12" left="110" top="70" width="672" height="24" field="info" fontSize="10.8" fontColor="#5a5752" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false"/>
+<layout name="ckit_arma13" left="1010" top="10" width="115" height="48" hitTest="true" cursor="handPoint" hint="Rola o dano: multiplica no crítico e dobra os dados na cabeça. Luta soma Força.">
+<event name="onClick">ZM.danoArma(sheet);</event>
+</layout>
+<imageCheckBox name="icit_arma14" left="792" top="67" width="24" height="24" field="duas_maos" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Usar com duas mãos (armas com dano x/y usam o segundo valor)."></imageCheckBox>
+<imageCheckBox name="icit_arma15" left="888" top="67" width="24" height="24" field="suja" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Opcional: arma de fogo suja emperra quando o d20 escolhido do ataque dá 1. A Manutenção limpa."></imageCheckBox>
+<layout name="ckit_arma16" left="1010" top="65" width="192" height="31" hitTest="true" cursor="handPoint" hint="Fogo de supressão (ação padrão): raio de 3 m; quem estiver ali faz Vontade DT 15 (20 com fuzil, submetralhadora ou espingarda).">
+<event name="onClick">ZM.supressao(sheet);</event>
+</layout>
+<layout name="ckit_arma17" left="1214" top="17" width="26" height="29" hitTest="true" cursor="handPoint" hint="Apagar">
+<event name="onClick">ZM.apagar(sheet);</event>
+</layout>
+<dataLink field="modelo">
+<event name="onUserChange">ZM.preencherArma(sheet);</event>
+</dataLink>
+<dataLink fields="{'esp'}">
+<event name="onUserChange">ZM.recalc(ZM.raiz(sheet));</event>
+</dataLink>
+<dataLink fields="{'suja', 'duas_maos'}">
+<event name="onUserChange">sheet.info = ZM.infoArma(sheet);</event>
+</dataLink>
+</form>

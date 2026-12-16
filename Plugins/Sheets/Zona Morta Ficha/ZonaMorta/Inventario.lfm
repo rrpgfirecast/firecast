@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMInventario" align="client" theme="light" margins="{top=1}">
+<scrollBox align="client">
+<rectangle name="fundoinventario" left="0" top="0" width="1320" height="1968" color="#e3e1dc" strokeSize="0">
+<image left="0" top="0" width="1320" height="1968" src="images/bg_inventario.jpg" style="stretch" optimize="true" hitTest="false"/>
+<edit name="edinventario1" left="36" top="190" width="240" height="77" field="ct" transparent="true" fontSize="48" fontColor="#f0eee9" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<label name="lbinventario2" left="288" top="185" width="348" height="41" field="ct_txt" fontSize="13.2" fontColor="#5a5752" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<edit name="edinventario3" left="288" top="247" width="108" height="36" field="ct_mov" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" hint="Valor positivo soma, negativo desconta." keyboardType="numbersAndPunctuation"/>
+<layout name="ckinventario4" left="408" top="247" width="228" height="36" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.lancarCt(sheet);</event>
+</layout>
+<progressBar name="pbinventario5" left="672" top="190" width="396" height="31" field="carga_usada" fieldMax="carga_max" color="#a81c18" hitTest="false"/>
+<label name="lbinventario6" left="1080" top="182" width="204" height="46" field="carga_texto" fontSize="26.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbinventario7" left="672" top="230" width="612" height="24" field="carga_status" fontSize="13.2" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<edit name="edinventario8" left="936" top="252" width="72" height="34" field="carga_bonus" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<edit name="edinventario9" left="1212" top="252" width="72" height="34" field="carga_extra" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" hint="Espaços ocupados que não estão na lista." keyboardType="numbersAndPunctuation"/>
+<label name="lbinventario10" left="672" top="288" width="612" height="22" field="amao_texto" fontSize="12" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false" hint="Itens de 1 espaço ou menos marcados À MÃO saem com ação livre (uma vez por turno). Dois itens; três com cinto tático."/>
+<label name="cbinventario11" left="42" top="374" width="262" height="38" field="inv_cat" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckinventario12" left="36" top="374" width="288" height="38" hitTest="true" cursor="handPoint" hint="Clique para escolher: Categoria">
+<event name="onClick">ZM.escolher(self, sheet, &quot;inv_cat&quot;, &quot;Categoria&quot;, {&#x27;Armas&#x27;, &#x27;Armas improvisadas&#x27;, &#x27;Proteções&#x27;, &#x27;Equipamentos gerais&#x27;, &#x27;Tratamento&#x27;, &#x27;Munição&#x27;, &#x27;Comida e água&#x27;, &#x27;Materiais e outros&#x27;}, function() sheet.inv_escolha = &quot;&quot;; sheet.inv_previa = &quot;&quot;; end);</event>
+</layout>
+<label name="cbInvEscolha" left="348" top="374" width="406" height="38" field="inv_escolha" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckinventario13" left="342" top="374" width="432" height="38" hitTest="true" cursor="handPoint" hint="Clique para escolher: Item do livro">
+<event name="onClick">ZM.escolher(self, sheet, &quot;inv_escolha&quot;, &quot;Item do livro&quot;, ZM.nomesCatalogo(sheet.inv_cat), function() ZM.previaItem(sheet); end);</event>
+</layout>
+<edit name="edinventario14" left="792" top="374" width="72" height="38" field="inv_qtd" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<layout name="ckinventario15" left="882" top="374" width="402" height="38" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.adicionarItem(self, sheet);</event>
+</layout>
+<label name="lbinventario16" left="48" top="427" width="1224" height="43" field="inv_previa" fontSize="12.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<layout name="ckinventario17" left="1080" top="535" width="204" height="26" hitTest="true" cursor="handPoint">
+<event name="onClick">self.rclInv:append();</event>
+</layout>
+<recordList name="rclInv" left="36" top="566" width="1248" height="672" field="inventario" templateForm="frmZMItem" autoHeight="false" layout="vertical" minQt="0" selectable="false"/>
+<edit name="edinventario18" left="252" top="1322" width="74" height="48" field="mat_pano" transparent="true" fontSize="24" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" hint="Qualquer casa, loja de roupa, hospital." keyboardType="numbersAndPunctuation"/>
+<edit name="edinventario19" left="566" top="1322" width="74" height="48" field="mat_sucata" transparent="true" fontSize="24" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" hint="Em todo lugar. Garrafas e latas vazias não custam nada." keyboardType="numbersAndPunctuation"/>
+<edit name="edinventario20" left="881" top="1322" width="74" height="48" field="mat_fita" transparent="true" fontSize="24" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" hint="Loja de construção, oficina, escritório." keyboardType="numbersAndPunctuation"/>
+<edit name="edinventario21" left="1195" top="1322" width="74" height="48" field="mat_alcool" transparent="true" fontSize="24" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" hint="Farmácia, bar, posto, tanque de carro (sifonar)." keyboardType="numbersAndPunctuation"/>
+<edit name="edinventario22" left="252" top="1411" width="74" height="48" field="mat_quimico" transparent="true" fontSize="24" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" hint="Mercado, loja agrícola, depósito de limpeza." keyboardType="numbersAndPunctuation"/>
+<edit name="edinventario23" left="566" top="1411" width="74" height="48" field="mat_polvora" transparent="true" fontSize="24" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" hint="Desmontando munição, ou feita com químicos." keyboardType="numbersAndPunctuation"/>
+<edit name="edinventario24" left="881" top="1411" width="74" height="48" field="mat_eletronico" transparent="true" fontSize="24" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" hint="Loja de eletrônicos, carros, aparelhos quebrados." keyboardType="numbersAndPunctuation"/>
+<edit name="edinventario25" left="1195" top="1411" width="74" height="48" field="mat_peca" transparent="true" fontSize="24" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" hint="A mesma peça das melhorias do abrigo." keyboardType="numbersAndPunctuation"/>
+<label name="lbinventario26" left="36" top="1490" width="1248" height="24" field="mat_total" fontSize="13.2" fontColor="#5a5752" horzTextAlign="trailing" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="cbinventario27" left="42" top="1586" width="430" height="38" field="rec_escolha" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckinventario28" left="36" top="1586" width="456" height="38" hitTest="true" cursor="handPoint" hint="Clique para escolher: Receita">
+<event name="onClick">ZM.escolher(self, sheet, &quot;rec_escolha&quot;, &quot;Receita&quot;, {&#x27;Bandagem limpa&#x27;, &#x27;Tala ou torniquete&#x27;, &#x27;Antisséptico caseiro&#x27;, &#x27;Soro caseiro&#x27;, &#x27;Xarope caseiro&#x27;, &#x27;Chá de ervas&#x27;, &#x27;Máscara de pano e carvão&#x27;, &#x27;Coquetel molotov&#x27;, &#x27;Fumaça caseira&#x27;, &#x27;Isca de barulho&#x27;, &#x27;Granada de sucata&#x27;, &#x27;Bomba de cano&#x27;, &#x27;Estrepes (miguelito)&#x27;, &#x27;Flechas ou virotes (pacote)&#x27;, &#x27;Pólvora negra&#x27;, &#x27;Balas curtas recarregadas&#x27;, &#x27;Balas longas ou cartuchos recarregados&#x27;, &#x27;Colete de sucata&#x27;, &#x27;Tocha&#x27;, &#x27;Filtro de garrafa&#x27;, &#x27;Armadilha de latas&#x27;}, function() ZM.previaReceita(sheet); end);</event>
+</layout>
+<imageCheckBox name="icinventario29" left="510" top="1591" width="29" height="29" field="rec_oficina" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Na Oficina do abrigo: +2 no teste."></imageCheckBox>
+<imageCheckBox name="icinventario30" left="720" top="1591" width="29" height="29" field="rec_ajuda" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Um ajudante que passou em DT 10: +2."></imageCheckBox>
+<imageCheckBox name="icinventario31" left="912" top="1591" width="29" height="29" field="rec_semkit" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Sem kit de perícia ou ferramentas: −5."></imageCheckBox>
+<layout name="ckinventario32" left="1092" top="1586" width="192" height="38" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.fabricar(self, sheet);</event>
+</layout>
+<label name="lbinventario33" left="48" top="1644" width="1224" height="122" field="rec_previa" fontSize="13.2" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+</rectangle>
+</scrollBox>
+
+</form>

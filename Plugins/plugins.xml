@@ -470,11 +470,11 @@
             </dataType>
         </dataTypes>
     </element>
-    <element id="Beloved.daggerheart" name="Ficha Daggerheart" url="https://sdk3.firecast.app/Plugins/Sheets/Ficha%20Daggerheart/output/Ficha%20Daggerheart.rpk?raw=true" fileName="Ficha Daggerheart.rpk" repositoryPath="Sheets/Ficha Daggerheart/" author="Ambesek, Beloved, Carlins, Py." description="Ficha para o sistema Daggerheart" version="2.1.5" compilationDate="26092026131930" compilationDigest="171cc7696da9c6b094ef690c4130389e965b5d48">
-        <info lang="pt-BR" name="Ficha Daggerheart" description="Ficha para o sistema Daggerheart" author="Ambesek, Beloved, Carlins, Py." site="NA"/>
+    <element id="Beloved.daggerheart" name="Ficha Daggerheart" url="https://sdk3.firecast.app/Plugins/Sheets/Ficha%20Daggerheart/output/Ficha%20Daggerheart.rpk?raw=true" fileName="Ficha Daggerheart.rpk" repositoryPath="Sheets/Ficha Daggerheart/" author="Ambesek e Beloved. Agradecimentos: Carlins, Py_fodinha e Coxinhazord" description="Ficha para Daggerheart (Livro Básico + Hope &amp; Fear)" version="3.1.2" compilationDate="28102026200010" compilationDigest="62af25f1c48f7f1befc353b34c16bc97630bed74">
+        <info lang="pt-BR" name="Ficha Daggerheart" description="Ficha para Daggerheart (Livro Básico + Hope &amp; Fear)" author="Ambesek e Beloved. Agradecimentos: Carlins, Py_fodinha e Coxinhazord" site="NA"/>
         <dataTypes>
-            <dataType id="Beloved.daggerheart" title="Ficha Daggerheart" formType="sheetTemplate">
-                <info title="Ficha Daggerheart"/>
+            <dataType id="Beloved.daggerheart" title="Daggerheart · Códice &amp;amp; Vigília" formType="sheetTemplate">
+                <info title="Daggerheart · Códice &amp;amp; Vigília"/>
             </dataType>
         </dataTypes>
     </element>
@@ -1319,6 +1319,14 @@
         <dataTypes>
             <dataType id="WikiRPGSheet" title="Wiki_RPG" formType="sheetTemplate">
                 <info title="Wiki_RPG"/>
+            </dataType>
+        </dataTypes>
+    </element>
+    <element id="ZonaMorta.FichaSobrevivente" name="Zona Morta 1.2 — Ficha de Sobrevivente" url="https://sdk3.firecast.app/Plugins/Sheets/Zona%20Morta%20Ficha/output/Zona%20Morta%20Ficha.rpk?raw=true" fileName="Zona Morta Ficha.rpk" repositoryPath="Sheets/Zona Morta Ficha/" author="Zona Morta" description="Ficha automatizada do RPG Zona Morta (Manual do Sobrevivente 1.2): NSA, PV, PE, Saúde, contágio, estresse, doenças, Kuru, perícias, armas, ferimentos localizados, proteção, condições, habilidades do livro, inventário com catálogo, materiais e fabricação, reputação, abrigo, Alerta, veículos, animais e anotações." version="1.5" compilationDate="16122026023211" compilationDigest="a188b614160576b852595f1b1df6d4d949f34c53">
+        <info lang="pt-BR" name="Zona Morta 1.2 — Ficha de Sobrevivente" description="Ficha automatizada do RPG Zona Morta (Manual do Sobrevivente 1.2): NSA, PV, PE, Saúde, contágio, estresse, doenças, Kuru, perícias, armas, ferimentos localizados, proteção, condições, habilidades do livro, inventário com catálogo, materiais e fabricação, reputação, abrigo, Alerta, veículos, animais e anotações." author="Zona Morta"/>
+        <dataTypes>
+            <dataType id="ZonaMorta.Sobrevivente.v11" title="Zona Morta 1.2 — Ficha de Sobrevivente" formType="sheetTemplate">
+                <info title="Zona Morta 1.2 — Ficha de Sobrevivente"/>
             </dataType>
         </dataTypes>
     </element>

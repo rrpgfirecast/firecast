@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMVei" height="187" width="1248" margins="{top=1, bottom=2}" theme="light">
+<script><![CDATA[
+local ZM
+do
+    local ok, m = pcall(require, "ZM.lua")
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "/ZM.lua") end
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "ZonaMorta/ZM.lua") end
+    if ok and type(m) == "table" then ZM = m else error("Zona Morta: não achei ZM.lua") end
+end
+]]></script>
+<image left="0" top="0" width="1248" height="187" src="images/bg_it_vei.jpg" style="stretch" optimize="true" hitTest="false"/>
+<label name="cbit_vei1" left="25" top="17" width="334" height="36" field="modelo" fontSize="15.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckit_vei2" left="19" top="17" width="360" height="36" hitTest="true" cursor="handPoint" hint="Escolher o modelo preenche os números do livro.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;modelo&quot;, &quot;Modelo do veículo&quot;, {&#x27;Bicicleta&#x27;, &#x27;Moto&#x27;, &#x27;Moto de trilha&#x27;, &#x27;Quadriciclo&#x27;, &#x27;Carro velho (popular)&#x27;, &#x27;Carro de passeio&#x27;, &#x27;Viatura policial&#x27;, &#x27;Caminhonete 4x4&#x27;, &#x27;Picape&#x27;, &#x27;Kombi / perua&#x27;, &#x27;Van / Furgão&#x27;, &#x27;Ambulância&#x27;, &#x27;Trator&#x27;, &#x27;Ônibus urbano&#x27;, &#x27;Caminhão&#x27;, &#x27;Caminhão-pipa&#x27;, &#x27;Ônibus blindado&#x27;, &#x27;Carro-forte&#x27;, &#x27;Barco a motor&#x27;, &#x27;Bote (remo ou motor de popa)&#x27;, &#x27;Carroça&#x27;}, function() ZM.aplicarVeiculo(sheet); end);</event>
+</layout>
+<edit name="edit_vei3" left="396" top="17" width="300" height="36" field="nome" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_vei4" left="714" top="17" width="96" height="36" field="pv_atual" transparent="true" fontSize="19.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edit_vei5" left="822" top="17" width="96" height="36" field="tanque" transparent="true" fontSize="19.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<layout name="ckit_vei6" left="1214" top="10" width="26" height="29" hitTest="true" cursor="handPoint" hint="Apagar">
+<event name="onClick">ZM.apagar(sheet);</event>
+</layout>
+<edit name="edit_vei7" left="19" top="77" width="86" height="36" field="pv" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_vei8" left="113" top="77" width="86" height="36" field="rd" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_vei9" left="206" top="77" width="86" height="36" field="defesa" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_vei10" left="300" top="77" width="86" height="36" field="vel" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_vei11" left="394" top="77" width="86" height="36" field="ocup" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_vei12" left="487" top="77" width="86" height="36" field="carga" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<label name="lbit_vei13" left="588" top="60" width="642" height="58" field="notas" fontSize="11.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<label name="cbit_vei14" left="138" top="120" width="310" height="26" field="mod_escolha" fontSize="12.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckit_vei15" left="132" top="120" width="336" height="26" hitTest="true" cursor="handPoint" hint="Escolha uma modificação e clique em + para anotar.">
+<event name="onClick">ZM.escolher(self, sheet, &quot;mod_escolha&quot;, &quot;Modificação&quot;, {&#x27;Blindagem leve&#x27;, &#x27;Blindagem pesada&#x27;, &#x27;Para-choque reforçado&#x27;, &#x27;Grade de arame&#x27;, &#x27;Pneus off-road&#x27;, &#x27;Motor turbo&#x27;, &#x27;Tanque extra&#x27;, &#x27;Bagageiro / caçamba coberta&#x27;, &#x27;Silenciador de escapamento&#x27;, &#x27;Suporte de arma&#x27;, &#x27;Holofotes e sirene&#x27;, &#x27;Guincho&#x27;, &#x27;Rodas com cravos&#x27;, &#x27;Placas nas janelas&#x27;, &#x27;Rádio veicular&#x27;, &#x27;Compartimento escondido&#x27;, &#x27;Beliches e toldo&#x27;, &#x27;Kit de reparo de bordo&#x27;, &#x27;Tanque de água&#x27;, &#x27;Rampa e aríete&#x27;}, function() ZM.previaMod(sheet); end);</event>
+</layout>
+<layout name="ckit_vei16" left="475" top="120" width="41" height="26" hitTest="true" cursor="handPoint" hint="Anota a modificação escolhida (com o efeito) abaixo.">
+<event name="onClick">ZM.adicionarMod(sheet);</event>
+</layout>
+<label name="lbit_vei17" left="528" top="120" width="702" height="26" field="mod_previa" fontSize="10.8" fontColor="#5a5752" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false"/>
+<edit name="edit_vei18" left="24" top="151" width="1202" height="31" field="mods" transparent="true" fontSize="12.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center"/>
+<dataLink field="modelo">
+<event name="onUserChange">ZM.aplicarVeiculo(sheet);</event>
+</dataLink>
+<dataLink field="mod_escolha">
+<event name="onUserChange">ZM.previaMod(sheet);</event>
+</dataLink>
+</form>

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMGrupo" align="client" theme="light" margins="{top=1}">
+<scrollBox align="client">
+<rectangle name="fundogrupo" left="0" top="0" width="1320" height="1968" color="#e3e1dc" strokeSize="0">
+<image left="0" top="0" width="1320" height="1968" src="images/bg_grupo.jpg" style="stretch" optimize="true" hitTest="false"/>
+<layout name="ckgrupo1" left="396" top="233" width="41" height="41" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.rep(sheet, &quot;cordao&quot;, -1);</event>
+</layout>
+<edit name="edgrupo2" left="444" top="233" width="72" height="41" field="rep_cordao" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<layout name="ckgrupo3" left="523" top="233" width="41" height="41" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.rep(sheet, &quot;cordao&quot;, 1);</event>
+</layout>
+<label name="lbgrupo4" left="151" top="247" width="240" height="31" field="rep_nivel_cordao" fontSize="20.4" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbgrupo5" left="151" top="283" width="492" height="86" field="rep_benef_cordao" fontSize="10.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<layout name="ckgrupo6" left="1026" top="233" width="41" height="41" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.rep(sheet, &quot;vizinhanca&quot;, -1);</event>
+</layout>
+<edit name="edgrupo7" left="1074" top="233" width="72" height="41" field="rep_vizinhanca" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<layout name="ckgrupo8" left="1153" top="233" width="41" height="41" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.rep(sheet, &quot;vizinhanca&quot;, 1);</event>
+</layout>
+<label name="lbgrupo9" left="781" top="247" width="240" height="31" field="rep_nivel_vizinhanca" fontSize="20.4" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbgrupo10" left="781" top="283" width="492" height="86" field="rep_benef_vizinhanca" fontSize="10.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<layout name="ckgrupo11" left="396" top="434" width="41" height="41" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.rep(sheet, &quot;corvos&quot;, -1);</event>
+</layout>
+<edit name="edgrupo12" left="444" top="434" width="72" height="41" field="rep_corvos" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<layout name="ckgrupo13" left="523" top="434" width="41" height="41" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.rep(sheet, &quot;corvos&quot;, 1);</event>
+</layout>
+<label name="lbgrupo14" left="151" top="449" width="240" height="31" field="rep_nivel_corvos" fontSize="20.4" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbgrupo15" left="151" top="485" width="492" height="86" field="rep_benef_corvos" fontSize="10.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<layout name="ckgrupo16" left="1026" top="434" width="41" height="41" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.rep(sheet, &quot;instituto&quot;, -1);</event>
+</layout>
+<edit name="edgrupo17" left="1074" top="434" width="72" height="41" field="rep_instituto" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<layout name="ckgrupo18" left="1153" top="434" width="41" height="41" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.rep(sheet, &quot;instituto&quot;, 1);</event>
+</layout>
+<label name="lbgrupo19" left="781" top="449" width="240" height="31" field="rep_nivel_instituto" fontSize="20.4" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="lbgrupo20" left="781" top="485" width="492" height="86" field="rep_benef_instituto" fontSize="10.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<edit name="edgrupo21" left="36" top="650" width="360" height="38" field="ab_nome" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center"/>
+<label name="cbgrupo22" left="420" top="650" width="178" height="38" field="ab_porte" fontSize="15.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckgrupo23" left="414" top="650" width="204" height="38" hitTest="true" cursor="handPoint" hint="Clique para escolher: Porte do abrigo">
+<event name="onClick">ZM.escolher(self, sheet, &quot;ab_porte&quot;, &quot;Porte do abrigo&quot;, {&#x27;Improvisado&#x27;, &#x27;Pequeno&#x27;, &#x27;Médio&#x27;, &#x27;Grande&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<label name="lbgrupo24" left="636" top="667" width="132" height="67" field="ab_da" fontSize="45.6" fontColor="#f0eee9" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<edit name="edgrupo25" left="786" top="650" width="96" height="38" field="ab_guarnicao" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<edit name="edgrupo26" left="900" top="650" width="96" height="38" field="ab_da_extra" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" keyboardType="numbersAndPunctuation"/>
+<label name="lbgrupo27" left="36" top="698" width="588" height="43" field="ab_porte_txt" fontSize="11.4" fontColor="#5a5752" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<label name="cbgrupo28" left="1020" top="650" width="244" height="38" field="ab_ataque" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckgrupo29" left="1014" top="650" width="270" height="38" hitTest="true" cursor="handPoint" hint="Clique para escolher: Tipo de ataque">
+<event name="onClick">ZM.escolher(self, sheet, &quot;ab_ataque&quot;, &quot;Tipo de ataque&quot;, {&#x27;Escaramuça&#x27;, &#x27;Ataque&#x27;, &#x27;Cerco&#x27;, &#x27;Horda&#x27;}, function()  end);</event>
+</layout>
+<layout name="ckgrupo30" left="1014" top="698" width="270" height="41" hitTest="true" cursor="handPoint" hint="Força do ataque contra DA + guarnição + 2d6.">
+<event name="onClick">ZM.ataqueAbrigo(sheet);</event>
+</layout>
+<label name="cbgrupo31" left="42" top="773" width="430" height="38" field="mel_escolha" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckgrupo32" left="36" top="773" width="456" height="38" hitTest="true" cursor="handPoint" hint="Clique para escolher: Melhoria">
+<event name="onClick">ZM.escolher(self, sheet, &quot;mel_escolha&quot;, &quot;Melhoria&quot;, {&#x27;Barricada&#x27;, &#x27;Cerca ou muro&#x27;, &#x27;Portão reforçado&#x27;, &#x27;Vigia&#x27;, &#x27;Armadilhas&#x27;, &#x27;Torre de tiro&#x27;, &#x27;Horta&#x27;, &#x27;Cisterna e filtro&#x27;, &#x27;Cozinha e despensa&#x27;, &#x27;Dormitório&#x27;, &#x27;Sala comum&#x27;, &#x27;Enfermaria&#x27;, &#x27;Quarentena&#x27;, &#x27;Laboratório&#x27;, &#x27;Oficina&#x27;, &#x27;Gerador e luz&#x27;, &#x27;Rádio&#x27;, &#x27;Esconderijo&#x27;, &#x27;Garagem&#x27;, &#x27;Canil&#x27;, &#x27;Painéis solares&#x27;, &#x27;Estufa&#x27;, &#x27;Antena repetidora&#x27;, &#x27;Fumeiro&#x27;, &#x27;Armaria&#x27;, &#x27;Eclusa (portão duplo)&#x27;, &#x27;Túnel de fuga&#x27;, &#x27;Sala de aula ou biblioteca&#x27;, &#x27;Jardim de ervas&#x27;}, function() ZM.previaMelhoria(sheet); end);</event>
+</layout>
+<layout name="ckgrupo33" left="504" top="773" width="192" height="38" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.adicionarMelhoria(self, sheet);</event>
+</layout>
+<label name="lbgrupo34" left="714" top="768" width="570" height="48" field="mel_previa" fontSize="11.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<recordList name="rclMelh" left="36" top="845" width="1248" height="300" field="melhorias" templateForm="frmZMMelh" autoHeight="false" layout="vertical" minQt="0" selectable="false"/>
+<label name="lbgrupo35" left="36" top="1234" width="156" height="96" field="al_valor" fontSize="67.2" fontColor="#f0eee9" horzTextAlign="center" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<label name="cbgrupo36" left="216" top="1238" width="214" height="36" field="al_zona" fontSize="14.4" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckgrupo37" left="210" top="1238" width="240" height="36" hitTest="true" cursor="handPoint" hint="Clique para escolher: Zona">
+<event name="onClick">ZM.escolher(self, sheet, &quot;al_zona&quot;, &quot;Zona&quot;, {&#x27;Médio&#x27;, &#x27;Alto&#x27;, &#x27;Muito alto&#x27;, &#x27;Subsolo / ermo&#x27;, &#x27;Abrigo fortificado&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<layout name="ckgrupo38" left="210" top="1286" width="50" height="38" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.alerta(sheet, 1);</event>
+</layout>
+<layout name="ckgrupo39" left="268" top="1286" width="50" height="38" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.alerta(sheet, 2);</event>
+</layout>
+<layout name="ckgrupo40" left="325" top="1286" width="50" height="38" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.alerta(sheet, 3);</event>
+</layout>
+<layout name="ckgrupo41" left="383" top="1286" width="50" height="38" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.alerta(sheet, 5);</event>
+</layout>
+<layout name="ckgrupo42" left="440" top="1286" width="50" height="38" hitTest="true" cursor="handPoint">
+<event name="onClick">ZM.alerta(sheet, -1);</event>
+</layout>
+<layout name="ckgrupo43" left="498" top="1238" width="138" height="36" hitTest="true" cursor="handPoint">
+<event name="onClick">sheet.al_valor = 0;</event>
+</layout>
+<label name="lbgrupo44" left="36" top="1363" width="600" height="41" field="al_faixas" fontSize="12" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+<textEditor name="txgrupo45" left="676" top="1228" width="605" height="353" field="grupo_notas" transparent="true" fontSize="14.4" fontColor="#161616"/>
+<edit name="edgrupo46" left="36" top="1676" width="108" height="41" field="pop_moradores" transparent="true" fontSize="20.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" hint="Cada morador come 1 ração por dia. Capacidade: 2 sem Dormitório, 4 por Dormitório pronto." keyboardType="numbersAndPunctuation"/>
+<edit name="edgrupo47" left="162" top="1676" width="132" height="41" field="pop_racoes" transparent="true" fontSize="20.4" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<label name="cbgrupo48" left="318" top="1676" width="178" height="41" field="pop_moral" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" autoSize="false" wordWrap="false" textTrimming="character" hitTest="false"/>
+<layout name="ckgrupo49" left="312" top="1676" width="204" height="41" hitTest="true" cursor="handPoint" hint="Clique para escolher: Moral do abrigo">
+<event name="onClick">ZM.escolher(self, sheet, &quot;pop_moral&quot;, &quot;Moral do abrigo&quot;, {&#x27;Firme&#x27;, &#x27;Tenso&#x27;, &#x27;Rachado&#x27;, &#x27;Em fuga&#x27;}, function() ZM.recalc(sheet); end);</event>
+</layout>
+<imageCheckBox name="icgrupo50" left="540" top="1681" width="29" height="29" field="pop_morte" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Morreu um morador nesta semana (moral cai)."></imageCheckBox>
+<imageCheckBox name="icgrupo51" left="744" top="1681" width="29" height="29" field="pop_invadido" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Um ataque passou da Guarnição nesta semana (moral cai)."></imageCheckBox>
+<layout name="ckgrupo52" left="984" top="1674" width="300" height="46" hitTest="true" cursor="handPoint" hint="Soma a produção, desconta o consumo (7 rações por morador), rola a coleta e ajusta a moral.">
+<event name="onClick">ZM.semanaAbrigo(sheet);</event>
+</layout>
+<edit name="edgrupo53" left="156" top="1775" width="67" height="36" field="pop_horta" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edgrupo54" left="366" top="1775" width="67" height="36" field="pop_vigia" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edgrupo55" left="576" top="1775" width="67" height="36" field="pop_oficina" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edgrupo56" left="786" top="1775" width="67" height="36" field="pop_coleta" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edgrupo57" left="996" top="1775" width="67" height="36" field="pop_cozinha" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<edit name="edgrupo58" left="1206" top="1775" width="67" height="36" field="pop_cuidar" transparent="true" fontSize="18" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold" keyboardType="numbersAndPunctuation"/>
+<label name="lbgrupo59" left="48" top="1832" width="1224" height="94" field="pop_resumo" fontSize="12.6" fontColor="#161616" horzTextAlign="leading" vertTextAlign="leading" autoSize="false" wordWrap="true" textTrimming="word"/>
+</rectangle>
+</scrollBox>
+
+</form>

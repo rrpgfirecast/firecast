@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMItem" height="53" width="1248" margins="{top=1, bottom=2}" theme="light">
+<script><![CDATA[
+local ZM
+do
+    local ok, m = pcall(require, "ZM.lua")
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "/ZM.lua") end
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "ZonaMorta/ZM.lua") end
+    if ok and type(m) == "table" then ZM = m else error("Zona Morta: não achei ZM.lua") end
+end
+]]></script>
+<image left="0" top="0" width="1248" height="53" src="images/bg_it_item.jpg" style="stretch" optimize="true" hitTest="false"/>
+<edit name="edit_item1" left="14" top="7" width="516" height="38" field="nome" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" fontStyle="bold" textPrompt="Item"/>
+<imageCheckBox name="icit_item2" left="540" top="13" width="26" height="26" field="amao" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="À mão (coldre, cinto, bolso): sai com ação livre. Dois itens de 1 espaço; três com cinto tático."></imageCheckBox>
+<edit name="edit_item3" left="583" top="10" width="60" height="34" field="cat" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_item4" left="650" top="10" width="60" height="34" field="espacos" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edit_item5" left="718" top="10" width="67" height="34" field="qtd" transparent="true" fontSize="15.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<imageCheckBox name="icit_item6" left="797" top="13" width="26" height="26" field="m1" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Marca de uso (munição: uma cena de tiro)."></imageCheckBox>
+<imageCheckBox name="icit_item7" left="830" top="13" width="26" height="26" field="m2" checkedImage="images/chk_on.png" uncheckedImage="images/chk_off.png" optimize="true" hint="Segunda marca (balas curtas duram 2 cenas)."></imageCheckBox>
+<edit name="edit_item8" left="866" top="10" width="103" height="34" field="usos" transparent="true" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center"/>
+<edit name="edit_item9" left="979" top="7" width="228" height="38" field="nota" transparent="true" fontSize="12" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center"/>
+<layout name="ckit_item10" left="1214" top="12" width="26" height="29" hitTest="true" cursor="handPoint" hint="Apagar">
+<event name="onClick">ZM.apagar(sheet);</event>
+</layout>
+<dataLink fields="{'espacos', 'qtd', 'nome', 'amao'}">
+<event name="onUserChange">ZM.recalc(ZM.raiz(sheet));</event>
+</dataLink>
+</form>

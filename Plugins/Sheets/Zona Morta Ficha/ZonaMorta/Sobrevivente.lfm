@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMSobrevivente" align="client" theme="light" margins="{top=1}">
+<scrollBox align="client">
+<rectangle name="fundobiografia" left="0" top="0" width="1320" height="1560" color="#e3e1dc" strokeSize="0">
+<image left="0" top="0" width="1320" height="1560" src="images/bg_biografia.jpg" style="stretch" optimize="true" hitTest="false"/>
+<image name="imbiografia1" left="50" top="149" width="367" height="396" field="retrato" editable="true" style="autoFit" hint="Clique para escolher uma imagem"/>
+<edit name="edbiografia2" left="50" top="557" width="367" height="41" field="nome" transparent="true" fontSize="21.6" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<edit name="edbiografia3" left="456" top="149" width="828" height="41" field="idade" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center"/>
+<edit name="edbiografia4" left="456" top="216" width="828" height="41" field="ocupacao" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center"/>
+<edit name="edbiografia5" left="456" top="283" width="828" height="41" field="aparencia" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center"/>
+<edit name="edbiografia6" left="456" top="350" width="828" height="41" field="personalidade" transparent="true" fontSize="16.8" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center"/>
+<textEditor name="txbiografia7" left="460" top="421" width="821" height="190" field="familia" transparent="true" fontSize="14.4" fontColor="#161616"/>
+<textEditor name="txbiografia8" left="40" top="678" width="1241" height="353" field="historia" transparent="true" fontSize="14.4" fontColor="#161616"/>
+<textEditor name="txbiografia9" left="40" top="1098" width="605" height="173" field="objetivos" transparent="true" fontSize="14.4" fontColor="#161616"/>
+<textEditor name="txbiografia10" left="676" top="1098" width="605" height="173" field="contatos" transparent="true" fontSize="14.4" fontColor="#161616"/>
+<textEditor name="txbiografia11" left="40" top="1338" width="1241" height="269" field="anotacoes" transparent="true" fontSize="14.4" fontColor="#161616"/>
+</rectangle>
+</scrollBox>
+
+</form>

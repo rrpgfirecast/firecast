@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZMHab" height="134" width="1248" margins="{top=1, bottom=2}" theme="light">
+<script><![CDATA[
+local ZM
+do
+    local ok, m = pcall(require, "ZM.lua")
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "/ZM.lua") end
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "ZonaMorta/ZM.lua") end
+    if ok and type(m) == "table" then ZM = m else error("Zona Morta: não achei ZM.lua") end
+end
+]]></script>
+<image left="0" top="0" width="1248" height="134" src="images/bg_it_hab.jpg" style="stretch" optimize="true" hitTest="false"/>
+<edit name="edit_hab1" left="19" top="5" width="624" height="34" field="nome" transparent="true" fontSize="19.2" fontColor="#161616" horzTextAlign="leading" vertTextAlign="center" fontStyle="bold" textPrompt="Nome da habilidade"/>
+<label name="lbit_hab2" left="648" top="10" width="396" height="24" field="tag" fontSize="11.4" fontColor="#a81c18" horzTextAlign="leading" vertTextAlign="center" autoSize="false" fontStyle="bold" wordWrap="false"/>
+<edit name="edit_hab3" left="1054" top="14" width="72" height="26" field="custo" transparent="true" fontSize="13.2" fontColor="#161616" horzTextAlign="center" vertTextAlign="center" fontStyle="bold"/>
+<layout name="ckit_hab4" left="1135" top="7" width="74" height="34" hitTest="true" cursor="handPoint" hint="Gasta o custo em PE (se tiver) e manda a descrição para o chat.">
+<event name="onClick">ZM.usarHabilidade(sheet);</event>
+</layout>
+<layout name="ckit_hab5" left="1214" top="10" width="26" height="29" hitTest="true" cursor="handPoint" hint="Apagar">
+<event name="onClick">ZM.apagar(sheet);</event>
+</layout>
+<textEditor name="txHab" left="17" top="48" width="1222" height="82" field="texto" transparent="true" fontSize="13.2" fontColor="#161616"/>
+<layout name="layEscolha" left="17" top="101" width="1222" height="31" visible="false">
+<rectangle left="0" top="0" width="1222" height="31" color="#f8f7f3" strokeColor="#a81c18" strokeSize="1"/>
+<label left="7" top="0" width="108" height="31" text="ESCOLHA:" fontSize="12" fontColor="#a81c18" fontStyle="bold" vertTextAlign="center"/>
+<edit left="115" top="0" width="1102" height="31" field="escolha" transparent="true" fontSize="14.4" fontColor="#161616" vertTextAlign="center" textPrompt="Escreva aqui o que você escolheu"/>
+</layout>
+<dataLink field="escolhe">
+<event name="onChange">local v = (sheet.escolhe == true or sheet.escolhe == "true"); self.layEscolha.visible = v; if v then self.txHab.height = 53 else self.txHab.height = 82 end;</event>
+</dataLink>
+<event name="onNodeReady">if sheet ~= nil then local v = (sheet.escolhe == true or sheet.escolhe == "true"); self.layEscolha.visible = v; if v then self.txHab.height = 53 else self.txHab.height = 82 end; end;</event>
+</form>

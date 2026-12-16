@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmZonaMorta" formType="sheetTemplate" dataType="ZonaMorta.Sobrevivente.v11" title="Zona Morta 1.2 — Ficha de Sobrevivente" align="client" theme="light">
+<script><![CDATA[
+local ZM
+do
+    local ok, m = pcall(require, "ZM.lua")
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "/ZM.lua") end
+    if not (ok and type(m) == "table") then ok, m = pcall(require, "ZonaMorta/ZM.lua") end
+    if ok and type(m) == "table" then ZM = m else error("Zona Morta: não achei ZM.lua") end
+end
+]]></script>
+<event name="onNodeReady">
+if sheet ~= nil then
+    ZM.recalc(sheet);
+end;
+</event>
+<tabControl align="client">
+<tab title="Ficha">
+<import file="Ficha.lfm"/>
+</tab>
+<tab title="Combate">
+<import file="Combate.lfm"/>
+</tab>
+<tab title="Saúde">
+<import file="Saude.lfm"/>
+</tab>
+<tab title="Condições">
+<import file="Condicoes.lfm"/>
+</tab>
+<tab title="Habilidades">
+<import file="Habilidades.lfm"/>
+</tab>
+<tab title="Inventário">
+<import file="Inventario.lfm"/>
+</tab>
+<tab title="Veículos e animais">
+<import file="Garagem.lfm"/>
+</tab>
+<tab title="Grupo e abrigo">
+<import file="Grupo.lfm"/>
+</tab>
+<tab title="Sobrevivente">
+<import file="Sobrevivente.lfm"/>
+</tab>
+<tab title="Anotações">
+<import file="Anotacoes.lfm"/>
+</tab>
+</tabControl>
+<dataLink fields="{&#x27;atr_agi&#x27;, &#x27;atr_for&#x27;, &#x27;atr_int&#x27;, &#x27;atr_pre&#x27;, &#x27;atr_vig&#x27;, &#x27;nsa&#x27;, &#x27;classe&#x27;, &#x27;origem&#x27;, &#x27;pv_atual&#x27;, &#x27;pv_bonus&#x27;, &#x27;pe_bonus&#x27;, &#x27;sa_contagio&#x27;, &#x27;sa_estresse&#x27;, &#x27;sa_sequela&#x27;, &#x27;sa_bonus&#x27;, &#x27;def_outros&#x27;, &#x27;def_protecao&#x27;, &#x27;carga_bonus&#x27;, &#x27;carga_extra&#x27;, &#x27;desl_base&#x27;, &#x27;pen_manual&#x27;, &#x27;rd_b&#x27;, &#x27;rd_c&#x27;, &#x27;rd_i&#x27;, &#x27;rd_p&#x27;, &#x27;rd_fogo&#x27;, &#x27;protecao&#x27;, &#x27;escudo&#x27;, &#x27;doenca_atual&#x27;, &#x27;kuru&#x27;, &#x27;kuru_cuidado&#x27;, &#x27;kuru_portador&#x27;, &#x27;kuru_dias&#x27;, &#x27;rep_cordao&#x27;, &#x27;rep_vizinhanca&#x27;, &#x27;rep_corvos&#x27;, &#x27;rep_instituto&#x27;, &#x27;ab_da_extra&#x27;, &#x27;ab_porte&#x27;, &#x27;al_zona&#x27;, &#x27;ct&#x27;, &#x27;pv_fome&#x27;, &#x27;dias_sem_banho&#x27;, &#x27;sujo&#x27;, &#x27;vicio&#x27;, &#x27;dias_sem_dose&#x27;, &#x27;dias_sem_comer&#x27;, &#x27;dias_sem_agua&#x27;, &#x27;noites_sem_dormir&#x27;, &#x27;pop_moradores&#x27;, &#x27;pop_horta&#x27;, &#x27;pop_vigia&#x27;, &#x27;pop_oficina&#x27;, &#x27;pop_coleta&#x27;, &#x27;pop_cozinha&#x27;, &#x27;pop_cuidar&#x27;, &#x27;pop_moral&#x27;, &#x27;trilha&#x27;, &#x27;ou_acrobacia&#x27;, &#x27;ou_adestramento&#x27;, &#x27;ou_artes&#x27;, &#x27;ou_atletismo&#x27;, &#x27;ou_atualidades&#x27;, &#x27;ou_ciencias&#x27;, &#x27;ou_crime&#x27;, &#x27;ou_diplomacia&#x27;, &#x27;ou_enganacao&#x27;, &#x27;ou_fortitude&#x27;, &#x27;ou_furtividade&#x27;, &#x27;ou_iniciativa&#x27;, &#x27;ou_intimidacao&#x27;, &#x27;ou_intuicao&#x27;, &#x27;ou_investigacao&#x27;, &#x27;ou_luta&#x27;, &#x27;ou_medicina&#x27;, &#x27;ou_percepcao&#x27;, &#x27;ou_pilotagem&#x27;, &#x27;ou_pontaria&#x27;, &#x27;ou_profissao&#x27;, &#x27;ou_reflexos&#x27;, &#x27;ou_religiao&#x27;, &#x27;ou_sobrevivencia&#x27;, &#x27;ou_tatica&#x27;, &#x27;ou_tecnologia&#x27;, &#x27;ou_vontade&#x27;, &#x27;c_abalado&#x27;, &#x27;c_agarrado&#x27;, &#x27;c_apavorado&#x27;, &#x27;c_asfixiado&#x27;, &#x27;c_atordoado&#x27;, &#x27;c_caido&#x27;, &#x27;c_cego&#x27;, &#x27;c_confuso&#x27;, &#x27;c_debilitado&#x27;, &#x27;c_desprevenido&#x27;, &#x27;c_doente&#x27;, &#x27;c_em_chamas&#x27;, &#x27;c_enjoado&#x27;, &#x27;c_enredado&#x27;, &#x27;c_envenenado&#x27;, &#x27;c_esmorecido&#x27;, &#x27;c_exausto&#x27;, &#x27;c_fascinado&#x27;, &#x27;c_fatigado&#x27;, &#x27;c_fraco&#x27;, &#x27;c_frustrado&#x27;, &#x27;c_imovel&#x27;, &#x27;c_inconsciente&#x27;, &#x27;c_indefeso&#x27;, &#x27;c_insano&#x27;, &#x27;c_lento&#x27;, &#x27;c_desmaiado&#x27;, &#x27;c_morrendo&#x27;, &#x27;c_ofuscado&#x27;, &#x27;c_paralisado&#x27;, &#x27;c_pasmo&#x27;, &#x27;c_sangrando&#x27;, &#x27;c_surdo&#x27;, &#x27;c_surpreendido&#x27;, &#x27;c_vulneravel&#x27;, &#x27;f_sangramento_leve&#x27;, &#x27;f_sangramento_severo&#x27;, &#x27;f_fratura&#x27;, &#x27;f_amputacao&#x27;, &#x27;f_sufocando&#x27;, &#x27;f_contusao&#x27;, &#x27;f_hemorragia_interna&#x27;, &#x27;f_concussao&#x27;, &#x27;f_queimadura_leve&#x27;, &#x27;f_queimadura_grave&#x27;, &#x27;f_estilhaco_alojado&#x27;, &#x27;f_ferida_infectada&#x27;, &#x27;f_choque&#x27;, &#x27;reg_cabeca&#x27;, &#x27;reg_peito&#x27;, &#x27;reg_abdomen&#x27;, &#x27;reg_braco_e&#x27;, &#x27;reg_braco_d&#x27;, &#x27;reg_perna_e&#x27;, &#x27;reg_perna_d&#x27;, &#x27;reg_extremidades&#x27;, &#x27;mat_pano&#x27;, &#x27;mat_sucata&#x27;, &#x27;mat_fita&#x27;, &#x27;mat_alcool&#x27;, &#x27;mat_quimico&#x27;, &#x27;mat_polvora&#x27;, &#x27;mat_eletronico&#x27;, &#x27;mat_peca&#x27;}">
+<event name="onChange">ZM.recalc(sheet);</event>
+</dataLink>
+<dataLink fields="{&#x27;atr_agi&#x27;, &#x27;atr_for&#x27;, &#x27;atr_int&#x27;, &#x27;atr_pre&#x27;, &#x27;atr_vig&#x27;, &#x27;nsa&#x27;, &#x27;classe&#x27;, &#x27;desl_base&#x27;, &#x27;al_zona&#x27;, &#x27;protecao&#x27;, &#x27;escudo&#x27;, &#x27;kuru&#x27;, &#x27;inv_qtd&#x27;, &#x27;fer_regiao&#x27;, &#x27;ab_ataque&#x27;, &#x27;sa_fonte&#x27;, &#x27;sa_fator&#x27;, &#x27;ct&#x27;, &#x27;vicio&#x27;, &#x27;pop_moral&#x27;, &#x27;fogo_escolha&#x27;}" defaultValues="{&#x27;1&#x27;, &#x27;1&#x27;, &#x27;1&#x27;, &#x27;1&#x27;, &#x27;1&#x27;, &#x27;5%&#x27;, &#x27;Combatente&#x27;, &#x27;9&#x27;, &#x27;Médio&#x27;, &#x27;Nenhuma&#x27;, &#x27;Nenhum&#x27;, &#x27;—&#x27;, &#x27;1&#x27;, &#x27;Sem escolher (1d10)&#x27;, &#x27;Escaramuça&#x27;, &#x27;Garras de infectado comum&#x27;, &#x27;Tensão&#x27;, &#x27;0&#x27;, &#x27;Nenhum&#x27;, &#x27;Firme&#x27;, &#x27;Chama pequena (fogueira, tocha, carro começando a queimar)&#x27;}"/>
+</form>
