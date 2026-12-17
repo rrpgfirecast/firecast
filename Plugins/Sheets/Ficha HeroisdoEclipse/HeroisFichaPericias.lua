@@ -1,4 +1,5 @@
 -- Popup de pericias personalizadas da ficha Herois do Eclipse.
+local Util = require("HeroisFichaUtil.lua")
 local Pericias = {}
 
 function Pericias.abrir(form, sheet)
@@ -9,6 +10,7 @@ function Pericias.abrir(form, sheet)
         if sheet ~= nil then
             pcall(function() pop:setNodeObject(sheet) end)
         end
+        Util.tamanhoPopup(form, pop, 620, 640, 280, 320)
         pcall(function() pop:show("center") end)
     end
 end

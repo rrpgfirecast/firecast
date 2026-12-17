@@ -974,19 +974,21 @@
     <!-- POPUP: CORES DA FICHA -->
     <popup name="popCores" width="430" height="640" backOpacity="0.5" drawContainer="false">
         <rectangle align="client" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="12" yradius="12" padding="{left=18,right=18,top=14,bottom=14}">
+            <scrollBox align="client" margins="{bottom=38}">
+            <layout align="top" height="450">
             <label align="top" height="24" text="Cores da ficha" fontColor="#F4F2FF" fontSize="17" fontStyle="bold" vertTextAlign="center" textTrimming="none"/>
             <label align="top" height="30" text="Clique em cada cor para escolher. As escolhas ficam salvas nesta ficha." fontColor="#C9B8FF" fontSize="11" vertTextAlign="leading" textTrimming="none" wordWrap="true"/>
             <label align="top" height="16" text="Paletas prontas" fontColor="#A78BFA" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" margins="{top=4}"/>
-            <layout align="top" height="34" margins="{top=2}">
-                <rectangle align="left" width="120" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" margins="{right=8}" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Vinho">
+            <layout align="top" height="34" g-cnt-gutter="4" margins="{top=2}">
+                <rectangle g="col" g-width="4" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Vinho">
                     <label align="client" text="Vinho" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none"/>
                     <event name="onClick">aplicarPaletaPronta(self, "vinho")</event>
                 </rectangle>
-                <rectangle align="left" width="120" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" margins="{right=8}" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Azul royal">
+                <rectangle g="col" g-width="4" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Azul royal">
                     <label align="client" text="Azul royal" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none"/>
                     <event name="onClick">aplicarPaletaPronta(self, "royal")</event>
                 </rectangle>
-                <rectangle align="left" width="120" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" margins="{right=8}" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Claro lavanda">
+                <rectangle g="col" g-width="4" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Claro lavanda">
                     <label align="client" text="Claro lavanda" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none"/>
                     <event name="onClick">aplicarPaletaPronta(self, "claro")</event>
                 </rectangle>
@@ -1052,6 +1054,8 @@
                     <event name="onUserChange">aoMudarCor(self)</event>
                 </colorComboBox>
             </layout>
+            </layout>
+            </scrollBox>
             <layout align="bottom" height="32">
                 <rectangle align="right" width="130" height="32" name="btnFechar" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint">
                     <label align="client" name="btnFecharTexto" text="Fechar" fontColor="#F4F2FF" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>

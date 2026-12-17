@@ -305,7 +305,12 @@ function Cores.novo(getSheet)
         if pop ~= nil then
             local sheet = getSheet()
             if sheet ~= nil then pcall(function() pop:setNodeObject(sheet) end) end
-            pcall(function() pop:show("bottom", alvo) end)
+            Util.tamanhoPopup(form, pop, 430, 640, 280, 320)
+            if Util.ehMobile() then
+                pcall(function() pop:show("center") end)
+            else
+                pcall(function() pop:show("bottom", alvo) end)
+            end
         end
     end
 
