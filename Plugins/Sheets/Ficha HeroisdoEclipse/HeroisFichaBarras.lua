@@ -307,6 +307,7 @@ function Barras.novo()
         indice = tonumber(indice) or 1
         local pop = preencherPopup(form, sheet, indice)
         if pop ~= nil then
+            Util.tamanhoPopup(form, pop, 440, 340, 300, 340)
             pcall(function() pop:show("center") end)
         end
     end
@@ -326,13 +327,23 @@ function Barras.novo()
         if form == nil then return end
 
         local personagem = Util.obterPersonagem(sheet)
-        if personagem == nil or personagem.dono == nil or personagem.dono.requestSetBarValue == nil then
+        if personagem == nil then
             avisar("Nao foi possivel localizar o personagem desta ficha para salvar as barras.")
             return
         end
 
-        if Util.obterMesaDoPersonagem(sheet) == nil then
+        local mesa = Util.obterMesaDoPersonagem(sheet)
+        if mesa == nil then
             avisar("Abra esta ficha dentro da mesa, como dono do personagem ou mestre, para editar as barras.")
+            return
+        end
+
+        local dono = personagem.dono
+        if dono == nil or dono.requestSetBarValue == nil then
+            dono = mesa.meuJogador or mesa.me
+        end
+        if dono == nil and personagem.asyncUpdate == nil then
+            avisar("Nao foi possivel localizar o personagem desta ficha para salvar as barras.")
             return
         end
 
@@ -370,28 +381,49 @@ function Barras.novo()
                     indice = i,
                     atual = novoAtual,
                     maximo = novoMax,
-                    maximoAnterior = antigoMax,
                 }
             end
         end
 
-        for _, alteracao in ipairs(alteracoes) do
-            local maximoParaEnviar = nil
-            if alteracao.maximo ~= alteracao.maximoAnterior then
-                maximoParaEnviar = alteracao.maximo
+        local falhas = {}
+        if #alteracoes > 0 then
+            -- Atualiza as barras do personagem (espelho usado pela ficha e
+            -- pelos avatares da mesa).
+            local mudancasPersonagem = {}
+            for _, alteracao in ipairs(alteracoes) do
+                local campoIndice = alteracao.indice - 1
+                mudancasPersonagem["bar" .. campoIndice .. "Val"] = alteracao.atual
+                mudancasPersonagem["bar" .. campoIndice .. "Max"] = alteracao.maximo
             end
-            pcall(function()
-                personagem.dono:requestSetBarValue(alteracao.indice, alteracao.atual, maximoParaEnviar)
-            end)
+            if personagem.asyncUpdate ~= nil then
+                local ok, erro = pcall(function() personagem:asyncUpdate(mudancasPersonagem) end)
+                if not ok then falhas[#falhas + 1] = tostring(erro) end
+            end
+
+            -- Atualiza tambem as barras do jogador na mesa (API oficial).
+            if dono ~= nil and dono.requestSetBarValue ~= nil then
+                for _, alteracao in ipairs(alteracoes) do
+                    local ok, erro = pcall(function()
+                        dono:requestSetBarValue(alteracao.indice, alteracao.atual, alteracao.maximo)
+                    end)
+                    if not ok then falhas[#falhas + 1] = tostring(erro) end
+                end
+            end
         end
 
         local pop = obterPopup(form)
         if pop ~= nil then pcall(function() pop:close() end) end
 
+        if #falhas > 0 and #falhas >= #alteracoes then
+            avisar("Nao foi possivel salvar as barras: " .. tostring(falhas[1] or "erro desconhecido"))
+        end
+
         if setTimeout ~= nil then
-            setTimeout(function()
+            local function atualizarDepois()
                 pcall(function() api.atualizar(form, sheet) end)
-            end, 200)
+            end
+            setTimeout(atualizarDepois, 350)
+            setTimeout(atualizarDepois, 1100)
         end
     end
 

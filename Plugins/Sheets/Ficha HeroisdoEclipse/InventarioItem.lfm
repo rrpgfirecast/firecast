@@ -6,6 +6,7 @@
         local Tema = require("HeroisTema.lua")
         local Cores = require("HeroisFichaCores.lua")
         local Dano = require("HeroisDano.lua")
+        local Util = require("HeroisFichaUtil.lua")
         local MAX_PROPRIEDADES = 12
         local MAX_HABILIDADES = 12
         local observadorTema = nil
@@ -212,6 +213,12 @@
             Dano.rolar(raiz, expressao, titulo)
         end
 
+        -- Adequa a moldura da foto do item aberto ao formato real da imagem.
+        local function ajustarFotoItem(img)
+            if img == nil then return end
+            Util.ajustarMolduraDaImagem(img, 0, 400, 120)
+        end
+
         local function abrirDetalhes()
             atualizarResumo()
             aplicarContagens()
@@ -221,6 +228,11 @@
                 pcall(function() self.popItem:setNodeObject(sheet) end)
                 aplicarTema()
                 self.popItem:show("center")
+
+                ajustarFotoItem(self.imgItem)
+                if setTimeout ~= nil then
+                    setTimeout(function() ajustarFotoItem(self.imgItem) end, 60)
+                end
             end
         end
 
@@ -283,9 +295,14 @@
 
             <scrollBox align="client" margins="{top=8}">
                 <layout name="layDetalhes" g="col" g-width="12" g-auto-height="true" g-cnt-gutter="8" g-cnt-line-spacing="8">
-                    <rectangle g="col" g-width="12" g-width-md="6" height="360" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="8" yradius="8" padding="{left=3,right=3,top=3,bottom=3}">
-                        <image name="imgItem" align="client" field="imagem_item" editable="true" style="proportional" center="true" hint="Clique para escolher a imagem do item"/>
-                    </rectangle>
+                    <layout name="celulaFotoItem" g="col" g-width="12" g-width-md="6" height="400">
+                        <rectangle name="molduraItem" align="none" left="0" top="0" width="300" height="400" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="8" yradius="8" padding="{left=3,right=3,top=3,bottom=3}">
+                            <image name="imgItem" align="client" field="imagem_item" editable="true" style="proportional" center="true" hint="Clique para escolher a imagem do item">
+                                <event name="onPictureLoadedChange">ajustarFotoItem(self.imgItem)</event>
+                                <event name="onResize">ajustarFotoItem(self.imgItem)</event>
+                            </image>
+                        </rectangle>
+                    </layout>
 
                     <layout g="col" g-width="12" g-width-md="6" g-auto-height="true" g-cnt-gutter="6" g-cnt-line-spacing="6">
                         <layout g="col" g-width="12" height="44" g-cnt-gutter="6">
