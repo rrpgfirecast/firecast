@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmPericiaCustom" height="46" margins="{top=2}" theme="dark">
+    <script><![CDATA[
+        local Rolagens = require("HeroisFichaRolagens.lua")
+
+        local function rolar()
+            if sheet == nil then return end
+            local raiz = NDB.getRoot(sheet)
+            Rolagens.rolarPericiaPorValores(raiz, tostring(sheet.nome_custom or "Perícia"), sheet.bonus_custom, sheet.temp_custom)
+        end
+
+        local function apagar()
+            Dialogs.confirmYesNo("Apagar esta perícia personalizada?",
+                function(confirmado)
+                    if confirmado then
+                        NDB.deleteNode(sheet)
+                    end
+                end)
+        end
+    ]]></script>
+
+    <layout g="col" g-width="12" height="44" g-cnt-gutter="4">
+        <rectangle g="col" g-width="4" height="44" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=6,right=6}">
+            <edit align="client" field="nome_custom" transparent="true" fontColor="#FFFFFF" fontSize="13" fontStyle="bold" vertTextAlign="center" textPrompt="Nome da perícia"/>
+        </rectangle>
+        <rectangle g="col" g-width="2" height="44" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=4,right=4}">
+            <edit align="client" field="bonus_custom" type="number" keyboardType="numbersAndPunctuation" transparent="true" fontColor="#A78BFA" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="Bônus"/>
+        </rectangle>
+        <rectangle g="col" g-width="2" height="44" color="#151B3D" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=4,right=4}">
+            <edit align="client" field="temp_custom" type="number" keyboardType="numbersAndPunctuation" transparent="true" fontColor="#A78BFA" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="Temp."/>
+        </rectangle>
+        <rectangle g="col" g-width="3" height="44" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="5" yradius="5" hitTest="true" cursor="handPoint" hint="Rolar esta perícia">
+            <label align="client" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+            <event name="onClick">rolar()</event>
+        </rectangle>
+        <rectangle g="col" g-width="1" height="44" color="#E5484D" strokeColor="#FF9A9A" strokeSize="1" cornerType="round" xradius="5" yradius="5" hitTest="true" cursor="handPoint" hint="Apagar esta perícia">
+            <label align="client" text="X" fontColor="#FFFFFF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+            <event name="onClick">apagar()</event>
+        </rectangle>
+    </layout>
+</form>

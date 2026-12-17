@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmInventarioItem" width="360" height="124" margins="{top=4,right=4}" theme="dark">
+    <script><![CDATA[
+        local Inventario = require("HeroisInventario.lua")
+        local Rolagens = require("HeroisFichaRolagens.lua")
+        local Tema = require("HeroisTema.lua")
+        local Cores = require("HeroisFichaCores.lua")
+        local Dano = require("HeroisDano.lua")
+        local MAX_PROPRIEDADES = 12
+        local MAX_HABILIDADES = 12
+        local observadorTema = nil
+
+        local function aplicarTema()
+            Tema.aplicar(self, sheet)
+        end
+
+        local function ligarTema()
+            aplicarTema()
+
+            local raiz = sheet and NDB.getRoot(sheet) or nil
+            if raiz == nil then return end
+            if observadorTema ~= nil then observadorTema.enabled = false end
+
+            observadorTema = NDB.newObserver(raiz)
+            if observadorTema ~= nil then
+                observadorTema.onChanged = function(node, attribute, oldValue)
+                    if attribute ~= nil and string.match(tostring(attribute), "^paleta_") ~= nil then
+                        self:atualizarTemaDoItem()
+                    end
+                end
+            end
+        end
+
+        local function desligarTema()
+            if observadorTema ~= nil then
+                observadorTema.enabled = false
+                observadorTema = nil
+            end
+        end
+
+        local function valorBooleano(v)
+            return v == true or v == "true" or v == 1 or v == "1"
+        end
+
+        local function atualizarResumo()
+            local nome = "Nome"
+            local grau = "?"
+            if sheet ~= nil then
+                nome = tostring(sheet.nome_item or "")
+                grau = tostring(sheet.grau_item or "?")
+            end
+            if nome == "" then nome = "Nome" end
+
+            local raiz = sheet and NDB.getRoot(sheet) or nil
+            local cores = Cores.coresAtuais(raiz)
+
+            if self.lblResumoNome ~= nil then
+                self.lblResumoNome.text = nome
+                pcall(function() self.lblResumoNome.fontColor = Cores.textoContrastante(cores.cabecalho, cores.texto) end)
+            end
+            if self.lblResumoGrau ~= nil then
+                self.lblResumoGrau.text = " - GRAU " .. grau
+                pcall(function() self.lblResumoGrau.fontColor = Cores.textoContrastante(cores.cabecalho, cores.acento) end)
+            end
+        end
+
+        local function atualizarCoresBotoes()
+            local raiz = sheet and NDB.getRoot(sheet) or nil
+            local cores = Cores.coresAtuais(raiz)
+            local textoCabecalho = Cores.textoContrastante(cores.cabecalho, cores.texto)
+            local textoCard = Cores.textoContrastante(cores.card, cores.texto)
+            local textoPerigo = Cores.textoContrastante("#E5484D", cores.texto)
+
+            if self.lblRolarResumo ~= nil then pcall(function() self.lblRolarResumo.fontColor = textoCabecalho end) end
+            if self.lblDanoResumo ~= nil then pcall(function() self.lblDanoResumo.fontColor = textoCabecalho end) end
+            if self.lblAbrirResumo ~= nil then pcall(function() self.lblAbrirResumo.fontColor = textoCard end) end
+            if self.lblApagarResumo ~= nil then pcall(function() self.lblApagarResumo.fontColor = textoPerigo end) end
+            if self.lblRolarDano ~= nil then pcall(function() self.lblRolarDano.fontColor = textoCabecalho end) end
+        end
+
+        function self:atualizarTemaDoItem()
+            aplicarTema()
+            atualizarResumo()
+            atualizarCoresBotoes()
+        end
+
+        local function aplicarContagens()
+            if sheet == nil then return end
+            Inventario.atualizarBlocos(self, sheet.qtd_propriedades, "blocoPropriedade", MAX_PROPRIEDADES)
+            Inventario.atualizarBlocos(self, sheet.qtd_habilidades, "blocoHabilidade", MAX_HABILIDADES)
+            if self.layDetalhes ~= nil and self.layDetalhes.grid ~= nil then
+                pcall(function() self.layDetalhes.grid:invalidate() end)
+            end
+        end
+
+        local function habMinimizada(num)
+            return sheet ~= nil and valorBooleano(sheet["hab_" .. num .. "_minimizado"])
+        end
+
+        local function tituloHabilidade(num)
+            local nome = sheet ~= nil and sheet["hab_" .. num .. "_nome"] or ""
+            nome = tostring(nome)
+            nome = string.gsub(nome, "^%s+", "")
+            nome = string.gsub(nome, "%s+$", "")
+            if nome == "" then
+                return "HABILIDADE " .. num
+            end
+            return nome
+        end
+
+        local function atualizarTituloHabilidade(num)
+            local titulo = self["lblHabTitulo" .. num]
+            if titulo ~= nil then
+                titulo.text = tituloHabilidade(num)
+            end
+        end
+
+        local function atualizarTitulosHabilidades()
+            for i = 1, MAX_HABILIDADES do
+                atualizarTituloHabilidade(i)
+            end
+        end
+
+        local function aplicarHabilidade(num)
+            local corpo = self["layHabCorpo" .. num]
+            local rotulo = self["lblHabMin" .. num]
+            local min = habMinimizada(num)
+
+            if corpo ~= nil then corpo.visible = not min end
+            if rotulo ~= nil then rotulo.text = min and "Abrir" or "Minimizar" end
+            atualizarTituloHabilidade(num)
+        end
+
+        local function aplicarHabilidades()
+            for i = 1, MAX_HABILIDADES do
+                aplicarHabilidade(i)
+            end
+            if self.layDetalhes ~= nil and self.layDetalhes.grid ~= nil then
+                pcall(function() self.layDetalhes.grid:invalidate() end)
+            end
+        end
+
+        local function alternarHabilidade(num)
+            if sheet == nil then return end
+            sheet["hab_" .. num .. "_minimizado"] = not habMinimizada(num)
+            aplicarHabilidade(num)
+            if self.layDetalhes ~= nil and self.layDetalhes.grid ~= nil then
+                pcall(function() self.layDetalhes.grid:invalidate() end)
+            end
+        end
+
+        local function rolarItem()
+            if sheet == nil then return end
+
+            local chaveAtributo = sheet.atributo_rolagem_item
+            if chaveAtributo == nil or tostring(chaveAtributo) == "" then
+                showMessage("Escolha um atributo para rolar o item.")
+                return
+            end
+
+            local raiz = NDB.getRoot(sheet)
+            Rolagens.rolarAtributoPorChave(raiz, tostring(chaveAtributo), "Item: " .. tostring(sheet.nome_item or ""),
+                sheet.mod_temp_item, sheet.grad_temp_item)
+        end
+
+        local function calcularTamanhoPopup()
+            local maiorLargura = 0
+            local maiorAltura = 0
+            local atual = self
+
+            for _ = 1, 12 do
+                if atual == nil then break end
+
+                local okL, largura = pcall(function() return tonumber(atual.width) or 0 end)
+                local okA, altura = pcall(function() return tonumber(atual.height) or 0 end)
+                if okL and largura > maiorLargura then maiorLargura = largura end
+                if okA and altura > maiorAltura then maiorAltura = altura end
+
+                local okP, pai = pcall(function() return atual.parent end)
+                if not okP then break end
+                atual = pai
+            end
+
+            local largura = maiorLargura * 0.92
+            local altura = maiorAltura * 0.92
+            if largura < 320 then largura = 320 elseif largura > 1180 then largura = 1180 end
+            if altura < 360 then altura = 360 elseif altura > 900 then altura = 900 end
+            return largura, altura
+        end
+
+        local function rolarDanoItem()
+            if sheet == nil then return end
+
+            local expressao = tostring(sheet.dano_item or "")
+            local adicional = tostring(sheet.dano_temp_item or "")
+            adicional = string.gsub(adicional, "^%s+", "")
+            adicional = string.gsub(adicional, "%s+$", "")
+
+            if adicional ~= "" then
+                local primeiro = string.sub(adicional, 1, 1)
+                if primeiro == "-" then
+                    expressao = expressao .. " - " .. string.sub(adicional, 2)
+                elseif primeiro == "+" then
+                    expressao = expressao .. " + " .. string.sub(adicional, 2)
+                else
+                    expressao = expressao .. " + " .. adicional
+                end
+            end
+
+            local raiz = NDB.getRoot(sheet)
+            local titulo = "Dano de " .. tostring(sheet.nome_item or "item")
+            Dano.rolar(raiz, expressao, titulo)
+        end
+
+        local function abrirDetalhes()
+            atualizarResumo()
+            aplicarContagens()
+            aplicarHabilidades()
+
+            if self.popItem ~= nil then
+                pcall(function() self.popItem:setNodeObject(sheet) end)
+                aplicarTema()
+                self.popItem:show("center")
+            end
+        end
+
+        local function fecharDetalhes()
+            if self.popItem ~= nil then
+                self.popItem:close()
+            end
+        end
+
+        local function apagarItem()
+            Dialogs.confirmYesNo("Apagar este item do inventário?",
+                function(confirmado)
+                    if confirmado then
+                        NDB.deleteNode(sheet)
+                    end
+                end)
+        end
+    ]]></script>
+
+    <!-- RESUMO: o item na lista fica sempre compacto -->
+    <rectangle align="client" name="rctResumo" color="#1B1B50" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="12" yradius="12" padding="{left=8,right=8,top=8,bottom=8}">
+        <layout g="col" g-width="12" height="100" g-cnt-gutter="6">
+            <rectangle name="rctImgResumo" g="col" g-width="3" height="92" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=2,right=2,top=2,bottom=2}">
+                <image name="imgResumo" align="client" field="imagem_item" editable="true" style="proportional" center="true" hint="Miniatura do item (clique para trocar)"/>
+            </rectangle>
+            <layout g="col" g-width="9" g-auto-height="true" g-cnt-gutter="4" g-cnt-line-spacing="4">
+                <label name="lblResumoNome" g="col" g-width="7" height="46" text="Nome" fontColor="#FFFFFF" fontSize="16" fontStyle="bold" vertTextAlign="center" wordWrap="true" textTrimming="word" hitTest="false"/>
+                <label name="lblResumoGrau" g="col" g-width="5" height="46" text="GRAU ?" fontColor="#A78BFA" fontSize="11" fontStyle="bold" vertTextAlign="center" wordWrap="true" textTrimming="word" hitTest="false"/>
+                <rectangle name="btnRolarResumo" g="col" g-width="3" height="46" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" hitTest="true" cursor="handPoint" hint="Rolar usando o atributo escolhido">
+                    <label align="client" name="lblRolarResumo" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">rolarItem()</event>
+                </rectangle>
+                <rectangle name="btnDanoResumo" g="col" g-width="3" height="46" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" hitTest="true" cursor="handPoint" hint="Rolar o dano do item">
+                    <label align="client" name="lblDanoResumo" text="Dano" fontColor="#FFFFFF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">rolarDanoItem()</event>
+                </rectangle>
+                <rectangle name="btnAbrirResumo" g="col" g-width="5" height="46" color="#2A2566" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="6" yradius="6" hitTest="true" cursor="handPoint" hint="Abrir os detalhes do item">
+                    <label align="client" name="lblAbrirResumo" text="Abrir" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">abrirDetalhes()</event>
+                </rectangle>
+                <rectangle name="btnApagarResumo" g="col" g-width="1" height="46" color="#E5484D" strokeColor="#FF9A9A" strokeSize="1" cornerType="round" xradius="6" yradius="6" hitTest="true" cursor="handPoint" hint="Apagar este item">
+                    <label align="client" name="lblApagarResumo" text="X" fontColor="#FFFFFF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">apagarItem()</event>
+                </rectangle>
+            </layout>
+        </layout>
+    </rectangle>
+
+    <!-- JANELA DE DETALHES -->
+    <popup name="popItem" width="960" height="760" backOpacity="0.5" drawContainer="false">
+        <event name="onCalculateSize">return calcularTamanhoPopup()</event>
+        <rectangle align="client" color="#1B1B50" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="12" yradius="12" padding="{left=12,right=12,top=10,bottom=12}">
+            <layout align="top" height="38">
+                <label align="left" width="320" height="34" text="DETALHES DO ITEM" fontColor="#A78BFA" fontSize="20" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <rectangle align="right" width="80" height="34" color="#2A2566" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="6" yradius="6" hitTest="true" cursor="handPoint" hint="Fechar">
+                    <label align="client" text="Fechar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">fecharDetalhes()</event>
+                </rectangle>
+            </layout>
+
+            <scrollBox align="client" margins="{top=8}">
+                <layout name="layDetalhes" g="col" g-width="12" g-auto-height="true" g-cnt-gutter="8" g-cnt-line-spacing="8">
+                    <rectangle g="col" g-width="12" g-width-md="6" height="360" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="8" yradius="8" padding="{left=3,right=3,top=3,bottom=3}">
+                        <image name="imgItem" align="client" field="imagem_item" editable="true" style="proportional" center="true" hint="Clique para escolher a imagem do item"/>
+                    </rectangle>
+
+                    <layout g="col" g-width="12" g-width-md="6" g-auto-height="true" g-cnt-gutter="6" g-cnt-line-spacing="6">
+                        <layout g="col" g-width="12" height="44" g-cnt-gutter="6">
+                            <label g="col" g-width="2" height="44" text="NOME" fontColor="#D8CDFF" fontSize="10" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                            <rectangle g="col" g-width="10" height="44" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=6,right=6}">
+                                <edit align="client" field="nome_item" transparent="true" fontColor="#FFFFFF" fontSize="22" fontStyle="bold" vertTextAlign="center" textPrompt="Nome"/>
+                            </rectangle>
+                        </layout>
+
+                        <layout g="col" g-width="12" height="34" g-cnt-gutter="6">
+                            <label g="col" g-width="2" height="34" text="GRAU" fontColor="#D8CDFF" fontSize="10" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                            <rectangle g="col" g-width="3" height="34" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=6,right=6}">
+                                <comboBox align="client" field="grau_item" transparent="true" fontColor="#A78BFA" fontSize="11" fontStyle="bold" items="{'1','2','3','4','5','6'}" values="{'1','2','3','4','5','6'}" hint="Grau do item (1 a 6)"/>
+                            </rectangle>
+                        </layout>
+
+                        <layout g="col" g-width="12" height="40" g-cnt-gutter="6">
+                            <label g="col" g-width="2" height="40" text="DURAB." fontColor="#D8CDFF" fontSize="10" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                            <rectangle g="col" g-width="10" height="40" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=6,right=6}">
+                                <edit align="client" field="durabilidade_item" transparent="true" fontColor="#FFFFFF" fontSize="12" vertTextAlign="center" textPrompt="Durabilidade"/>
+                            </rectangle>
+                        </layout>
+
+                        <layout g="col" g-width="12" height="40" g-cnt-gutter="6">
+                            <label g="col" g-width="2" height="40" text="MATERIAL" fontColor="#D8CDFF" fontSize="10" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                            <rectangle g="col" g-width="10" height="40" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=6,right=6}">
+                                <edit align="client" field="material_item" transparent="true" fontColor="#FFFFFF" fontSize="12" vertTextAlign="center" textPrompt="Material"/>
+                            </rectangle>
+                        </layout>
+
+                        <layout g="col" g-width="12" height="40" g-cnt-gutter="6">
+                            <label g="col" g-width="2" height="40" text="DANO" fontColor="#D8CDFF" fontSize="10" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                            <rectangle g="col" g-width="3" height="40" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=6,right=6}">
+                                <edit align="client" field="dano_item" transparent="true" fontColor="#FFFFFF" fontSize="12" vertTextAlign="center" textPrompt="Ex.: 1 + MAG + INT"/>
+                            </rectangle>
+                            <label g="col" g-width="2" height="40" text="ADICIONAL" fontColor="#D8CDFF" fontSize="9" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                            <rectangle g="col" g-width="3" height="40" color="#151B3D" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=6,right=6}">
+                                <edit align="client" field="dano_temp_item" transparent="true" fontColor="#A78BFA" fontSize="12" vertTextAlign="center" textPrompt="Ex.: 2 + MAG"/>
+                            </rectangle>
+                            <rectangle g="col" g-width="2" height="40" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" hitTest="true" cursor="handPoint" hint="Rolar o dano">
+                                <label align="client" name="lblRolarDano" text="Rolar" fontColor="#F4F2FF" fontSize="10" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                                <event name="onClick">rolarDanoItem()</event>
+                            </rectangle>
+                        </layout>
+
+                        <label g="col" g-width="12" height="14" text="Descrição do item" fontColor="#D8CDFF" fontSize="9" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                        <rectangle g="col" g-width="12" height="120" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=6,right=6,top=4,bottom=4}">
+                            <textEditor align="client" field="descricao_item" transparent="true" fontColor="#FFFFFF" fontSize="11"/>
+                        </rectangle>
+                    </layout>
+
+                    <!-- Seletores de habilidades e propriedades -->
+                    <layout g="col" g-width="12" height="34" g-cnt-gutter="6">
+                        <label g="col" g-width="3" height="34" text="Habilidades" fontColor="#D8CDFF" fontSize="9" fontStyle="bold" vertTextAlign="center" textTrimming="character" hitTest="false"/>
+                        <rectangle g="col" g-width="3" height="34" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=4,right=4}">
+                            <comboBox align="client" field="qtd_habilidades" transparent="true" fontColor="#A78BFA" fontSize="11" fontStyle="bold" items="{'0','1','2','3','4','5','6','7','8','9','10','11','12'}" values="{'0','1','2','3','4','5','6','7','8','9','10','11','12'}" hint="Quantidade de habilidades (0 a 12)"/>
+                        </rectangle>
+                        <label g="col" g-width="3" height="34" text="Propriedades" fontColor="#D8CDFF" fontSize="9" fontStyle="bold" vertTextAlign="center" textTrimming="character" hitTest="false"/>
+                        <rectangle g="col" g-width="3" height="34" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=4,right=4}">
+                            <comboBox align="client" field="qtd_propriedades" transparent="true" fontColor="#A78BFA" fontSize="11" fontStyle="bold" items="{'0','1','2','3','4','5','6','7','8','9','10','11','12'}" values="{'0','1','2','3','4','5','6','7','8','9','10','11','12'}" hint="Quantidade de propriedades (0 a 12)"/>
+                        </rectangle>
+                    </layout>
+
+                    <!-- Rolar com + temporarios (80%) e Rolar (20%) -->
+                    <layout g="col" g-width="12" height="50" g-cnt-gutter="6">
+                        <layout g="col" g-width="10" g-auto-height="true" g-cnt-gutter="4">
+                            <layout g="col" g-width="4" g-auto-height="true" g-cnt-line-spacing="2">
+                                <label g="col" g-width="12" height="14" text="Rolar com" fontColor="#D8CDFF" fontSize="9" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                                <rectangle g="col" g-width="12" height="34" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=4,right=4}">
+                                    <comboBox align="client" field="atributo_rolagem_item" transparent="true" fontColor="#FFFFFF" fontSize="11" items="{'Nenhum', 'Força', 'Agilidade', 'Luta', 'Vigor', 'Prontidão', 'Destreza', 'Intelecto', 'Presença'}" values="{'', 'forca', 'agilidade', 'luta', 'vigor', 'prontidao', 'destreza', 'intelecto', 'presenca'}" hint="Atributo usado pelo botão Rolar"/>
+                                </rectangle>
+                            </layout>
+                            <layout g="col" g-width="4" g-auto-height="true" g-cnt-line-spacing="2">
+                                <label g="col" g-width="12" height="14" text="Mod. temp." fontColor="#D8CDFF" fontSize="9" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                                <rectangle g="col" g-width="12" height="34" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=4,right=4}">
+                                    <edit align="client" field="mod_temp_item" type="number" keyboardType="numbersAndPunctuation" transparent="true" fontColor="#A78BFA" fontSize="11" fontStyle="bold" vertTextAlign="center" textPrompt="0" hint="Modificador temporario somado a rolagem"/>
+                                </rectangle>
+                            </layout>
+                            <layout g="col" g-width="4" g-auto-height="true" g-cnt-line-spacing="2">
+                                <label g="col" g-width="12" height="14" text="Grad. temp." fontColor="#D8CDFF" fontSize="9" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                                <rectangle g="col" g-width="12" height="34" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=4,right=4}">
+                                    <edit align="client" field="grad_temp_item" type="number" keyboardType="numbersAndPunctuation" transparent="true" fontColor="#A78BFA" fontSize="11" fontStyle="bold" vertTextAlign="center" textPrompt="0" hint="Graduacao temporaria somada a rolagem (a cada 2 pontos = +1 dado)"/>
+                                </rectangle>
+                            </layout>
+                        </layout>
+                        <rectangle g="col" g-width="2" height="48" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" hitTest="true" cursor="handPoint" hint="Rolar o item">
+                            <label align="client" text="Rolar" fontColor="#F4F2FF" fontSize="10" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                            <event name="onClick">rolarItem()</event>
+                        </rectangle>
+                    </layout>
+
+                    <label g="col" g-width="12" height="20" text="HABILIDADES" fontColor="#C9B8FF" fontSize="11" fontStyle="bold" textTrimming="none" hitTest="false"/>
+
+                    <BlocoHabilidade num="1"/>
+                    <BlocoHabilidade num="2"/>
+                    <BlocoHabilidade num="3"/>
+                    <BlocoHabilidade num="4"/>
+                    <BlocoHabilidade num="5"/>
+                    <BlocoHabilidade num="6"/>
+                    <BlocoHabilidade num="7"/>
+                    <BlocoHabilidade num="8"/>
+                    <BlocoHabilidade num="9"/>
+                    <BlocoHabilidade num="10"/>
+                    <BlocoHabilidade num="11"/>
+                    <BlocoHabilidade num="12"/>
+
+                    <label g="col" g-width="12" height="20" text="PROPRIEDADES" fontColor="#C9B8FF" fontSize="11" fontStyle="bold" textTrimming="none" hitTest="false"/>
+
+                    <BlocoPropriedade num="1"/>
+                    <BlocoPropriedade num="2"/>
+                    <BlocoPropriedade num="3"/>
+                    <BlocoPropriedade num="4"/>
+                    <BlocoPropriedade num="5"/>
+                    <BlocoPropriedade num="6"/>
+                    <BlocoPropriedade num="7"/>
+                    <BlocoPropriedade num="8"/>
+                    <BlocoPropriedade num="9"/>
+                    <BlocoPropriedade num="10"/>
+                    <BlocoPropriedade num="11"/>
+                    <BlocoPropriedade num="12"/>
+                </layout>
+            </scrollBox>
+        </rectangle>
+    </popup>
+
+    <template name="BlocoPropriedade">
+        <layout g="col" g-width="12" g-auto-height="true" name="blocoPropriedade$(num)" visible="false" g-cnt-gutter="4">
+            <layout g="col" g-width="4" g-auto-height="true" g-cnt-line-spacing="2">
+                <label g="col" g-width="12" height="12" text="Propriedade" fontColor="#D8CDFF" fontSize="9" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                <rectangle g="col" g-width="12" height="56" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=8,right=8}">
+                    <edit align="client" field="propriedade_$(num)" transparent="true" fontColor="#FFFFFF" fontSize="12" vertTextAlign="center" textPrompt="Propriedade $(num)"/>
+                </rectangle>
+            </layout>
+            <layout g="col" g-width="8" g-auto-height="true" g-cnt-line-spacing="2">
+                <label g="col" g-width="12" height="12" text="Efeito temporário" fontColor="#D8CDFF" fontSize="9" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                <rectangle g="col" g-width="12" height="56" color="#151B3D" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=8,right=8,top=4,bottom=4}">
+                    <textEditor align="client" field="propriedade_$(num)_temp" transparent="true" fontColor="#A78BFA" fontSize="15" wordWrap="true"/>
+                </rectangle>
+            </layout>
+        </layout>
+    </template>
+
+    <template name="BlocoHabilidade">
+        <rectangle g="col" g-width="12" g-auto-height="true" name="blocoHabilidade$(num)" visible="false" color="#151B3D" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="8" yradius="8" padding="{left=10,right=10,top=8,bottom=8}">
+            <layout g="col" g-width="12" g-auto-height="true" g-cnt-gutter="6" g-cnt-line-spacing="6">
+                <layout g="col" g-width="12" height="34" g-cnt-gutter="6">
+                    <label name="lblHabTitulo$(num)" g="col" g-width="8" height="34" text="HABILIDADE $(num)" fontColor="#A78BFA" fontSize="13" fontStyle="bold" vertTextAlign="center" textTrimming="character" hitTest="false"/>
+                    <rectangle g="col" g-width="4" height="34" color="#2A2566" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="6" yradius="6" hitTest="true" cursor="handPoint" hint="Minimizar esta habilidade">
+                        <label align="client" name="lblHabMin$(num)" text="Minimizar" fontColor="#F4F2FF" fontSize="10" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick">alternarHabilidade($(num))</event>
+                    </rectangle>
+                </layout>
+
+                <layout name="layHabCorpo$(num)" g="col" g-width="12" g-auto-height="true" g-cnt-gutter="6" g-cnt-line-spacing="5">
+                    <label g="col" g-width="12" height="14" text="Nome" fontColor="#D8CDFF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="34" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=8,right=8}">
+                        <edit align="client" field="hab_$(num)_nome" transparent="true" fontColor="#FFFFFF" fontSize="14" fontStyle="bold" vertTextAlign="center" textPrompt="Nome da habilidade $(num)"/>
+                    </rectangle>
+
+                    <label g="col" g-width="12" height="14" text="Descrição" fontColor="#D8CDFF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="96" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=8,right=8,top=6,bottom=6}">
+                        <textEditor align="client" field="hab_$(num)_descricao" transparent="true" fontColor="#FFFFFF" fontSize="13" wordWrap="true"/>
+                    </rectangle>
+
+                    <label g="col" g-width="12" height="14" text="Efeito" fontColor="#D8CDFF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="104" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=8,right=8,top=6,bottom=6}">
+                        <textEditor align="client" field="hab_$(num)_efeito" transparent="true" fontColor="#FFFFFF" fontSize="14" wordWrap="true"/>
+                    </rectangle>
+
+                    <layout g="col" g-width="12" g-auto-height="true" g-cnt-gutter="6" g-cnt-line-spacing="3">
+                        <layout g="col" g-width="4" g-auto-height="true" g-cnt-line-spacing="2">
+                            <label g="col" g-width="12" height="12" text="Custo" fontColor="#D8CDFF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                            <rectangle g="col" g-width="12" height="36" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=8,right=8}">
+                                <edit align="client" field="hab_$(num)_custo" transparent="true" fontColor="#FFFFFF" fontSize="12" vertTextAlign="center" textPrompt="Custo"/>
+                            </rectangle>
+                        </layout>
+                        <layout g="col" g-width="4" g-auto-height="true" g-cnt-line-spacing="2">
+                            <label g="col" g-width="12" height="12" text="CD" fontColor="#D8CDFF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                            <rectangle g="col" g-width="12" height="36" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=8,right=8}">
+                                <edit align="client" field="hab_$(num)_cd" transparent="true" fontColor="#FFFFFF" fontSize="12" vertTextAlign="center" textPrompt="CD"/>
+                            </rectangle>
+                        </layout>
+                        <layout g="col" g-width="4" g-auto-height="true" g-cnt-line-spacing="2">
+                            <label g="col" g-width="12" height="12" text="Dano" fontColor="#D8CDFF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                            <rectangle g="col" g-width="12" height="36" color="#0B1230" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=8,right=8}">
+                                <edit align="client" field="hab_$(num)_dano" transparent="true" fontColor="#FFFFFF" fontSize="12" vertTextAlign="center" textPrompt="Dano"/>
+                            </rectangle>
+                        </layout>
+                    </layout>
+
+                    <label g="col" g-width="12" height="14" text="Efeito temporário" fontColor="#D8CDFF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="40" color="#151B3D" strokeColor="#8A7DE0" strokeSize="1" cornerType="round" xradius="5" yradius="5" padding="{left=8,right=8}">
+                        <edit align="client" field="hab_$(num)_temporario" transparent="true" fontColor="#A78BFA" fontSize="12" vertTextAlign="center" textPrompt="Temporário / efeito ativo"/>
+                    </rectangle>
+                </layout>
+            </layout>
+        </rectangle>
+    </template>
+
+    <dataLink fields="{'qtd_propriedades', 'qtd_habilidades'}">
+        <event name="onChange">aplicarContagens(); aplicarHabilidades()</event>
+    </dataLink>
+
+    <dataLink fields="{'nome_item', 'grau_item'}">
+        <event name="onChange">atualizarResumo()</event>
+    </dataLink>
+
+    <dataLink fields="{'hab_1_nome', 'hab_2_nome', 'hab_3_nome', 'hab_4_nome', 'hab_5_nome', 'hab_6_nome', 'hab_7_nome', 'hab_8_nome', 'hab_9_nome', 'hab_10_nome', 'hab_11_nome', 'hab_12_nome'}">
+        <event name="onChange">atualizarTitulosHabilidades()</event>
+    </dataLink>
+
+    <event name="onShow">ligarTema(); atualizarResumo(); aplicarContagens(); aplicarHabilidades()</event>
+    <event name="onHide">desligarTema()</event>
+</form>
