@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmInventario" align="client" theme="dark">
+    <script><![CDATA[
+        local Tema = require("HeroisTema.lua")
+
+        local function aplicarTemaEm(ctrl)
+            local ok = pcall(function() ctrl:atualizarTemaDoItem() end)
+            if not ok then
+                Tema.aplicar(ctrl, sheet)
+            end
+        end
+
+        local function aplicarTema(raiz)
+            if raiz ~= nil then
+                aplicarTemaEm(raiz)
+                return
+            end
+
+            Tema.aplicar(self, sheet)
+
+            local itens = nil
+            pcall(function() itens = self.rclInventario:getChildren() end)
+            if itens ~= nil then
+                for i = 1, #itens do
+                    aplicarTemaEm(itens[i])
+                end
+            end
+        end
+
+        local function atualizarOpacidade()
+            if self.imgFundoInventario == nil then return end
+            local opacidade = math.max(0, math.min(100, tonumber(sheet and sheet.fundo_imagem_opacidade) or 35))
+            self.imgFundoInventario.opacity = opacidade / 100
+        end
+
+        local function atualizarVisibilidadeFundo()
+            if self.imgFundoInventario == nil or sheet == nil then return end
+            local temImagem = sheet.fundo_imagem ~= nil and tostring(sheet.fundo_imagem) ~= ""
+            self.imgFundoInventario.visible = temImagem
+        end
+    ]]></script>
+
+    <rectangle align="client" color="#090C24" strokeSize="0" padding="{left=16,right=16,top=16,bottom=16}">
+        <image name="imgFundoInventario" align="client" field="fundo_imagem" style="autoFit" hitTest="false" opacity="0.35" animate="true"/>
+        <layout align="top" height="62" g-cnt-gutter="6" g-cnt-line-spacing="4">
+            <label g="col" g-width="8" height="36" text="INVENTÁRIO" fontColor="#A78BFA" fontSize="25" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+            <rectangle g="col" g-width="4" height="32" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Adicionar um novo item ao inventário">
+                <label align="client" text="+ Adicionar item" fontColor="#F4F2FF" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <event name="onClick">self.rclInventario:append()</event>
+            </rectangle>
+            <label g="col" g-width="12" height="18" text="Itens, armas e equipamentos do personagem" fontColor="#C9B8FF" fontSize="11" textTrimming="none" hitTest="false"/>
+        </layout>
+        <recordList align="client" margins="{top=6}" name="rclInventario" field="inventario" templateForm="frmInventarioItem" layout="horizontalTiles" minQt="0" selectable="false" onItemAdded="aplicarTema(form)"/>
+    </rectangle>
+
+    <dataLink fields="{'paleta_fundo', 'paleta_card', 'paleta_campo', 'paleta_cabecalho', 'paleta_borda', 'paleta_acento', 'paleta_rotulo', 'paleta_texto'}">
+        <event name="onChange">aplicarTema()</event>
+    </dataLink>
+    <dataLink field="fundo_imagem_opacidade" defaultValue="35">
+        <event name="onChange">atualizarOpacidade()</event>
+    </dataLink>
+    <dataLink field="fundo_imagem">
+        <event name="onChange">atualizarVisibilidadeFundo()</event>
+    </dataLink>
+
+    <event name="onNodeReady">aplicarTema(); atualizarOpacidade(); atualizarVisibilidadeFundo()</event>
+    <event name="onShow">aplicarTema(); atualizarOpacidade(); atualizarVisibilidadeFundo()</event>
+</form>

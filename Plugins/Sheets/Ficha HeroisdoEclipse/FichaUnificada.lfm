@@ -1,0 +1,1181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmHeroisUnificada" align="client" theme="default">
+    <script><![CDATA[
+        local Ficha = require("HeroisFicha.lua")
+        local Tema = require("HeroisTema.lua")
+        local ficha = Ficha.novo(function() return sheet end)
+
+        local rolarAtributo = ficha.rolarAtributo
+        local rolarPericia = ficha.rolarPericia
+        local aplicarCores = ficha.aplicarCores
+        local aoMudarCor = ficha.aoMudarCor
+        local aplicarPaletaPronta = ficha.aplicarPaletaPronta
+        local abrirCores = ficha.abrirCores
+        local fecharCores = ficha.fecharCores
+        local abrirPericias = ficha.abrirPericias
+        local fecharPericias = ficha.fecharPericias
+        local atualizarBarras = ficha.atualizarBarras
+        local editarBarra = ficha.editarBarra
+        local fecharBarras = ficha.fecharBarras
+        local salvarBarras = ficha.salvarBarras
+
+        local function aplicarTemaPericias(raiz)
+            if raiz ~= nil then
+                Tema.aplicar(raiz, sheet)
+                return
+            end
+
+            if self.popPericias ~= nil then
+                Tema.aplicar(self.popPericias, sheet)
+            end
+
+            local itens = nil
+            if self.rclPericiasCustom ~= nil then
+                pcall(function() itens = self.rclPericiasCustom:getChildren() end)
+            end
+            if itens ~= nil then
+                for i = 1, #itens do
+                    Tema.aplicar(itens[i], sheet)
+                end
+            end
+        end
+
+    ]]></script>
+    <scrollBox align="client" g-cnt-gutter="0" g-cnt-line-spacing="0">
+        <rectangle name="bg1" g="col" g-width="12" g-auto-height="true" color="#090C24" strokeSize="0" g-cnt-gutter="16" g-cnt-line-spacing="16" padding="{left=16,right=16,top=16,bottom=24}">
+            <!-- BARRA SUPERIOR: TITULO E BOTAO DE CORES -->
+            <layout g="col" g-width="12" height="30">
+                <label name="lb1" align="left" width="250" text="HERÓIS DO ECLIPSE" fontColor="#A78BFA" fontSize="25" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <rectangle name="btnCores" align="right" width="104" height="28" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Escolher as cores da ficha">
+                    <rectangle name="ac1" align="left" width="12" height="12" margins="{left=8,top=8}" color="#A78BFA" xradius="3" yradius="3" cornerType="round" hitTest="false"/>
+                    <label align="client" name="btnCoresTexto" margins="{left=26,right=8}" text="CORES" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">abrirCores(self)</event>
+                </rectangle>
+            </layout>
+            <!-- CABEÇALHO: IMAGEM E DADOS PESSOAIS -->
+            <rectangle g="col" g-width="12" g-width-md="4" g-width-lg="3" height="590" name="cd1" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}">
+                <image align="client" field="imagemDoPersonagem" editable="true" style="proportional" center="true" animate="false" hint="Clique para escolher a imagem do personagem"/>
+            </rectangle>
+            <rectangle g="col" g-width="12" g-width-md="8" g-width-lg="9" g-auto-height="true" name="cd2" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=10,right=10,top=10,bottom=12}" g-cnt-gutter="12" g-cnt-line-spacing="10">
+                <layout g="col" g-width="12" g-width-sm="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb2" height="14" text="NOME" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl1" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit name="ed1" align="client" margins="{left=8,right=8}" field="nome_personagem" transparent="true" fontColor="#F4F2FF" fontSize="19" fontStyle="bold" vertTextAlign="center" textPrompt="Nome do personagem" hint="Nome do personagem"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="12" g-width-sm="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb3" height="14" text="CODINOME" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl2" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit name="ed2" align="client" margins="{left=8,right=8}" field="codinome_personagem" transparent="true" fontColor="#F4F2FF" fontSize="16" fontStyle="bold" vertTextAlign="center" textPrompt="Codinome" hint="Codinome"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="12" g-width-sm="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb4" height="14" text="ORIGEM" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl3" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit name="ed3" align="client" margins="{left=8,right=8}" field="origem_personagem" transparent="true" fontColor="#F4F2FF" fontSize="14" fontStyle="bold" vertTextAlign="center" textPrompt="Origem" hint="Origem"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="12" g-width-sm="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb5" height="14" text="GÊNERO" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl4" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <comboBox name="cb1" align="client" margins="{left=6,right=6}" field="genero_personagem" transparent="true" items="{'Masculino', 'Feminino', 'Não binário'}" values="{'Masculino', 'Feminino', 'Não binário'}" fontSize="14" fontColor="#F4F2FF" hint="Gênero do personagem (define o artigo nas mensagens de rolagem: do/da/de)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-width-sm="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb6" height="14" text="ALTURA" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl5" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit name="ed4" align="client" margins="{left=8,right=8}" field="altura_personagem" transparent="true" fontColor="#F4F2FF" fontSize="14" fontStyle="bold" vertTextAlign="center" textPrompt="Ex.: 1,75 m" hint="Ex.: 1,75 m"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-width-sm="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb7" height="14" text="PESO" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl6" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit name="ed5" align="client" margins="{left=8,right=8}" field="peso_personagem" transparent="true" fontColor="#F4F2FF" fontSize="14" fontStyle="bold" vertTextAlign="center" textPrompt="Ex.: 70 kg" hint="Ex.: 70 kg"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-width-sm="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb8" height="14" text="IDADE" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl7" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit name="ed6" align="client" margins="{left=8,right=8}" field="idade_personagem" transparent="true" fontColor="#F4F2FF" fontSize="14" fontStyle="bold" vertTextAlign="center" textPrompt="Ex.: 24" hint="Ex.: 24"/>
+                    </rectangle>
+                </layout>
+                <label g="col" g-width="12" height="18" name="lb9" text="STATUS" fontColor="#A78BFA" fontSize="11" fontStyle="bold" textTrimming="none" hitTest="false" margins="{top=6}"/>
+                <rectangle g="col" g-width="12" g-auto-height="true" name="cd3" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=10,right=10,top=10,bottom=10}" g-cnt-line-spacing="6">
+                    <label g="col" g-width="12" height="14" name="lb10" text="VIDA" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <progressBar g="col" g-width="12" height="18" name="barraMesa1" color="#E5484D" colorMode="hl" value="0" max="100" hint="Barra de vida (clique para editar)" hitTest="true" cursor="handPoint">
+                        <event name="onClick">editarBarra(self, 1)</event>
+                    </progressBar>
+                    <label g="col" g-width="12" height="14" name="barraMesaTexto1" text="0 / 0" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="true" cursor="handPoint" hint="Clique para editar a barra de vida">
+                        <event name="onClick">editarBarra(self, 1)</event>
+                    </label>
+                </rectangle>
+                <rectangle g="col" g-width="12" g-auto-height="true" name="cd4" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=10,right=10,top=10,bottom=10}" g-cnt-line-spacing="6">
+                    <label g="col" g-width="12" height="14" name="lb11" text="MANA" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <progressBar g="col" g-width="12" height="18" name="barraMesa2" color="#3E8BFF" colorMode="hl" value="0" max="100" hint="Barra de mana (clique para editar)" hitTest="true" cursor="handPoint">
+                        <event name="onClick">editarBarra(self, 2)</event>
+                    </progressBar>
+                    <label g="col" g-width="12" height="14" name="barraMesaTexto2" text="0 / 0" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="true" cursor="handPoint" hint="Clique para editar a barra de mana">
+                        <event name="onClick">editarBarra(self, 2)</event>
+                    </label>
+                </rectangle>
+                <rectangle g="col" g-width="12" g-auto-height="true" name="cd5" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=10,right=10,top=10,bottom=10}" g-cnt-line-spacing="6">
+                    <label g="col" g-width="12" height="14" name="lb12" text="VIGOR" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <progressBar g="col" g-width="12" height="18" name="barraMesa3" color="#4CC38A" colorMode="hl" value="0" max="100" hint="Barra de vigor (clique para editar)" hitTest="true" cursor="handPoint">
+                        <event name="onClick">editarBarra(self, 3)</event>
+                    </progressBar>
+                    <label g="col" g-width="12" height="14" name="barraMesaTexto3" text="0 / 0" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="true" cursor="handPoint" hint="Clique para editar a barra de vigor">
+                        <event name="onClick">editarBarra(self, 3)</event>
+                    </label>
+                </rectangle>
+                <rectangle g="col" g-width="12" g-auto-height="true" name="cd6" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=10,right=10,top=10,bottom=10}" g-cnt-line-spacing="6">
+                    <label g="col" g-width="12" height="14" name="lb13" text="SANIDADE" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <progressBar g="col" g-width="12" height="18" name="barraMesa4" color="#F5A524" colorMode="hl" value="0" max="100" hint="Barra de sanidade (clique para editar)" hitTest="true" cursor="handPoint">
+                        <event name="onClick">editarBarra(self, 4)</event>
+                    </progressBar>
+                    <label g="col" g-width="12" height="14" name="barraMesaTexto4" text="0 / 0" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="true" cursor="handPoint" hint="Clique para editar a barra de sanidade">
+                        <event name="onClick">editarBarra(self, 4)</event>
+                    </label>
+                </rectangle>
+            </rectangle>
+
+            <!-- ATRIBUTOS -->
+            <rectangle g="col" g-width="12" height="32" name="sc1" color="#1B1B50" strokeSize="0" xradius="8" yradius="8" cornerType="round" hitTest="false">
+                <rectangle name="ac2" align="left" width="4" margins="{left=10,top=7,bottom=7}" color="#A78BFA" xradius="2" yradius="2" cornerType="round" hitTest="false"/>
+                <label name="tx1" align="client" margins="{left=22,right=10}" text="ATRIBUTOS" fontColor="#F4F2FF" fontSize="14" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+            </rectangle>
+            <!-- FORÇA -->
+            <rectangle g="col" g-width="6" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd7" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=8,right=8,top=8,bottom=10}" g-cnt-gutter="8" g-cnt-line-spacing="8">
+                <label g="col" g-width="12" height="18" name="lb14" text="FORÇA" fontColor="#A78BFA" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb15" text="MOD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl8" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_forca" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed7" fontColor="#F4F2FF" fontSize="24" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador de Força"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb16" text="GRAD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl9" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_forca" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed8" fontColor="#F4F2FF" fontSize="20" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação de Força (a cada 2 pontos = +1 dado; positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="MOD TEMP." name="tl1" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc2" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_temp_forca" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e21" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador temporário de Força (somado ao Modificador ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="GRAD TEMP." name="tl2" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc3" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_temp_forca" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e22" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação temporária de Força (somada à Graduação; a cada 2 pontos = +1 dado)"/>
+                    </rectangle>
+                </layout>
+                <rectangle g="col" g-width="12" height="32" name="btnForca" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Força">
+                    <label align="client" name="btnForcaTexto" text="Força" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick"><![CDATA[
+                        rolarAtributo("Força", "status_forca", "graduacao_forca", "status_temp_forca", "graduacao_temp_forca")
+                    ]]></event>
+                </rectangle>
+            </rectangle>
+            <!-- AGILIDADE -->
+            <rectangle g="col" g-width="6" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd8" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=8,right=8,top=8,bottom=10}" g-cnt-gutter="8" g-cnt-line-spacing="8">
+                <label g="col" g-width="12" height="18" name="lb17" text="AGILIDADE" fontColor="#A78BFA" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb18" text="MOD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl10" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_agilidade" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed9" fontColor="#F4F2FF" fontSize="24" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador de Agilidade"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb19" text="GRAD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl11" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_agilidade" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed10" fontColor="#F4F2FF" fontSize="20" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação de Agilidade (a cada 2 pontos = +1 dado; positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="MOD TEMP." name="tl3" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc4" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_temp_agilidade" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e23" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador temporário de Agilidade (somado ao Modificador ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="GRAD TEMP." name="tl4" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc5" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_temp_agilidade" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e24" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação temporária de Agilidade (somada à Graduação; a cada 2 pontos = +1 dado)"/>
+                    </rectangle>
+                </layout>
+                <rectangle g="col" g-width="12" height="32" name="btnAgilidade" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Agilidade">
+                    <label align="client" name="btnAgilidadeTexto" text="Agilidade" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick"><![CDATA[
+                        rolarAtributo("Agilidade", "status_agilidade", "graduacao_agilidade", "status_temp_agilidade", "graduacao_temp_agilidade")
+                    ]]></event>
+                </rectangle>
+            </rectangle>
+            <!-- LUTA -->
+            <rectangle g="col" g-width="6" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd9" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=8,right=8,top=8,bottom=10}" g-cnt-gutter="8" g-cnt-line-spacing="8">
+                <label g="col" g-width="12" height="18" name="lb20" text="LUTA" fontColor="#A78BFA" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb21" text="MOD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl12" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_luta" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed11" fontColor="#F4F2FF" fontSize="24" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador de Luta"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb22" text="GRAD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl13" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_luta" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed12" fontColor="#F4F2FF" fontSize="20" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação de Luta (a cada 2 pontos = +1 dado; positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="MOD TEMP." name="tl5" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc6" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_temp_luta" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e25" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador temporário de Luta (somado ao Modificador ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="GRAD TEMP." name="tl6" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc7" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_temp_luta" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e26" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação temporária de Luta (somada à Graduação; a cada 2 pontos = +1 dado)"/>
+                    </rectangle>
+                </layout>
+                <rectangle g="col" g-width="12" height="32" name="btnLuta" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Luta">
+                    <label align="client" name="btnLutaTexto" text="Luta" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick"><![CDATA[
+                        rolarAtributo("Luta", "status_luta", "graduacao_luta", "status_temp_luta", "graduacao_temp_luta")
+                    ]]></event>
+                </rectangle>
+            </rectangle>
+            <!-- VIGOR -->
+            <rectangle g="col" g-width="6" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd10" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=8,right=8,top=8,bottom=10}" g-cnt-gutter="8" g-cnt-line-spacing="8">
+                <label g="col" g-width="12" height="18" name="lb23" text="VIGOR" fontColor="#A78BFA" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb24" text="MOD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl14" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_vigor" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed13" fontColor="#F4F2FF" fontSize="24" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador de Vigor"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb25" text="GRAD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl15" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_vigor" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed14" fontColor="#F4F2FF" fontSize="20" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação de Vigor (a cada 2 pontos = +1 dado; positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="MOD TEMP." name="tl7" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc8" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_temp_vigor" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e27" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador temporário de Vigor (somado ao Modificador ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="GRAD TEMP." name="tl8" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc9" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_temp_vigor" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e28" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação temporária de Vigor (somada à Graduação; a cada 2 pontos = +1 dado)"/>
+                    </rectangle>
+                </layout>
+                <rectangle g="col" g-width="12" height="32" name="btnVigor" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Vigor">
+                    <label align="client" name="btnVigorTexto" text="Vigor" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick"><![CDATA[
+                        rolarAtributo("Vigor", "status_vigor", "graduacao_vigor", "status_temp_vigor", "graduacao_temp_vigor")
+                    ]]></event>
+                </rectangle>
+            </rectangle>
+            <!-- PRONTIDÃO -->
+            <rectangle g="col" g-width="6" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd11" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=8,right=8,top=8,bottom=10}" g-cnt-gutter="8" g-cnt-line-spacing="8">
+                <label g="col" g-width="12" height="18" name="lb26" text="PRONTIDÃO" fontColor="#A78BFA" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb27" text="MOD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl16" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_prontidao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed15" fontColor="#F4F2FF" fontSize="24" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador de Prontidão"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb28" text="GRAD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl17" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_prontidao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed16" fontColor="#F4F2FF" fontSize="20" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação de Prontidão (a cada 2 pontos = +1 dado; positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="MOD TEMP." name="tl9" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc10" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_temp_prontidao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e29" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador temporário de Prontidão (somado ao Modificador ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="GRAD TEMP." name="tl10" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc11" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_temp_prontidao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e210" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação temporária de Prontidão (somada à Graduação; a cada 2 pontos = +1 dado)"/>
+                    </rectangle>
+                </layout>
+                <rectangle g="col" g-width="12" height="32" name="btnProntidao" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Prontidão">
+                    <label align="client" name="btnProntidaoTexto" text="Prontidão" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick"><![CDATA[
+                        rolarAtributo("Prontidão", "status_prontidao", "graduacao_prontidao", "status_temp_prontidao", "graduacao_temp_prontidao")
+                    ]]></event>
+                </rectangle>
+            </rectangle>
+            <!-- DESTREZA -->
+            <rectangle g="col" g-width="6" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd12" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=8,right=8,top=8,bottom=10}" g-cnt-gutter="8" g-cnt-line-spacing="8">
+                <label g="col" g-width="12" height="18" name="lb29" text="DESTREZA" fontColor="#A78BFA" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb30" text="MOD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl18" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_destreza" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed17" fontColor="#F4F2FF" fontSize="24" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador de Destreza"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb31" text="GRAD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl19" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_destreza" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed18" fontColor="#F4F2FF" fontSize="20" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação de Destreza (a cada 2 pontos = +1 dado; positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="MOD TEMP." name="tl11" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc12" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_temp_destreza" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e211" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador temporário de Destreza (somado ao Modificador ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="GRAD TEMP." name="tl12" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc13" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_temp_destreza" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e212" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação temporária de Destreza (somada à Graduação; a cada 2 pontos = +1 dado)"/>
+                    </rectangle>
+                </layout>
+                <rectangle g="col" g-width="12" height="32" name="btnDestreza" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Destreza">
+                    <label align="client" name="btnDestrezaTexto" text="Destreza" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick"><![CDATA[
+                        rolarAtributo("Destreza", "status_destreza", "graduacao_destreza", "status_temp_destreza", "graduacao_temp_destreza")
+                    ]]></event>
+                </rectangle>
+            </rectangle>
+            <!-- INTELECTO -->
+            <rectangle g="col" g-width="6" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd13" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=8,right=8,top=8,bottom=10}" g-cnt-gutter="8" g-cnt-line-spacing="8">
+                <label g="col" g-width="12" height="18" name="lb32" text="INTELECTO" fontColor="#A78BFA" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb33" text="MOD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl20" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_intelecto" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed19" fontColor="#F4F2FF" fontSize="24" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador de Intelecto"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb34" text="GRAD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl21" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_intelecto" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed20" fontColor="#F4F2FF" fontSize="20" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação de Intelecto (a cada 2 pontos = +1 dado; positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="MOD TEMP." name="tl13" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc14" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_temp_intelecto" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e213" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador temporário de Intelecto (somado ao Modificador ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="GRAD TEMP." name="tl14" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc15" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_temp_intelecto" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e214" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação temporária de Intelecto (somada à Graduação; a cada 2 pontos = +1 dado)"/>
+                    </rectangle>
+                </layout>
+                <rectangle g="col" g-width="12" height="32" name="btnIntelecto" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Intelecto">
+                    <label align="client" name="btnIntelectoTexto" text="Intelecto" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick"><![CDATA[
+                        rolarAtributo("Intelecto", "status_intelecto", "graduacao_intelecto", "status_temp_intelecto", "graduacao_temp_intelecto")
+                    ]]></event>
+                </rectangle>
+            </rectangle>
+            <!-- PRESENÇA -->
+            <rectangle g="col" g-width="6" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd14" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=8,right=8,top=8,bottom=10}" g-cnt-gutter="8" g-cnt-line-spacing="8">
+                <label g="col" g-width="12" height="18" name="lb35" text="PRESENÇA" fontColor="#A78BFA" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb36" text="MOD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl22" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_presenca" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed21" fontColor="#F4F2FF" fontSize="24" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador de Presença"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="14" name="lb37" text="GRAD" fontColor="#A78BFA" fontSize="10" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="44" name="fl23" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_presenca" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="ed22" fontColor="#F4F2FF" fontSize="20" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação de Presença (a cada 2 pontos = +1 dado; positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="MOD TEMP." name="tl15" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc16" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="status_temp_presenca" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e215" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Modificador temporário de Presença (somado ao Modificador ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="3">
+                    <label g="col" g-width="12" height="12" text="GRAD TEMP." name="tl16" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc17" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit align="client" margins="{left=4,right=4}" field="graduacao_temp_presenca" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e216" fontColor="#A78BFA" fontSize="15" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Graduação temporária de Presença (somada à Graduação; a cada 2 pontos = +1 dado)"/>
+                    </rectangle>
+                </layout>
+                <rectangle g="col" g-width="12" height="32" name="btnPresenca" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Presença">
+                    <label align="client" name="btnPresencaTexto" text="Presença" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick"><![CDATA[
+                        rolarAtributo("Presença", "status_presenca", "graduacao_presenca", "status_temp_presenca", "graduacao_temp_presenca")
+                    ]]></event>
+                </rectangle>
+            </rectangle>
+
+            <!-- PERÍCIAS -->
+            <rectangle g="col" g-width="12" height="32" name="sc18" color="#1B1B50" strokeSize="0" xradius="8" yradius="8" cornerType="round" hitTest="false">
+                <rectangle name="ac3" align="left" width="4" margins="{left=10,top=7,bottom=7}" color="#A78BFA" xradius="2" yradius="2" cornerType="round" hitTest="false"/>
+                <label name="tx2" align="client" margins="{left=22,right=10}" text="PERÍCIAS" fontColor="#F4F2FF" fontSize="14" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+            </rectangle>
+            <!-- ACROBACIA -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd15" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx3" text="Acrobacia" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb38" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl24" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_acrobacia" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e217" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Acrobacia (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl17" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc19" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_acrobacia" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e218" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Acrobacia (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnAcrobacia" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Acrobacia">
+                        <label align="client" name="btnAcrobaciaTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Acrobacia", "pericia_acrobacia", "pericia_temp_acrobacia")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- ATLETISMO -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd16" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx4" text="Atletismo" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb39" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl25" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_atletismo" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e219" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Atletismo (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl18" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc20" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_atletismo" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e220" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Atletismo (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnAtletismo" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Atletismo">
+                        <label align="client" name="btnAtletismoTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Atletismo", "pericia_atletismo", "pericia_temp_atletismo")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- VEÍCULOS -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd17" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx5" text="Veículos" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb40" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl26" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_veiculos" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e221" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Veículos (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl19" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc21" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_veiculos" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e222" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Veículos (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnVeiculos" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Veículos">
+                        <label align="client" name="btnVeiculosTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Veículos", "pericia_veiculos", "pericia_temp_veiculos")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- INTUIÇÃO -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd18" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx6" text="Intuição" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb41" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl27" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_intuicao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e223" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Intuição (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl20" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc22" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_intuicao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e224" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Intuição (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnIntuicao" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Intuição">
+                        <label align="client" name="btnIntuicaoTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Intuição", "pericia_intuicao", "pericia_temp_intuicao")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- ENGANAÇÃO -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd19" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx7" text="Enganação" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb42" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl28" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_enganacao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e225" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Enganação (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl21" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc23" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_enganacao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e226" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Enganação (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnEnganacao" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Enganação">
+                        <label align="client" name="btnEnganacaoTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Enganação", "pericia_enganacao", "pericia_temp_enganacao")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- ESPECIALIDADE -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd20" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx8" text="Especialidade" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb43" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl29" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_especialidade" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e227" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Especialidade (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl22" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc24" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_especialidade" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e228" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Especialidade (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnEspecialidade" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Especialidade">
+                        <label align="client" name="btnEspecialidadeTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Especialidade", "pericia_especialidade", "pericia_temp_especialidade")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- FURTIVIDADE -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd21" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx9" text="Furtividade" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb44" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl30" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_furtividade" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e229" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Furtividade (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl23" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc25" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_furtividade" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e230" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Furtividade (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnFurtividade" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Furtividade">
+                        <label align="client" name="btnFurtividadeTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Furtividade", "pericia_furtividade", "pericia_temp_furtividade")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- INTIMIDAÇÃO -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd22" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx10" text="Intimidação" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb45" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl31" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_intimidacao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e231" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Intimidação (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl24" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc26" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_intimidacao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e232" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Intimidação (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnIntimidacao" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Intimidação">
+                        <label align="client" name="btnIntimidacaoTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Intimidação", "pericia_intimidacao", "pericia_temp_intimidacao")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- PERFORMANCE -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd23" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx11" text="Performance" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb46" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl32" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_performance" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e233" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Performance (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl25" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc27" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_performance" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e234" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Performance (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnPerformance" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Performance">
+                        <label align="client" name="btnPerformanceTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Performance", "pericia_performance", "pericia_temp_performance")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- INVESTIGAÇÃO -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd24" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx12" text="Investigação" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb47" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl33" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_investigacao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e235" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Investigação (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl26" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc28" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_investigacao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e236" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Investigação (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnInvestigacao" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Investigação">
+                        <label align="client" name="btnInvestigacaoTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Investigação", "pericia_investigacao", "pericia_temp_investigacao")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- MAGIA -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd25" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx13" text="Magia" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb48" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl34" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_magia" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e237" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Magia (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl27" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc29" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_magia" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e238" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Magia (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnMagia" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Magia">
+                        <label align="client" name="btnMagiaTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Magia", "pericia_magia", "pericia_temp_magia")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- PERCEPÇÃO -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd26" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx14" text="Percepção" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb49" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl35" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_percepcao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e239" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Percepção (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl28" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc30" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_percepcao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e240" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Percepção (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnPercepcao" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Percepção">
+                        <label align="client" name="btnPercepcaoTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Percepção", "pericia_percepcao", "pericia_temp_percepcao")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- PERSUASÃO -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd27" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx15" text="Persuasão" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb50" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl36" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_persuasao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e241" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Persuasão (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl29" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc31" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_persuasao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e242" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Persuasão (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnPersuasao" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Persuasão">
+                        <label align="client" name="btnPersuasaoTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Persuasão", "pericia_persuasao", "pericia_temp_persuasao")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- PRESTIGITAÇÃO -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd28" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx16" text="Prestigitação" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb51" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl37" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_prestigitacao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e243" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Prestigitação (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl30" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc32" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_prestigitacao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e244" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Prestigitação (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnPrestigitacao" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Prestigitação">
+                        <label align="client" name="btnPrestigitacaoTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Prestigitação", "pericia_prestigitacao", "pericia_temp_prestigitacao")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- RELIGIÃO -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd29" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx17" text="Religião" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb52" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl38" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_religiao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e245" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Religião (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl31" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc33" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_religiao" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e246" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Religião (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnReligiao" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Religião">
+                        <label align="client" name="btnReligiaoTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Religião", "pericia_religiao", "pericia_temp_religiao")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- TECNOLOGIA -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd30" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx18" text="Tecnologia" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb53" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl39" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_tecnologia" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e247" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Tecnologia (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl32" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc34" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_tecnologia" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e248" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Tecnologia (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnTecnologia" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Tecnologia">
+                        <label align="client" name="btnTecnologiaTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Tecnologia", "pericia_tecnologia", "pericia_temp_tecnologia")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- MEDICINA -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd31" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx19" text="Medicina" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb54" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl40" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_medicina" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e249" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Medicina (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl33" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc35" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_medicina" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e250" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Medicina (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnMedicina" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Medicina">
+                        <label align="client" name="btnMedicinaTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Medicina", "pericia_medicina", "pericia_temp_medicina")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- LIDAR COM ANIMAIS -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="3" g-auto-height="true" name="cd32" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx20" text="Lidar com Animais" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="BÔNUS" name="lb55" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="fl41" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_animais" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e251" fontColor="#A78BFA" fontSize="16" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus de Lidar com Animais (positivo = vantagem, negativo = desvantagem)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="TEMP." name="tl34" fontColor="#C9B8FF" fontSize="9" fontStyle="bold" horzTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="sc36" color="#1B1B50" strokeSize="1" strokeColor="#5750B8" xradius="8" yradius="8" cornerType="round">
+                        <edit align="client" margins="{left=2,right=2}" field="pericia_temp_animais" type="number" keyboardType="numbersAndPunctuation" transparent="true" name="e252" fontColor="#A78BFA" fontSize="14" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textPrompt="0" hint="Bônus temporário de Lidar com Animais (somado ao Bônus ao rolar)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="2">
+                    <label g="col" g-width="12" height="12" text="" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="32" name="btnLidarComAnimais" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Rolar Lidar com Animais">
+                        <label align="client" name="btnLidarComAnimaisTexto" text="Rolar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick"><![CDATA[
+                            rolarPericia("Lidar com Animais", "pericia_animais", "pericia_temp_animais")
+                        ]]></event>
+                    </rectangle>
+                </layout>
+            </rectangle>
+            <!-- ADICIONAR PERÍCIA -->
+            <rectangle g="col" g-width="12" g-width-sm="6" g-width-md="6" height="86" name="cd33" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}" g-cnt-gutter="8" g-cnt-line-spacing="6">
+                <label g="col" g-width="12" height="18" name="tx21" text="+ Adicionar perícia" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <rectangle g="col" g-width="12" height="46" name="btnAbrirPericias" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Abrir gerenciador de perícias">
+                    <label align="client" name="btnAbrirPericiasTexto" text="Abrir" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">abrirPericias(self)</event>
+                </rectangle>
+            </rectangle>
+        </rectangle>
+    </scrollBox>
+
+    <timer interval="1000" enabled="true">
+        <event name="onTimer">atualizarBarras(self)</event>
+    </timer>
+
+    <!-- POPUP: BARRAS DA MESA -->
+    <popup name="popBarras" width="440" height="340" backOpacity="0.5" drawContainer="false">
+        <rectangle align="client" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="12" yradius="12" padding="{left=16,right=16,top=12,bottom=14}">
+            <label align="top" height="24" text="Barras da mesa" fontColor="#F4F2FF" fontSize="17" fontStyle="bold" vertTextAlign="center" textTrimming="none"/>
+            <label align="top" height="28" text="Valores absolutos ou contas: 12, +5, -8, 10+5." fontColor="#C9B8FF" fontSize="11" vertTextAlign="leading" textTrimming="none" wordWrap="true"/>
+
+            <layout align="top" height="16" margins="{left=8,right=8,top=6}">
+                <label align="left" width="140" height="16" margins="{left=12}" text="Barra" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <label align="left" width="112" height="16" text="Atual" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <label align="left" width="112" height="16" margins="{left=8}" text="Máximo" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+            </layout>
+
+            <rectangle name="rowBarra1" align="top" height="42" margins="{top=4}" color="#2A2566" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" padding="{left=8,right=8,top=4,bottom=4}">
+                <rectangle name="acBarra1" align="left" width="4" height="34" color="#E5484D" cornerType="round" xradius="2" yradius="2" hitTest="false"/>
+                <label name="lblBarraNome1" align="left" width="140" height="34" margins="{left=8}" text="Vida" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <rectangle align="left" width="112" height="34" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraAtual1" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor atual da barra de vida (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarras(self) end</event>
+                    </edit>
+                </rectangle>
+                <rectangle align="left" width="112" height="34" margins="{left=8}" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraMax1" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor máximo da barra de vida (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarras(self) end</event>
+                    </edit>
+                </rectangle>
+            </rectangle>
+
+            <rectangle name="rowBarra2" align="top" height="42" margins="{top=4}" color="#2A2566" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" padding="{left=8,right=8,top=4,bottom=4}">
+                <rectangle name="acBarra2" align="left" width="4" height="34" color="#3E8BFF" cornerType="round" xradius="2" yradius="2" hitTest="false"/>
+                <label name="lblBarraNome2" align="left" width="140" height="34" margins="{left=8}" text="Mana" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <rectangle align="left" width="112" height="34" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraAtual2" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor atual da barra de mana (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarras(self) end</event>
+                    </edit>
+                </rectangle>
+                <rectangle align="left" width="112" height="34" margins="{left=8}" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraMax2" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor máximo da barra de mana (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarras(self) end</event>
+                    </edit>
+                </rectangle>
+            </rectangle>
+
+            <rectangle name="rowBarra3" align="top" height="42" margins="{top=4}" color="#2A2566" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" padding="{left=8,right=8,top=4,bottom=4}">
+                <rectangle name="acBarra3" align="left" width="4" height="34" color="#4CC38A" cornerType="round" xradius="2" yradius="2" hitTest="false"/>
+                <label name="lblBarraNome3" align="left" width="140" height="34" margins="{left=8}" text="Vigor" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <rectangle align="left" width="112" height="34" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraAtual3" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor atual da barra de vigor (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarras(self) end</event>
+                    </edit>
+                </rectangle>
+                <rectangle align="left" width="112" height="34" margins="{left=8}" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraMax3" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor máximo da barra de vigor (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarras(self) end</event>
+                    </edit>
+                </rectangle>
+            </rectangle>
+
+            <rectangle name="rowBarra4" align="top" height="42" margins="{top=4}" color="#2A2566" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" padding="{left=8,right=8,top=4,bottom=4}">
+                <rectangle name="acBarra4" align="left" width="4" height="34" color="#cec9c1" cornerType="round" xradius="2" yradius="2" hitTest="false"/>
+                <label name="lblBarraNome4" align="left" width="140" height="34" margins="{left=8}" text="Sanidade" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <rectangle align="left" width="112" height="34" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraAtual4" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor atual da barra de sanidade (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarras(self) end</event>
+                    </edit>
+                </rectangle>
+                <rectangle align="left" width="112" height="34" margins="{left=8}" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraMax4" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor máximo da barra de sanidade (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarras(self) end</event>
+                    </edit>
+                </rectangle>
+            </rectangle>
+
+            <layout align="bottom" height="34">
+                <rectangle name="btnBarraFechar" align="left" width="110" height="34" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Fechar sem alterar">
+                    <label name="btnBarraFecharTexto" align="client" text="Fechar" fontColor="#F4F2FF" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">fecharBarras(self)</event>
+                </rectangle>
+                <rectangle name="btnBarraSalvar" align="right" width="120" height="34" color="#2A2566" strokeColor="#A78BFA" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar os valores das barras">
+                    <label name="btnBarraSalvarTexto" align="client" text="Salvar" fontColor="#F4F2FF" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">salvarBarras(self)</event>
+                </rectangle>
+            </layout>
+        </rectangle>
+    </popup>
+
+    <!-- POPUP: CORES DA FICHA -->
+    <popup name="popCores" width="430" height="640" backOpacity="0.5" drawContainer="false">
+        <rectangle align="client" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="12" yradius="12" padding="{left=18,right=18,top=14,bottom=14}">
+            <scrollBox align="client" margins="{bottom=38}">
+            <layout align="top" height="450">
+            <label align="top" height="24" text="Cores da ficha" fontColor="#F4F2FF" fontSize="17" fontStyle="bold" vertTextAlign="center" textTrimming="none"/>
+            <label align="top" height="30" text="Clique em cada cor para escolher. As escolhas ficam salvas nesta ficha." fontColor="#C9B8FF" fontSize="11" vertTextAlign="leading" textTrimming="none" wordWrap="true"/>
+            <label align="top" height="16" text="Paletas prontas" fontColor="#A78BFA" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" margins="{top=4}"/>
+            <layout align="top" height="34" g-cnt-gutter="4" margins="{top=2}">
+                <rectangle g="col" g-width="4" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Vinho">
+                    <label align="client" text="Vinho" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none"/>
+                    <event name="onClick">aplicarPaletaPronta(self, "vinho")</event>
+                </rectangle>
+                <rectangle g="col" g-width="4" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Azul royal">
+                    <label align="client" text="Azul royal" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none"/>
+                    <event name="onClick">aplicarPaletaPronta(self, "royal")</event>
+                </rectangle>
+                <rectangle g="col" g-width="4" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Claro lavanda">
+                    <label align="client" text="Claro lavanda" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none"/>
+                    <event name="onClick">aplicarPaletaPronta(self, "claro")</event>
+                </rectangle>
+            </layout>
+
+            <label align="top" height="16" text="Imagem de fundo" fontColor="#A78BFA" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" margins="{top=4}"/>
+            <layout align="top" height="34" margins="{top=2}">
+                <rectangle align="left" width="120" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" margins="{right=4}">
+                    <image align="client" field="fundo_imagem" editable="true" style="proportional" center="true" animate="true" hint="Clique para escolher a imagem de fundo"/>
+                </rectangle>
+                <rectangle align="left" width="30" height="32" color="#E5484D" strokeColor="#FF9A9A" strokeSize="1" cornerType="round" xradius="8" yradius="8" margins="{right=8}" hitTest="true" cursor="handPoint" hint="Remover a imagem de fundo">
+                    <label align="client" text="X" fontColor="#FFFFFF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">if sheet~=nil then sheet.fundo_imagem = "" end</event>
+                </rectangle>
+                <label align="left" width="80" height="32" text="Opacidade" fontColor="#C9B8FF" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <edit align="left" width="50" height="32" field="fundo_imagem_opacidade" type="number" min="0" max="100" transparent="false" fontColor="#F4F2FF" fontSize="12" horzTextAlign="center" vertTextAlign="center" textPrompt="35"/>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Fundo" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_fundo" align="right" width="86" height="26" field="paleta_fundo" color="#090C24" useAlpha="false" hint="Cor de fundo da ficha">
+                    <event name="onUserChange">aoMudarCor(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Cards" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_card" align="right" width="86" height="26" field="paleta_card" color="#2A2566" useAlpha="false" hint="Cor dos cards">
+                    <event name="onUserChange">aoMudarCor(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Campos" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_campo" align="right" width="86" height="26" field="paleta_campo" color="#101A45" useAlpha="false" hint="Cor das caixas de campo">
+                    <event name="onUserChange">aoMudarCor(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Cabeçalhos" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_cabecalho" align="right" width="86" height="26" field="paleta_cabecalho" color="#1B1B50" useAlpha="false" hint="Cor das barras de seção e campos temporários">
+                    <event name="onUserChange">aoMudarCor(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Bordas" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_borda" align="right" width="86" height="26" field="paleta_borda" color="#5750B8" useAlpha="false" hint="Cor das bordas">
+                    <event name="onUserChange">aoMudarCor(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Destaques" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_acento" align="right" width="86" height="26" field="paleta_acento" color="#A78BFA" useAlpha="false" hint="Cor dos títulos e realces">
+                    <event name="onUserChange">aoMudarCor(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Rótulos" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_rotulo" align="right" width="86" height="26" field="paleta_rotulo" color="#C9B8FF" useAlpha="false" hint="Cor dos rótulos secundários">
+                    <event name="onUserChange">aoMudarCor(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Texto" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_texto" align="right" width="86" height="26" field="paleta_texto" color="#F4F2FF" useAlpha="false" hint="Cor do texto principal">
+                    <event name="onUserChange">aoMudarCor(self)</event>
+                </colorComboBox>
+            </layout>
+            </layout>
+            </scrollBox>
+            <layout align="bottom" height="32">
+                <rectangle align="right" width="130" height="32" name="btnFechar" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint">
+                    <label align="client" name="btnFecharTexto" text="Fechar" fontColor="#F4F2FF" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">fecharCores(self)</event>
+                </rectangle>
+            </layout>
+        </rectangle>
+    </popup>
+
+    <!-- POPUP: PERÍCIAS PERSONALIZADAS -->
+    <popup name="popPericias" width="620" height="640" backOpacity="0.5" drawContainer="false">
+        <event name="onNodeReady">aplicarTemaPericias()</event>
+        <rectangle align="client" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="12" yradius="12" padding="{left=18,right=18,top=14,bottom=14}">
+            <label align="top" height="24" text="Perícias personalizadas" fontColor="#F4F2FF" fontSize="17" fontStyle="bold" vertTextAlign="center" textTrimming="none"/>
+            <label align="top" height="30" text="Crie, edite e role perícias que não estão na lista fixa da ficha." fontColor="#C9B8FF" fontSize="11" vertTextAlign="leading" textTrimming="none" wordWrap="true"/>
+            <layout align="top" height="36" margins="{top=4}">
+                <rectangle align="left" width="180" height="32" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Adicionar uma perícia personalizada">
+                    <label align="client" text="+ Adicionar perícia" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">self.rclPericiasCustom:append()</event>
+                </rectangle>
+            </layout>
+            <layout align="top" height="18" g-cnt-gutter="4" margins="{top=2}">
+                <label g="col" g-width="4" height="18" text="Nome" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <label g="col" g-width="2" height="18" text="Bônus" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <label g="col" g-width="2" height="18" text="Temp." fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <label g="col" g-width="3" height="18" text="Rolar" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <label g="col" g-width="1" height="18" text="" fontColor="#A78BFA" fontSize="9" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+            </layout>
+            <recordList align="client" margins="{top=4,bottom=42}" name="rclPericiasCustom" field="pericias_customizadas" templateForm="frmPericiaCustom" layout="vertical" minQt="0" selectable="false" onItemAdded="aplicarTemaPericias(form)"/>
+            <layout align="bottom" height="34">
+                <rectangle align="right" width="120" height="32" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Fechar">
+                    <label align="client" text="Fechar" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">fecharPericias(self)</event>
+                </rectangle>
+            </layout>
+        </rectangle>
+    </popup>
+
+    <!-- Valores padrão dos campos numéricos (compatível com fichas já existentes) -->
+    <dataLink field="status_forca" defaultValue="0"/>
+    <dataLink field="graduacao_forca" defaultValue="0"/>
+    <dataLink field="status_temp_forca" defaultValue="0"/>
+    <dataLink field="graduacao_temp_forca" defaultValue="0"/>
+    <dataLink field="status_agilidade" defaultValue="0"/>
+    <dataLink field="graduacao_agilidade" defaultValue="0"/>
+    <dataLink field="status_temp_agilidade" defaultValue="0"/>
+    <dataLink field="graduacao_temp_agilidade" defaultValue="0"/>
+    <dataLink field="status_luta" defaultValue="0"/>
+    <dataLink field="graduacao_luta" defaultValue="0"/>
+    <dataLink field="status_temp_luta" defaultValue="0"/>
+    <dataLink field="graduacao_temp_luta" defaultValue="0"/>
+    <dataLink field="status_vigor" defaultValue="0"/>
+    <dataLink field="graduacao_vigor" defaultValue="0"/>
+    <dataLink field="status_temp_vigor" defaultValue="0"/>
+    <dataLink field="graduacao_temp_vigor" defaultValue="0"/>
+    <dataLink field="status_prontidao" defaultValue="0"/>
+    <dataLink field="graduacao_prontidao" defaultValue="0"/>
+    <dataLink field="status_temp_prontidao" defaultValue="0"/>
+    <dataLink field="graduacao_temp_prontidao" defaultValue="0"/>
+    <dataLink field="status_destreza" defaultValue="0"/>
+    <dataLink field="graduacao_destreza" defaultValue="0"/>
+    <dataLink field="status_temp_destreza" defaultValue="0"/>
+    <dataLink field="graduacao_temp_destreza" defaultValue="0"/>
+    <dataLink field="status_intelecto" defaultValue="0"/>
+    <dataLink field="graduacao_intelecto" defaultValue="0"/>
+    <dataLink field="status_temp_intelecto" defaultValue="0"/>
+    <dataLink field="graduacao_temp_intelecto" defaultValue="0"/>
+    <dataLink field="status_presenca" defaultValue="0"/>
+    <dataLink field="graduacao_presenca" defaultValue="0"/>
+    <dataLink field="status_temp_presenca" defaultValue="0"/>
+    <dataLink field="graduacao_temp_presenca" defaultValue="0"/>
+    <dataLink field="pericia_acrobacia" defaultValue="0"/>
+    <dataLink field="pericia_temp_acrobacia" defaultValue="0"/>
+    <dataLink field="pericia_atletismo" defaultValue="0"/>
+    <dataLink field="pericia_temp_atletismo" defaultValue="0"/>
+    <dataLink field="pericia_veiculos" defaultValue="0"/>
+    <dataLink field="pericia_temp_veiculos" defaultValue="0"/>
+    <dataLink field="pericia_intuicao" defaultValue="0"/>
+    <dataLink field="pericia_temp_intuicao" defaultValue="0"/>
+    <dataLink field="pericia_enganacao" defaultValue="0"/>
+    <dataLink field="pericia_temp_enganacao" defaultValue="0"/>
+    <dataLink field="pericia_especialidade" defaultValue="0"/>
+    <dataLink field="pericia_temp_especialidade" defaultValue="0"/>
+    <dataLink field="pericia_furtividade" defaultValue="0"/>
+    <dataLink field="pericia_temp_furtividade" defaultValue="0"/>
+    <dataLink field="pericia_intimidacao" defaultValue="0"/>
+    <dataLink field="pericia_temp_intimidacao" defaultValue="0"/>
+    <dataLink field="pericia_performance" defaultValue="0"/>
+    <dataLink field="pericia_temp_performance" defaultValue="0"/>
+    <dataLink field="pericia_investigacao" defaultValue="0"/>
+    <dataLink field="pericia_temp_investigacao" defaultValue="0"/>
+    <dataLink field="pericia_magia" defaultValue="0"/>
+    <dataLink field="pericia_temp_magia" defaultValue="0"/>
+    <dataLink field="pericia_percepcao" defaultValue="0"/>
+    <dataLink field="pericia_temp_percepcao" defaultValue="0"/>
+    <dataLink field="pericia_persuasao" defaultValue="0"/>
+    <dataLink field="pericia_temp_persuasao" defaultValue="0"/>
+    <dataLink field="pericia_prestigitacao" defaultValue="0"/>
+    <dataLink field="pericia_temp_prestigitacao" defaultValue="0"/>
+    <dataLink field="pericia_religiao" defaultValue="0"/>
+    <dataLink field="pericia_temp_religiao" defaultValue="0"/>
+    <dataLink field="pericia_tecnologia" defaultValue="0"/>
+    <dataLink field="pericia_temp_tecnologia" defaultValue="0"/>
+    <dataLink field="pericia_medicina" defaultValue="0"/>
+    <dataLink field="pericia_temp_medicina" defaultValue="0"/>
+    <dataLink field="pericia_animais" defaultValue="0"/>
+    <dataLink field="pericia_temp_animais" defaultValue="0"/>
+
+    <!-- Paleta de cores escolhida pelo usuario (fica salva na ficha) -->
+    <dataLink field="paleta_fundo" defaultValue="#090C24"/>
+    <dataLink field="paleta_card" defaultValue="#2A2566"/>
+    <dataLink field="paleta_campo" defaultValue="#101A45"/>
+    <dataLink field="paleta_cabecalho" defaultValue="#1B1B50"/>
+    <dataLink field="paleta_borda" defaultValue="#5750B8"/>
+    <dataLink field="paleta_acento" defaultValue="#A78BFA"/>
+    <dataLink field="paleta_rotulo" defaultValue="#C9B8FF"/>
+    <dataLink field="paleta_texto" defaultValue="#F4F2FF"/>
+    <dataLink fields="{'paleta_fundo', 'paleta_card', 'paleta_campo', 'paleta_cabecalho', 'paleta_borda', 'paleta_acento', 'paleta_rotulo', 'paleta_texto'}">
+        <event name="onChange">aoMudarCor(self); aplicarTemaPericias()</event>
+    </dataLink>
+    <event name="onNodeReady">aplicarCores(self); atualizarBarras(self)</event>
+    <event name="onShow">aplicarCores(self); atualizarBarras(self)</event>
+</form>
