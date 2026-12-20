@@ -34,11 +34,11 @@
             end;
         end;
 
-        -- ambiente do combate: o do Mestre (se houver) vale no lugar do filtro da propria ficha
+        -- ambiente do combate: vem so do Escudo do Mestre (sem ambiente definido = Padrao)
         function daemonAmbCod(root)
             local c = tostring(root.ambienteCod or "")
             if c ~= "" then return c end
-            return tostring(root.filtroAmbiente or "p")
+            return "p"
         end
 
         -- condicoes vindas do Escudo (Cego, Fadigado...): testes mais dificeis; atordoado/paralisado/dormindo: aviso

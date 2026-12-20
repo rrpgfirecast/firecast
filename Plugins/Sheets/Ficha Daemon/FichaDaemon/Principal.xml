@@ -173,11 +173,6 @@
 					<layout align="top" height="360" margins="{bottom=5}">
 						<rectangle align="left" width="365" height="360" color="#171C27" strokeColor="#3C4860" strokeSize="1">
 							<Barra text="ATRIBUTOS" cor="#D8B35A"/>
-							<layout align="top" height="26" margins="{top=1,left=4,right=4}">
-								<label align="left" width="70" text="Ambiente" fontColor="#F0EBDD" fontStyle="bold" fontSize="11" vertTextAlign="center"/>
-								<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}"><comboBox class="transparente" align="client" field="filtroAmbiente" items="{'Fácil (Dobro)','Favorável +20%','Favorável +10%','Padrão','Desfavorável -10%','Desfavorável -20%','Difícil (Metade)'}" values="{'fac','f20','f10','p','d10','d20','e50'}" fontColor="#E8E3D4" horzTextAlign="center" hint="Filtro de ambiente (chance de sucesso)"/></rectangle>
-								<dataLink field="filtroAmbiente" defaultValue="p"/>
-							</layout>
 							<layout align="top" height="28" margins="{top=2,left=4,right=4}">
 								<rectangle align="left" width="88" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}"><comboBox class="transparente" align="client" field="atribDificuldade" items="{'Facil','Normal','Dificil'}" values="{'facil','normal','dificil'}" fontColor="#E8E3D4" horzTextAlign="center"/></rectangle>
 								<imageCheckBox name="cbxAtribResist" align="left" width="24" height="24" margins="{left=8,right=3,top=2}" field="atribResistido" optimize="false" opacity="0.55" onMouseEnter="self.cbxAtribResist.opacity = 1;" onMouseLeave="self.cbxAtribResist.opacity = 0.55;" imageChecked="images/ic_resist_on.png" imageUnchecked="images/ic_resist_off.png" hint="Teste resistido"/>
