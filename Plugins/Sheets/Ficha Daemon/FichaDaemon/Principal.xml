@@ -1,331 +1,604 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form name="frmPrincipal" align="client" scale="1.25">
+	<rectangle align="client" color="#121722" strokeSize="0" hitTest="false"/>
+	<image name="texPrincipal" align="none" left="0" top="0" width="1424" height="720"
+		   style="stretch" hitTest="false" opacity="1" src="images/tinta/fundo_suave.png"/>
+
+
 	<template name="Title">
-		<label text="$(text)" align="left" width="$(width or 90)" fontSize="$(fontSize or 13)"/>
-		<edit field="$(field)" align="client" fontSize="$(fontSize or 13)"/>
+		<label text="$(text)" align="left" width="$(width or 90)" fontSize="$(fontSize or 13)" fontColor="#C8C3B4" vertTextAlign="center"/>
+		<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}"><edit field="$(field)" align="client" class="transparente" fontSize="$(fontSize or 13)" vertTextAlign="center" margins="{left=4,right=4}"/></rectangle>
 	</template>
 	<template name="Title2">
-		<label text="$(text)" align="left" width="90"/>
-		<edit field="$(field)" align="client"/>
-		<edit field="$(field2)" align="right" width="50"/>
-	</template>
-	<template name="Title3">
-		<label text="$(text)" align="client"/>
-		<edit field="$(field)" align="right" width="50"/>
-		<edit field="$(field2)" align="right" width="50"/>
-	</template>
-	<template name="Title4">
-		<label text="$(text)" align="client"/>
-		<edit field="$(field)" align="right" width="50" compilerOrder="1"/>
-		<rectangle align="right" width="50" color="black" strokeColor="white" strokeSize="1" compilerOrder="2">
-			<label field="$(field2)" align="client" horzTextAlign="center"/>
-		</rectangle>
+		<label text="$(text)" align="left" width="90" fontColor="#C8C3B4"/>
+		<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}"><edit field="$(field)" align="client" class="transparente" margins="{left=4,right=4}"/></rectangle>
+		<rectangle align="right" width="50" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2,left=4}"><edit field="$(field2)" align="client" class="transparente" horzTextAlign="center"/></rectangle>
 	</template>
 	<template name="Title5">
-		<label text="$(text)" align="client"/>
-		<rectangle align="right" width="50" color="black" strokeColor="white" strokeSize="1">
-			<label field="$(field)" align="client" horzTextAlign="center"/>
-		</rectangle>
+		<label text="$(text)" align="client" fontColor="#C8C3B4"/>
+		<rectangle align="right" width="50" color="#171C27" strokeColor="#3C4860" strokeSize="1"><label field="$(field)" align="client" horzTextAlign="center" fontColor="#F0EBDD"/></rectangle>
 	</template>
-	<template name="Atributo">
-		<button text="$(text)" align="client" margins="{right=5}">
-			<event name="onClick">
-				sheet.rollText = "$(text)"
-				sheet.rollValue = tonumber(sheet.$(field)Perc) or 0
-				AskToRoll(true)
-			</event>
-		</button>
-		<edit field="$(field)Base" align="right" width="33" horzTextAlign="center" compilerOrder="1"/>
-		<edit field="$(field)Mod" align="right" width="33" horzTextAlign="center" compilerOrder="2"/>
-		<edit field="$(field)Out" align="right" width="33" horzTextAlign="center" compilerOrder="3"/>
-		<rectangle align="right" width="50" color="black" strokeColor="white" strokeSize="1" compilerOrder="4">
-			<label field="$(field)Perc" align="client" horzTextAlign="center"/>
-		</rectangle>
-		<dataLink fields="{'$(field)Base', '$(field)Mod', '$(field)Out'}">
-			<event name="onChange">
-				if sheet==nil then return end
-				local base = (tonumber(sheet.$(field)Base) or 0)
-				local mod = (tonumber(sheet.$(field)Mod) or 0)
-				local out = (tonumber(sheet.$(field)Out) or 0)
-				local total = (mod + base + out)
-				sheet.$(field)Perc = total * 4
-				sheet.$(field)Total = total
-
-	            local nodes = NDB.getChildNodes(sheet.periciasArmas); 
-	            for i=1, #nodes, 1 do
-	                nodes[i].$(field) = total
-	            end
-
-	            nodes = NDB.getChildNodes(sheet.pericias); 
-	            for i=1, #nodes, 1 do
-	                nodes[i].$(field) = total
-	            end
-			</event>
-		</dataLink>
+	<template name="Title5b">
+		<label text="$(text)" align="left" width="140" fontColor="#C8C3B4"/>
+		<rectangle align="left" width="50" margins="{left=8}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><label field="$(gasto)" align="client" horzTextAlign="center"/></rectangle>
+		<rectangle align="left" width="50" margins="{left=8}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><label field="$(disp)" align="client" horzTextAlign="center"/></rectangle>
+	</template>
+	<template name="Barra">
+		<rectangle align="top" height="24" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=4,bottom=3}"><rectangle align="left" width="3" color="$(cor or '#D8B35A')" strokeSize="0"/><label align="client" class="rubrica" text="$(text)" horzTextAlign="leading" vertTextAlign="center" margins="{left=8}"/></rectangle>
+	</template>
+	<template name="AtributoTns">
+		<layout align="top" height="26" margins="{left=4,right=4,top=1}">
+			<image align="left" width="20" margins="{right=4,top=2,bottom=2}" style="autoFit" src="images/tinta/$(icon)"/>
+			<rectangle align="left" width="145" margins="{left=2,top=2,bottom=2}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><rectangle align="left" width="3" color="$(cor or '#D8B35A')" strokeSize="0"/><button text="$(text)" align="client" class="transparente" fontColor="#EDE4D2" fontStyle="bold" fontSize="10" margins="{left=4}" horzTextAlign="leading" hint="Clique para rolar o atributo">
+				<event name="onClick">
+					sheet.rollText = "$(text)"
+					sheet.rollValue = tonumber(sheet.$(field)Perc) or 0
+					RolarAtributo()
+				</event>
+			</button></rectangle>
+			<rectangle align="left" width="34" margins="{left=2,top=2,bottom=2}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><edit field="$(field)Base" align="client" class="transparente" horzTextAlign="center" type="number"/></rectangle>
+			<rectangle align="left" width="34" margins="{left=2,top=2,bottom=2}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><edit field="$(field)Mod" align="client" class="transparente" horzTextAlign="center" type="number"/></rectangle>
+			<rectangle align="left" width="34" margins="{left=2,top=2,bottom=2}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><edit field="$(field)Out" align="client" class="transparente" horzTextAlign="center" type="number"/></rectangle>
+			<rectangle align="left" width="40" margins="{left=2,top=2,bottom=2}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><label field="$(field)Perc" align="client" horzTextAlign="center" fontColor="#F0EBDD"/></rectangle>
+			<button align="left" width="30" margins="{left=2,top=1,bottom=1}" hint="Rolar $(text)">
+				<image align="client" height="20" width="20" style="autoFit" src="images/ic_dadod20.png"/>
+				<event name="onClick">
+					sheet.rollText = "$(text)"
+					sheet.rollValue = tonumber(sheet.$(field)Perc) or 0
+					RolarAtributo()
+				</event>
+			</button>
+			<dataLink fields="{'$(field)Base', '$(field)Mod', '$(field)Out'}">
+				<event name="onChange">
+					if sheet==nil then return end
+					local total = ((tonumber(sheet.$(field)Base) or 0) + (tonumber(sheet.$(field)Mod) or 0) + (tonumber(sheet.$(field)Out) or 0))
+					sheet.$(field)Perc = total * 4
+					sheet.$(field)Total = total
+					-- so escreve quando o valor mudou: reescrever o mesmo valor em cada
+					-- linha dispara o dataLink dela a toa (e isso acontece 8x ao abrir a ficha)
+					local nodes = NDB.getChildNodes(sheet.periciasArmas)
+					for i=1, #nodes, 1 do if nodes[i].$(field) ~= total then nodes[i].$(field) = total end end
+					nodes = NDB.getChildNodes(sheet.pericias)
+					for i=1, #nodes, 1 do if nodes[i].$(field) ~= total then nodes[i].$(field) = total end end
+					nodes = NDB.getChildNodes(sheet.equipamentos.ataques)
+					local dexT = (tonumber(sheet.destrezaBase) or 0) + (tonumber(sheet.destrezaMod) or 0)
+					local agiT = (tonumber(sheet.agilidadeBase) or 0) + (tonumber(sheet.agilidadeMod) or 0)
+					-- o total do ataque so depende de DEX e AGI; os outros 6 atributos nao precisam recalcular
+					local afetaAtaque = ("$(field)" == "destreza") or ("$(field)" == "agilidade")
+					for i=1, #nodes, 1 do
+						if nodes[i].$(field) ~= total then nodes[i].$(field) = total end
+						if afetaAtaque then
+							local novo = daemonTotalAtaque(sheet, nodes[i])
+							if nodes[i].periciaArmaTotal ~= novo then nodes[i].periciaArmaTotal = novo end
+						end
+					end
+				</event>
+			</dataLink>
+		</layout>
+	</template>
+	<template name="CaixaPonto">
+		<layout align="top" height="38" margins="{top=2,left=4,right=4}">
+			<image align="left" width="26" margins="{left=3,right=5,top=6,bottom=6}" style="autoFit" src="images/tinta/$(icon)"/>
+			<rectangle align="left" width="140" color="#0A0D13" strokeColor="$(cor or '#3C4860')" strokeSize="1" margins="{top=2,bottom=2,right=6}"><label align="client" text="$(text)" fontColor="$(cor or '#E8E3D4')" fontStyle="bold" fontSize="9" horzTextAlign="center" vertTextAlign="center" wordWrap="true"/></rectangle>
+			<layout align="left" width="58" margins="{right=6}"><label align="top" height="11" text="TOTAL" fontColor="#E8E3D4" fontSize="8" horzTextAlign="center"/><rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{bottom=2}"><edit field="$(total)" align="client" class="transparente" horzTextAlign="center" fontSize="12" type="number"/></rectangle></layout>
+			<layout align="left" width="58"><label align="top" height="11" text="ATUAL" fontColor="#E8E3D4" fontSize="8" horzTextAlign="center"/><rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{bottom=2}"><edit field="$(atual)" align="client" class="transparente" horzTextAlign="center" fontSize="12" type="number"/></rectangle></layout>
+		</layout>
 	</template>
 
-	<popup name="popAprimoramento" width="300" height="240" backOpacity="0.4" autoScopeNode="false">
-		<textEditor align="client" field="descricao"/>
-	</popup>
-	
+	<popup name="popAprimoramento" width="300" height="240" backOpacity="0.4" autoScopeNode="false"><textEditor align="client" field="descricao"/></popup>
+
 	<scrollBox align="client">
-		<layout width="1015" height="655">
+		<layout align="top" width="1015" height="1470">
+			<rectangle left="0" top="0" width="1015" height="1470" color="#111621" strokeSize="0" hitTest="false"/>
 
-			<layout align="left" width="300" margins="{right=5}">
-				<rectangle align="top" height="155" margins="{bottom=5}" color="black" strokeColor="white" strokeSize="1">
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title field="nome" text="Nome"/>
+			<!-- o banner tem a largura do conteudo (1013); sem este bloco ele se estica ate a borda da janela -->
+			<layout align="top" height="114">
+				<layout align="left" width="1013">
+				<flowPart align="top" height="110" frameStyle="frames/banner/frame.xml" margins="{left=4,right=4,bottom=4}">
+						<label name="lblOrdem" align="right" width="330" text="" class="panelTitle" horzTextAlign="trailing" vertTextAlign="center" margins="{right=18}"/>
+						<label align="client" class="rubrica" text="ARKANUN" fontSize="26" horzTextAlign="leading" vertTextAlign="center" margins="{left=14}"/>
+					</flowPart>
+				</layout>
+			</layout>
+
+			<dataLink fields="{'kitSel'}">
+				<event name="onChange">
+					if sheet==nil then return end
+
+					-- o combo grava o slug ('salomaomago'), nao o rotulo: o label
+					-- precisa do texto bonito, entao a traducao vem do proprio
+					-- par items/values de Principal.xml
+					local K = {alquimista="Alquimista", arqueiro="Arqueiro", assassino="Assassino",
+						barbaro="Bárbaro", bardo="Bardo", brujas="Brujas",
+						cacadorrecompensas="Caçador de Recompensas", chronos="Casa de Chronos",
+						cavaleiro="Cavaleiro", cavaleirograal="Cavaleiro do Graal", clerigo="Clérigo",
+						contrabandista="Contrabandista", druida="Druida", druidamedieval="Druida (Medieval)", luft="Escola de Luft",
+						pyros="Escola de Pyros", tenebras="Escola de Tenebras", yamesh="Escola de Yamesh",
+						espiao="Espião", feiticeiro="Feiticeiro", guardacostas="Guarda-Costas",
+						guerreiro="Guerreiro", herbalista="Herbalista", jogador="Jogador",
+						ladrao="Ladrão", ladraotumbas="Ladrão de Tumbas", mago="Mago",
+						magosaquos="Magos Aquos", magosatlantes="Magos Atlantes", corrosivos="Magos Corrosivos",
+						tempestade="Magos da Tempestade", sombras="Magos das Sombras", vacuo="Magos do Vácuo",
+						petros="Magos Petros", magosvermelhos="Magos Vermelhos", menestrel="Menestrel",
+						menestrelsombrio="Menestrel Sombrio", mercador="Mercador", mercenario="Mercenário",
+						monge="Monge", salomaoguerreiro="Ordem de Salomão (Guerreiro)",
+						salomaomago="Ordem de Salomão (Mago)", dragao="Ordem do Dragão",
+						marmore="Ordem Mármore", padre="Padre", paladino="Paladino",
+						paladinograal="Paladinos do Graal", ranger="Ranger",
+						hassan="Sociedade de Hassan", isisosiris="Templo de Ísis e Osíris"}
+
+					local k = sheet.kitSel
+					self.lblOrdem.text = (k ~= nil and K[k] ~= nil) and K[k] or ""
+				</event>
+			</dataLink>
+
+			<layout align="top" height="565" margins="{left=4,right=4}">
+				<layout align="left" width="740">
+					<layout align="top" height="200" margins="{bottom=5}">
+						<Barra text="DESCRIÇÃO" cor="#D8B35A"/>
+						<rectangle align="left" width="365" height="168" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+							<layout align="top" height="26" margins="{top=3,left=6,right=6}"><Title text="Nome" field="nome" width="95"/></layout>
+							<layout align="top" height="26" margins="{top=1,left=6,right=6}"><Title text="JOGADOR" field="jogador" width="95"/></layout>
+							<layout align="top" height="26" margins="{top=1,left=6,right=6}"><Title text="NASCIMENTO" field="localNascimento" width="95"/></layout>
+							<layout align="top" height="26" margins="{top=1,left=6,right=6}">
+								<label align="left" width="35" text="Raça" fontColor="#C8C3B4"/>
+								<button align="right" width="55" text="Aplicar" fontColor="#E8E3D4" onClick="aplicarRaca()" hint="Aplica os modificadores da raça"/>
+								<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2,right=4}"><comboBox align="client" class="transparente" field="racaSel" fontColor="#E8E3D4" items="{'-','Anao','Elfo','Gnomo','Halfling','Humano','Meio-Elfo'}" values="{'none','anao','elfo','gnomo','halfling','humano','meioelfo'}"/></rectangle>
+							</layout>
+							<layout align="top" height="26" margins="{top=1,left=6,right=6}">
+								<label align="left" width="25" text="Kit" fontColor="#C8C3B4"/>
+								<button align="right" width="55" text="Aplicar" fontColor="#E8E3D4" onClick="aplicarKit()" hint="Aplica o kit selecionado"/>
+								<rectangle align="right" width="30" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}"><edit align="client" class="transparente" field="level" horzTextAlign="center"/></rectangle>
+								<label align="right" width="32" text="Nível" fontColor="#C8C3B4"/>
+								<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2,right=4}"><comboBox align="client" class="transparente" field="kitSel" fontColor="#E8E3D4" items="{'-','Alquimista','Arqueiro','Assassino','Bárbaro','Bardo','Brujas','Caçador de Recompensas','Casa de Chronos','Cavaleiro','Cavaleiro do Graal','Clérigo','Contrabandista','Druida','Druida (Medieval)','Escola de Luft','Escola de Pyros','Escola de Tenebras','Escola de Yamesh','Espião','Feiticeiro','Guarda-Costas','Guerreiro','Herbalista','Jogador','Ladrão','Ladrão de Tumbas','Mago','Magos Aquos','Magos Atlantes','Magos Corrosivos','Magos da Tempestade','Magos das Sombras','Magos do Vácuo','Magos Petros','Magos Vermelhos','Menestrel','Menestrel Sombrio','Mercador','Mercenário','Monge','Ordem de Salomão (Guerreiro)','Ordem de Salomão (Mago)','Ordem do Dragão','Ordem Mármore','Padre','Paladino','Paladinos do Graal','Ranger','Sociedade de Hassan','Templo de Ísis e Osíris'}" values="{'none','alquimista','arqueiro','assassino','barbaro','bardo','brujas','cacadorrecompensas','chronos','cavaleiro','cavaleirograal','clerigo','contrabandista','druida','druidamedieval','luft','pyros','tenebras','yamesh','espiao','feiticeiro','guardacostas','guerreiro','herbalista','jogador','ladrao','ladraotumbas','mago','magosaquos','magosatlantes','corrosivos','tempestade','sombras','vacuo','petros','magosvermelhos','menestrel','menestrelsombrio','mercador','mercenario','monge','salomaoguerreiro','salomaomago','dragao','marmore','padre','paladino','paladinograal','ranger','hassan','isisosiris'}"/></rectangle>
+							</layout>
+							<layout align="top" height="26" margins="{top=1,left=6,right=6}"><Title text="RELIGIÃO" field="religiao" width="95"/></layout>
+						</rectangle>
+						<rectangle align="left" width="370" height="168" margins="{left=5}" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+					<layout align="top" height="25" margins="{top=2,left=5,right=5}"><Title text="ALTURA" field="altura" width="60"/></layout>
+					<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="PESO" field="peso" width="60"/></layout>
+					<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="IDIOMAS" field="idiomas" width="60"/></layout>
+					<layout align="left" width="182">
+						<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="IDADE" field="idade" width="60"/></layout>
+						<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="GÊNERO" field="genero" width="60"/></layout>
+						<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="OUTROS" field="aparenciaOutros" width="60"/></layout>
 					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title field="raca" text="Raça"/>
+					<layout align="left" width="182">
+						<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="OLHOS" field="aparenciaOlhos" width="60"/></layout>
+						<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="PELE" field="pele" width="60"/></layout>
+						<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="CABELO" field="cabelo" width="60"/></layout>
 					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title field="religiao" text="Religião"/>
+						</rectangle>
 					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title2 field="kit" field2="level" text="Kit (Nível)"/>
+					<layout align="top" height="360" margins="{bottom=5}">
+						<rectangle align="left" width="365" height="360" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+							<Barra text="ATRIBUTOS" cor="#D8B35A"/>
+							<layout align="top" height="26" margins="{top=1,left=4,right=4}">
+								<label align="left" width="70" text="Ambiente" fontColor="#F0EBDD" fontStyle="bold" fontSize="11" vertTextAlign="center"/>
+								<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}"><comboBox class="transparente" align="client" field="filtroAmbiente" items="{'Fácil (Dobro)','Favorável +20%','Favorável +10%','Padrão','Desfavorável -10%','Desfavorável -20%','Difícil (Metade)'}" values="{'fac','f20','f10','p','d10','d20','e50'}" fontColor="#E8E3D4" horzTextAlign="center" hint="Filtro de ambiente (chance de sucesso)"/></rectangle>
+								<dataLink field="filtroAmbiente" defaultValue="p"/>
+							</layout>
+							<layout align="top" height="28" margins="{top=2,left=4,right=4}">
+								<rectangle align="left" width="88" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}"><comboBox class="transparente" align="client" field="atribDificuldade" items="{'Facil','Normal','Dificil'}" values="{'facil','normal','dificil'}" fontColor="#E8E3D4" horzTextAlign="center"/></rectangle>
+								<imageCheckBox name="cbxAtribResist" align="left" width="24" height="24" margins="{left=8,right=3,top=2}" field="atribResistido" optimize="false" opacity="0.55" onMouseEnter="self.cbxAtribResist.opacity = 1;" onMouseLeave="self.cbxAtribResist.opacity = 0.55;" imageChecked="images/ic_resist_on.png" imageUnchecked="images/ic_resist_off.png" hint="Teste resistido"/>
+								<label align="left" width="48" text="Resist." fontColor="#E8E3D4" vertTextAlign="center"/>
+								<edit align="left" width="40" field="atribDefesa" horzTextAlign="center" vertTextAlign="center"/>
+								<dataLink field="atribDificuldade" defaultValue="normal"/>
+							</layout>
+							<layout align="top" height="14" margins="{left=4,right=4}">
+							<layout align="left" width="171"/>
+							<label align="left" width="36" text="VALOR" fontColor="#E8E3D4" fontSize="9" horzTextAlign="center"/>
+							<label align="left" width="36" text="MOD" fontColor="#E8E3D4" fontSize="9" horzTextAlign="center"/>
+							<label align="left" width="36" text="OUT" fontColor="#E8E3D4" fontSize="9" horzTextAlign="center"/>
+							<label align="left" width="42" text="%" fontColor="#E8E3D4" fontSize="9" horzTextAlign="center"/>
+						</layout>
+							<AtributoTns field="constituicao" text="Constituição" icon="ic_constituicao.png" cor="#D1604F"/>
+							<AtributoTns field="forca" text="Força" icon="ic_forca.png" cor="#E27A45"/>
+							<AtributoTns field="destreza" text="Destreza" icon="ic_destreza.png" cor="#E2B04A"/>
+							<AtributoTns field="agilidade" text="Agilidade" icon="ic_agilidade.png" cor="#6FCB9A"/>
+							<AtributoTns field="inteligencia" text="Inteligência" icon="ic_inteligencia.png" cor="#5A93EA"/>
+							<AtributoTns field="vontade" text="Força de Vontade" icon="ic_vontade.png" cor="#A58AE6"/>
+							<AtributoTns field="percepcao" text="Percepção" icon="ic_percepcao.png" cor="#8CC9EA"/>
+							<AtributoTns field="carisma" text="Carisma" icon="ic_carisma.png" cor="#E08FB0"/>
+						</rectangle>
+						<rectangle align="left" width="370" height="360" margins="{left=5}" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+							<Barra text="RECURSOS" cor="#D1604F"/>
+							<label name="lblEstadoPV" align="none" left="190" top="6" width="174" height="20" text="" fontSize="10" fontStyle="bold" horzTextAlign="trailing" vertTextAlign="center" fontColor="#6FCF97" hint="Como a sua personagem está, pela vida atual"/>
+							<dataLink fields="{'pv','pvTotal','estadosVida','limitesVida'}">
+								<event name="onChange">
+									if sheet == nil then return end
+									local tot = tonumber(sheet.pvTotal) or 0
+									local atu = tonumber(sheet.pv) or 0
+									local nomes = {"Ileso", "Arranhado", "Ferido", "Muito ferido", "À beira da morte", "Inconsciente"}
+									local cores = {"#6FCF97", "#A8D86F", "#E2B04A", "#E6823F", "#E6563F", "#9A9A9A"}
+									local k = 0
+									for nm in string.gmatch(tostring(sheet.estadosVida or ""), "[^|]+") do
+										k = k + 1
+										if k &lt;= 6 then nomes[k] = nm end
+									end
+									local la, lb, lc = 75, 50, 25
+									local a, b, c = string.match(tostring(sheet.limitesVida or ""), "(%d+)%s*,%s*(%d+)%s*,%s*(%d+)")
+									if a ~= nil then la, lb, lc = tonumber(a), tonumber(b), tonumber(c) end
+									local txt, cor = "", cores[1]
+									if tot &gt; 0 then
+										local f = atu / tot
+										local i = 6
+										if f &gt;= 1 then i = 1
+										elseif f &gt;= la / 100 then i = 2
+										elseif f &gt;= lb / 100 then i = 3
+										elseif f &gt; lc / 100 then i = 4
+										elseif f &gt; 0 then i = 5 end
+										txt, cor = nomes[i], cores[i]
+									end
+									self.lblEstadoPV.text = txt
+									self.lblEstadoPV.fontColor = cor
+									if tostring(sheet.estadoVidaTxt or "") ~= txt then sheet.estadoVidaTxt = txt end
+								</event>
+							</dataLink>
+					<CaixaPonto text="PONTOS DE VIDA" total="pvTotal" atual="pv" icon="ic_vida.png" cor="#D2554A"/>
+					<CaixaPonto text="PONTOS HERÓICOS" total="phTotal" atual="ph" icon="ic_heroico.png" cor="#E2B04A"/>
+					<CaixaPonto text="PONTOS DE MAGIA" total="pmTotal" atual="pm" icon="ic_magia.png" cor="#5A93EA"/>
+					<CaixaPonto text="PONTOS DE FÉ" total="pfTotal" atual="pf" icon="ic_fe.png" cor="#EDE2B8"/>
+					<CaixaPonto text="PONTOS PSIÔNICOS" total="psiTotal" atual="psi" icon="ic_psionico.png" cor="#A58AE6"/>
+					<dataLink fields="{'pv','pvTotal'}">
+						<event name="onChange">
+							-- limita atual ao total
+							if sheet == nil then return end
+							local tot = tonumber(sheet.pvTotal) or 0
+							local atu = tonumber(sheet.pv)
+							if tot &gt; 0 and atu ~= nil and atu &gt; tot then sheet.pv = tot end
+						</event>
+					</dataLink>
+					<dataLink fields="{'ph','phTotal'}">
+						<event name="onChange">
+							-- limita atual ao total
+							if sheet == nil then return end
+							local tot = tonumber(sheet.phTotal) or 0
+							local atu = tonumber(sheet.ph)
+							if tot &gt; 0 and atu ~= nil and atu &gt; tot then sheet.ph = tot end
+						</event>
+					</dataLink>
+					<dataLink fields="{'pm','pmTotal'}">
+						<event name="onChange">
+							-- limita atual ao total
+							if sheet == nil then return end
+							local tot = tonumber(sheet.pmTotal) or 0
+							local atu = tonumber(sheet.pm)
+							if tot &gt; 0 and atu ~= nil and atu &gt; tot then sheet.pm = tot end
+						</event>
+					</dataLink>
+					<dataLink fields="{'pf','pfTotal'}">
+						<event name="onChange">
+							-- limita atual ao total
+							if sheet == nil then return end
+							local tot = tonumber(sheet.pfTotal) or 0
+							local atu = tonumber(sheet.pf)
+							if tot &gt; 0 and atu ~= nil and atu &gt; tot then sheet.pf = tot end
+						</event>
+					</dataLink>
+					<dataLink fields="{'psi','psiTotal'}">
+						<event name="onChange">
+							-- limita atual ao total
+							if sheet == nil then return end
+							local tot = tonumber(sheet.psiTotal) or 0
+							local atu = tonumber(sheet.psi)
+							if tot &gt; 0 and atu ~= nil and atu &gt; tot then sheet.psi = tot end
+						</event>
+					</dataLink>
+					<CaixaPonto text="VISÃO" total="visaoTotal" atual="visao" icon="ic_visao.png" cor="#8CC9EA"/>
+					<CaixaPonto text="BÔNUS DE FORÇA" total="bforcaTotal" atual="bforcaBonus" icon="ic_bforca.png" cor="#D1804F"/>
+					<CaixaPonto text="MOVIMENTAÇÃO" total="movimencacaoTotal" atual="movimencacaoBonus" icon="ic_movimentacao.png" cor="#6FCB9A"/>
+						</rectangle>
 					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title3 field="xpAtual" field2="xpObjetivo" text="Experiência"/>
-					</layout>
+				</layout>
+				<rectangle align="left" width="260" height="565" margins="{left=5}" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+					<image align="client" field="avatar" editable="true" style="autoFit" margins="{left=3,right=3,top=3,bottom=3}">
+						<event name="OnStartDrag">drag:addData("imageURL", sheet.avatar);</event>
+					</image>
 				</rectangle>
+			</layout>
 
-				<rectangle align="top" height="245" margins="{bottom=5}" color="black" strokeColor="white" strokeSize="1">
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Atributo field="constituicao" text="Constituição"/>
+			<layout align="top" height="300" margins="{left=4,right=4}">
+				<rectangle align="left" width="700" height="300" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+					<Barra text="PERÍCIAS COM ARMAS (DEX)" cor="#9FB1CA"/>
+					<layout align="top" height="16" margins="{top=2,left=5,right=5}">
+						<button text="+" align="left" width="35" onClick="self.ataquesPrincipal:append();" hint="Adicionar arma"/>
+						<layout align="right" width="418">
+							<label align="left" width="50" text="GASTO" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+							<label align="left" width="60" text="ATRIB" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+							<label align="left" width="45" text="BONUS" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+							<label align="left" width="55" text="TOTAL" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+							<label align="left" width="50" text="DEF" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+							<label align="left" width="50" text="ALVO" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+							<label align="left" width="80" text="DANO" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+							<label align="left" width="28" text=""/>
+						</layout>
+						<label align="client" text="NOME" fontColor="#E8E3D4" fontSize="10" margins="{left=4}"/>
 					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Atributo field="forca" text="Força"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Atributo field="destreza" text="Destreza"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Atributo field="agilidade" text="Agilidade"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Atributo field="inteligencia" text="Inteligência"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Atributo field="vontade" text="Força de Vontade"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Atributo field="percepcao" text="Percepção"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Atributo field="carisma" text="Carisma"/>
-					</layout>
-				</rectangle>
-
-				<rectangle align="top" height="245" margins="{bottom=5}" color="black" strokeColor="white" strokeSize="1">
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<label align="client" text="TOTAL DE PONTOS GASTOS" margins="{left=5}"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title5 field="ptsAtributos" text="Atributos"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title5 field="ptsPericiasTotais" text="Perícias"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title5 field="ptsAprimoramentos" text="Aprimoramentos"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title5 field="ptsPoderes" text="Poderes"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<button text="Iniciativa" align="client" margins="{right=5}">
+						<layout name="lytAlvoCombate" align="top" height="30" margins="{top=2,left=5,right=5}" visible="false">
+							<label align="left" width="130" text="EM COMBATE" fontColor="#E6A06A" fontStyle="bold" fontSize="11" vertTextAlign="center"/>
+							<label name="lblCondsCombate" align="right" width="360" text="" fontSize="11" fontStyle="bold" fontColor="#C9B8FF" horzTextAlign="trailing" vertTextAlign="center"/>
+							<label name="lblVezCombate" align="client" text="" margins="{left=10}" fontSize="12" fontStyle="bold" fontColor="#E2B04A" vertTextAlign="center"/>
+						</layout>
+						<dataLink fields="{'combInimigos','combVez','combConds'}">
+							<event name="onChange">
+								if sheet == nil then return end
+								local lista = tostring(sheet.combInimigos or "")
+								local itens, vals = {"(sem alvo)"}, {""}
+								for par in string.gmatch(lista, "[^;]+") do
+									local cid, nome = string.match(par, "^([^|]*)|([^|]*)")
+									if cid ~= nil then
+										itens[#itens + 1] = nome
+										vals[#vals + 1] = cid
+									end
+								end
+								local cc = tostring(sheet.combConds or "")
+								self.lblCondsCombate.text = (cc ~= "") and ("Condições: " .. cc) or ""
+								self.lytAlvoCombate.visible = (lista ~= "" or cc ~= "")
+								local vez = tostring(sheet.combVez or "")
+								if vez ~= "" and vez == tostring(sheet.nome or "") then
+									self.lblVezCombate.text = "É A SUA VEZ!"
+								elseif vez ~= "" then
+									self.lblVezCombate.text = "Vez de: " .. vez
+								else
+									self.lblVezCombate.text = ""
+								end
+							</event>
+						</dataLink>
+						<dataLink fields="{'resPedido'}">
+							<event name="onChange">
+								if sheet == nil then return end
+								local ped = tostring(sheet.resPedido or "")
+								if ped == "" then return end
+								local id, quem, magia, rs, pct = string.match(ped, "^([^|]*)|([^|]*)|([^|]*)|([^|]*)|(.*)$")
+								if id == nil then return end
+								local resp = tostring(sheet.resResposta or "")
+								if string.sub(resp, 1, #id + 1) == id .. "|" then return end
+								Dialogs.confirmYesNo(quem .. " lançou " .. magia .. " em você! Você vai tentar resistir? (" .. rs .. ", " .. pct .. "%)",
+									function (ok)
+										sheet.resResposta = id .. "|" .. (ok and "s" or "n")
+									end)
+							</event>
+						</dataLink>
+						<dataLink fields="{'defPedido'}">
+							<event name="onChange">
+								if sheet == nil then return end
+								local ped = tostring(sheet.defPedido or "")
+								if ped == "" then return end
+								local id, quem, def = string.match(ped, "^([^|]*)|([^|]*)|(.*)$")
+								if id == nil then return end
+								local resp = tostring(sheet.defResposta or "")
+								if string.sub(resp, 1, #id + 1) == id .. "|" then return end
+								Dialogs.confirmYesNo(quem .. " ataca você! Você vai defender? (Defesa " .. def .. ")",
+									function (ok)
+										sheet.defResposta = id .. "|" .. (ok and "s" or "n")
+									end)
+							</event>
+						</dataLink>
+					<layout name="lytEfeitos" align="bottom" height="30" visible="false" margins="{left=5,right=5,bottom=4}">
+						<button align="right" width="90" text="Remover..." fontColor="#E8E3D4" hint="Remove um efeito de magia que esteja alterando os atributos">
 							<event name="onClick">
-			                    local mesa = rrpg.getMesaDe(sheet);                     
-
+								daemonRemoverEfeitosMenu(sheet)
+							</event>
+						</button>
+						<label name="lblEfeitos" align="client" text="" fontSize="11" fontColor="#6FCB9A" fontStyle="bold"
+							   vertTextAlign="center" wordWrap="false" hint="Efeitos de magia ativos nos atributos (somados na coluna OUT)"/>
+					</layout>
+					<dataLink field="efeitosTxt">
+						<event name="onChange">
+							if sheet==nil then return end
+							local t = sheet.efeitosTxt or ""
+							self.lblEfeitos.text = "EFEITOS ATIVOS:  " .. t
+							self.lytEfeitos.visible = (t ~= "")
+						</event>
+					</dataLink>
+					<recordList name="ataquesPrincipal" field="equipamentos.ataques" templateForm="frmAtaquePrincipal" align="client" minQt="1" margins="{top=2,left=5,right=5,bottom=5}"/>
+				</rectangle>
+				<rectangle align="left" width="300" height="300" margins="{left=5}" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+					<Barra text="PONTOS" cor="#D8B35A"/>
+					<layout align="top" height="18" margins="{top=2,left=5,right=5}">
+						<label align="left" width="140" text="" fontColor="#E8E3D4"/>
+						<label align="left" width="50" margins="{left=8}" text="Gasto" fontColor="#E8E3D4" horzTextAlign="center" fontSize="11"/>
+						<label align="left" width="50" margins="{left=8}" text="Disp." fontColor="#E8E3D4" horzTextAlign="center" fontSize="11"/>
+					</layout>
+					<layout align="top" height="25" margins="{top=4,left=5,right=5}"><Title5b text="Atributos" gasto="ptsAtributos" disp="ptsAtribDisp"/></layout>
+					<layout align="top" height="25" margins="{top=4,left=5,right=5}"><Title5b text="Perícias" gasto="ptsPericiasTotais" disp="ptsPericiaDisp"/></layout>
+					<layout align="top" height="25" margins="{top=4,left=5,right=5}"><Title5b text="Aprimoramentos" gasto="ptsAprimGasto" disp="ptsAprimDisp"/></layout>
+					<layout align="top" height="25" margins="{top=4,left=5,right=5}"><Title5b text="Poderes" gasto="ptsPoderes" disp="poderesDispVazio"/></layout>
+					<layout align="top" height="25" margins="{top=4,left=5,right=5}">
+						<image align="left" width="22" margins="{right=5, top=1, bottom=1}" style="autoFit" src="images/ic_iniciativa.png"/>
+							<button text="Iniciativa" align="left" width="113" hint="Rolar 1d10 + Iniciativa">
+							<event name="onClick">
+			                    local mesa = rrpg.getMesaDe(sheet);
 			                    mesa.activeChat:rolarDados("1d10+"..(tonumber(sheet.iniciativa) or 0), "Iniciativa")
 							</event>
 						</button>
-						<edit field="iniciativaBonus" align="right" width="50" horzTextAlign="center" compilerOrder="1"/>
-						<rectangle align="right" width="50" color="black" strokeColor="white" strokeSize="1" compilerOrder="3">
-							<label field="iniciativa" align="client" horzTextAlign="center"/>
-						</rectangle>
-						<dataLink fields="{'iniciativaBonus', 'agilidadeTotal'}">
+						<rectangle align="left" width="50" margins="{left=8}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><edit field="iniciativaBonus" align="client" class="transparente" horzTextAlign="center"/></rectangle>
+						<rectangle align="left" width="50" margins="{left=8}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><label field="iniciativa" align="client" horzTextAlign="center"/></rectangle>
+						<dataLink fields="{'iniciativaBonus','agilidadeBase','agilidadeMod','agilidadeOut','iniAprim'}">
 							<event name="onChange">
 								if sheet==nil then return end
-								local bonus = (tonumber(sheet.iniciativaBonus) or 0)
-								local total = (tonumber(sheet.agilidadeTotal) or 0)
-								sheet.iniciativa = (bonus + total)
+								sheet.iniciativa = ((tonumber(sheet.iniAprim) or 0) + (tonumber(sheet.iniciativaBonus) or 0) + (tonumber(sheet.agilidadeBase) or 0) + (tonumber(sheet.agilidadeMod) or 0) + (tonumber(sheet.agilidadeOut) or 0))
 							</event>
 						</dataLink>
 					</layout>
-
-
-					<dataLink fields="{'constituicaoBase','forcaBase','destrezaBase','agilidadeBase','inteligenciaBase','vontadeBase','percepcaoBase','carismaBase'}">
-						<event name="onChange">
-							if sheet==nil then return end
-							
-							local atrs = {"constituicao","forca","destreza","agilidade","inteligencia","vontade","percepcao","carisma"}
-							local pts = 0
-							for i,v in ipairs(atrs) do
-								pts = pts + (tonumber(sheet[v.."Base"]) or 0)
-							end
-							sheet.ptsAtributos = pts
-						</event>
-					</dataLink>
-
-					<dataLink fields="{'ptsPericiasArmas','ptsPericias'}">
-						<event name="onChange">
-							if sheet==nil then return end
-							
-							local atrs = {"ptsPericiasArmas","ptsPericias"}
-							local pts = 0
-							for i,v in ipairs(atrs) do
-								pts = pts + (tonumber(sheet[v]) or 0)
-							end
-							sheet.ptsPericiasTotais = pts
-						</event>
-					</dataLink>
+					<layout align="top" height="25" margins="{top=4,left=5,right=5}">
+						<image align="left" width="22" margins="{right=5, top=1, bottom=1}" style="autoFit" src="images/tinta/ic_bforca.png"/>
+						<label align="left" width="171" text="IP — Índice de Proteção" fontColor="#C8C3B4"/>
+						<rectangle align="left" width="50" margins="{left=8}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><edit field="ip" align="client" class="transparente" horzTextAlign="center" type="number"/></rectangle>
+					</layout>
 				</rectangle>
 			</layout>
 
-			<layout align="left" width="300" margins="{right=5}">
-				<rectangle align="top" height="155" margins="{bottom=5}" color="black" strokeColor="white" strokeSize="1">
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title text="ALTURA" field="altura" width="60"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title text="PESO" field="peso" width="60"/>
-					</layout>
-					<layout align="left" width="150">
-						<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-							<Title text="IDADE" field="idade" width="60"/>
+			<layout align="top" height="430" margins="{left=4,right=4}">
+				<rectangle align="left" width="600" height="430" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+					<Barra text="PERÍCIAS" cor="#4DB4AA"/>
+						<layout align="top" height="26" margins="{top=2,left=5,right=5}">
+							<button align="right" width="80" text="Adicionar" fontColor="#E8E3D4" hint="Adiciona a perícia escolhida à lista">
+								<event name="onClick">
+									daemonAdicionaPericiaCatalogo(sheet, self.cmbCatalogoPer.value)
+								</event>
+							</button>
+							<rectangle align="left" width="150" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}">
+								<comboBox name="cmbGrupoPer" align="client" class="transparente" field="filtroGrupoPer" fontColor="#E8E3D4"
+										  items="{'Todos os grupos','Ciências','Ciências Proibidas','Idiomas','Manipulação','Sobrevivência','Esportes','Artes','Outras'}"
+										  values="{'todos','ciencias','proibidas','idiomas','manipulacao','sobrevivencia','esportes','artes','outras'}"
+										  hint="Mostra só um grupo de perícias. Só esconde na tela: os pontos continuam somando todas.">
+									<event name="onChange">
+										if sheet==nil then return end
+										daemonFiltraPericias(sheet)
+									</event>
+								</comboBox>
+							</rectangle>
+							<dataLink field="filtroGrupoPer" defaultValue="todos">
+								<event name="onChange">
+									if sheet==nil then return end
+									daemonCarregaCatalogo(self.cmbCatalogoPer, sheet.filtroGrupoPer)
+								</event>
+							</dataLink>
+							<label align="left" width="66" text="Catálogo" fontColor="#C8C3B4" fontSize="11" horzTextAlign="center" vertTextAlign="center"/>
+							<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2,right=4}">
+								<comboBox name="cmbCatalogoPer" align="client" class="transparente" fontColor="#E8E3D4"
+										  hint="Perícias do grupo escolhido ao lado. Escolha uma e clique em Adicionar."/>
+							</rectangle>
 						</layout>
-						<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-							<Title text="GÊNERO" field="genero" width="60"/>
+						<layout align="top" height="22" margins="{top=2,left=5,right=25}">
+							<button text="+" align="left" width="25" onClick="self.periciasPrinc:append();" hint="Adicionar perícia em branco"/>
+							<label align="client" text="NOME (VALOR INICIAL)" fontColor="#E8E3D4" fontSize="10" margins="{left=4}"/>
+							<layout align="right" width="362">
+								<label align="left" width="50" text="Gasto" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+								<label align="left" width="75" text="Atrib." fontColor="#E8E3D4" fontSize="10" horzTextAlign="center" margins="{left=2}"/>
+								<label align="left" width="40" text="Bonus" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center" margins="{left=2}"/>
+								<label align="left" width="50" text="Total" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center" margins="{left=2}"/>
+								<label align="left" width="24" text="Res" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center" margins="{left=6}"/>
+								<label align="left" width="46" text="Alvo" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center" margins="{left=2}"/>
+								<layout align="right" width="30"/>
+								<layout align="right" width="30"/>
+							</layout>
+							<layout align="right" width="30"/>
 						</layout>
-						<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-							<Title text="OUTROS" field="aparenciaOutros" width="60"/>
-						</layout>
-						</layout>
-						<layout align="left" width="150">
-						<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-							<Title text="OLHOS" field="aparenciaOlhos" width="60"/>
-						</layout>
-						<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-							<Title text="PELE" field="pele" width="60"/>
-						</layout>
-						<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-							<Title text="CABELO" field="cabelo" width="60"/>
-						</layout>
-					</layout>
-				</rectangle>
-
-				<rectangle align="top" height="245" margins="{bottom=5}" color="black" strokeColor="white" strokeSize="1">
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<button text="+" align="left" width="25" onClick="self.aprimoramentos:append();"/>
-						<label align="client" text="Aprimoramentos" margins="{left=5}"/>
-					</layout>
-					<recordList name="aprimoramentos" field="aprimoramentos" templateForm="frmAprimoramentoItem" align="client" layout="vertical" minQt="1" margins="{top=5,left=5,right=5,bottom=5}">
+					<recordList name="periciasPrinc" field="pericias" templateForm="frmPericiaItem" align="client" minQt="1" margins="{top=2,left=5,right=5,bottom=5}">
 						<event name="onCompare">
-					        return utils.compareStringPtBr(nodeA.nome, nodeB.nome)
-					    </event>
+							local kitA = (nodeA.kit ~= nil and nodeA.kit ~= "") and 1 or 0
+							local kitB = (nodeB.kit ~= nil and nodeB.kit ~= "") and 1 or 0
+							if kitA ~= kitB then return kitA > kitB end
+							return utils.compareStringPtBr(nodeA.nome, nodeB.nome)
+						</event>
 					</recordList>
 				</rectangle>
-
-				<rectangle align="top" height="245" margins="{bottom=5}" color="black" strokeColor="white" strokeSize="1">
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<button text="+" align="left" width="25" onClick="self.poderes:append();"/>
-						<label align="client" text="Poderes" margins="{left=5}"/>
+				<rectangle align="left" width="400" height="430" margins="{left=5}" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+					<Barra text="APRIMORAMENTOS" cor="#8E88E2"/>
+					<layout align="top" height="26" margins="{top=2,left=5,right=5}">
+						<button align="right" width="78" text="Adicionar" fontColor="#E8E3D4" hint="Adiciona o aprimoramento escolhido, no nível mais baixo, com custo, descrição e requisitos conferidos">
+							<event name="onClick">
+								daemonAdicionaAprimAuto(sheet, self.cmbCatalogoAprim.value, sheet.filtroTipoApr)
+							</event>
+						</button>
+						<rectangle align="left" width="112" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}">
+							<comboBox name="cmbTipoApr" align="client" class="transparente" field="filtroTipoApr" fontColor="#E8E3D4"
+									  items="{'Positivos','Negativos','Arkanun'}" values="{'pos','neg','ark'}"
+									  hint="Positivos e Negativos vêm dos PDFs de Aprimoramentos (com níveis e requisitos). Arkanun são os aprimoramentos antigos da ficha.">
+								<event name="onChange">
+									if sheet==nil then return end
+									daemonCarregaCatalogoAprim(self.cmbCatalogoAprim, sheet, sheet.filtroTipoApr)
+								</event>
+							</comboBox>
+						</rectangle>
+						<dataLink field="filtroTipoApr" defaultValue="pos"/>
+						<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{left=4,right=4,top=2,bottom=2}">
+							<comboBox name="cmbCatalogoAprim" align="client" class="transparente" fontColor="#E8E3D4"
+									  hint="Passe o mouse aqui para carregar a lista, escolha e clique em Adicionar. O número entre parênteses são os pontos (níveis). '(falta requisito)' = o personagem ainda não atende.">
+								<event name="onMouseEnter">
+									if sheet==nil then return end
+									daemonCarregaCatalogoAprim(self.cmbCatalogoAprim, sheet, sheet.filtroTipoApr)
+								</event>
+							</comboBox>
+						</rectangle>
 					</layout>
-					<recordList name="poderes" field="poderes" templateForm="frmAprimoramentoItem" align="client" layout="vertical" minQt="1" margins="{top=5,left=5,right=5,bottom=5}">
-						<event name="onCompare">
-					        return utils.compareStringPtBr(nodeA.nome, nodeB.nome)
-					    </event>
+					<layout align="top" height="22" margins="{top=2,left=5,right=5}">
+						<button text="+" align="left" width="25" onClick="self.aprimoramentos:append();" hint="Adicionar aprimoramento"/>
+						<layout align="right" width="192">
+							<label align="left" width="44" text="Custo" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+							<label align="left" width="34" text="Nív." fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+							<label align="left" width="60" text=""/>
+						</layout>
+						<label align="client" text="Nome" margins="{left=5}" fontColor="#E8E3D4" fontSize="10"/>
+					</layout>
+					<label align="bottom" height="30" field="aprEfeitosTxt" wordWrap="true" fontSize="9" fontColor="#8E88E2" margins="{left=8,right=8,bottom=2}" hint="O que os aprimoramentos da lista estão dando para a ficha (calculado pelo nível deles e pelo nível do personagem)"/>
+					<recordList name="aprimoramentos" field="aprimoramentos" templateForm="frmAprimoramentoItem" align="client" minQt="1" margins="{top=2,left=5,right=5,bottom=5}">
+						<event name="onCompare">return utils.compareStringPtBr(nodeA.nome, nodeB.nome)</event>
 					</recordList>
-				</rectangle>
-			</layout>
-
-			<layout align="left" width="405" margins="{right=5}">
-				<!-- Imagem para avatar do personagem editavel e que pode ser arrastada para o scene -->
-				<rectangle align="top" height="405" margins="{bottom=5}" color="black" strokeColor="white" strokeSize="1">
-					<label left="0" top="112.5" width="245" height="20" text="Avatar" horzTextAlign="center"/>
-					<image align="client" field="avatar" editable="true" style="autoFit" margins="{left=2, right=2, top=2, bottom=2}">
-						<event name="OnStartDrag">
-						    drag:addData("imageURL", sheet.avatar);
-						</event>
-					</image>
-				</rectangle>
-
-				<rectangle align="top" height="245" margins="{bottom=5}" color="black" strokeColor="white" strokeSize="1">
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title4 field="pv" field2="pvTotal" text="Pontos de Vida"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title3 field="ph" field2="phTotal" text="Pontos Heróicos"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title3 field="pm" field2="pmTotal" text="Pontos de Magia"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title3 field="pf" field2="pfTotal" text="Pontos de Fé"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title3 field="psi" field2="psiTotal" text="Pontos Psiônicos"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}"/>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title4 field="bforcaBonus" field2="bforcaTotal" text="Bônus de Força"/>
-					</layout>
-					<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-						<Title4 field="movimencacaoBonus" field2="movimencacaoTotal" text="Movimentação"/>
-					</layout>
-
-
-					<dataLink fields="{'constituicaoTotal','forcaTotal', 'level'}">
-						<event name="onChange">
-							if sheet==nil then return end
-							local total = (tonumber(sheet.constituicaoTotal) or 0) + 
-										(tonumber(sheet.forcaTotal) or 0)
-							local level = (tonumber(sheet.level) or 0)
-							sheet.pvTotal = math.ceil(total/2.0) + level
-						</event>
-					</dataLink>
-					<dataLink fields="{'agilidadeTotal'}">
-						<event name="onChange">
-							if sheet==nil then return end
-							local total = (tonumber(sheet.agilidadeTotal) or 0)
-							local bonus = (tonumber(sheet.movimencacaoBonus) or 0)
-
-							local table = {1.5,1.5,2,2,2.5,2.5,3,3,3.5,4,4.5,5,5.5,6,7,8,9,10,11,12,14,16,18,20,22,25,28,30,35,40,45,50,56,63,70,80,90,100,110,125,140,160,180,200,220}
-							local extra = 220
-							if total &lt; 46 and total > 0 then
-								extra = table[total]
-							elseif total &lt; 1 then
-								extra = 0
-							end
-
-							sheet.movimencacaoTotal = extra + bonus
-						</event>
-					</dataLink>
-					<dataLink fields="{'forcaTotal'}">
-						<event name="onChange">
-							if sheet==nil then return end
-							local total = (tonumber(sheet.forcaTotal) or 0)
-							local bonus = (tonumber(sheet.bforcaBonus) or 0)
-
-							local table = {-3,-3,-2,-2,-1,-1,-1,-1,0,0,0,0,0,0}
-							local extra = math.floor((total-13)/2)
-							if total &lt; 15 and total > 0 then
-								extra = table[total]
-							elseif total &lt; 1 then
-								extra = 0
-							end
-
-							sheet.bforcaTotal = extra + bonus
-						</event>
-					</dataLink>
 				</rectangle>
 			</layout>
 		</layout>
+
+		<dataLink fields="{'constituicaoBase','forcaBase','destrezaBase','agilidadeBase','inteligenciaBase','vontadeBase','percepcaoBase','carismaBase'}">
+			<event name="onChange">
+				if sheet==nil then return end
+				local atrs = {"constituicao","forca","destreza","agilidade","inteligencia","vontade","percepcao","carisma"}
+				local pts = 0
+				for i,v in ipairs(atrs) do pts = pts + (tonumber(sheet[v.."Base"]) or 0) end
+				sheet.ptsAtributos = pts
+			</event>
+		</dataLink>
+		<dataLink fields="{'ptsAtributos','level'}"><event name="onChange">
+				if sheet==nil then return end
+				sheet.ptsAtribDisp = (100 + (tonumber(sheet.level) or 0)) - (tonumber(sheet.ptsAtributos) or 0)
+		</event></dataLink>
+		<dataLink fields="{'ptsPericiasArmas','ptsPericias'}"><event name="onChange">
+				if sheet==nil then return end
+				sheet.ptsPericiasTotais = (tonumber(sheet.ptsPericiasArmas) or 0) + (tonumber(sheet.ptsPericias) or 0)
+		</event></dataLink>
+		<dataLink fields="{'idade','inteligenciaBase','inteligenciaMod','inteligenciaOut','level','ptsPericias','ptsPericiasArmas','ptsKitPericia'}"><event name="onChange">
+				if sheet==nil then return end
+				local int = (tonumber(sheet.inteligenciaBase) or 0) + (tonumber(sheet.inteligenciaMod) or 0) + (tonumber(sheet.inteligenciaOut) or 0)
+				local teto = 10 * (tonumber(sheet.idade) or 0) + 5 * int
+				if teto > 500 then teto = 500 end
+				teto = teto + 25 * (tonumber(sheet.level) or 0)
+				local gasto = (tonumber(sheet.ptsPericias) or 0) + (tonumber(sheet.ptsPericiasArmas) or 0) + (tonumber(sheet.ptsKitPericia) or 0)
+				sheet.ptsPericiaDisp = teto - gasto
+		</event></dataLink>
+		<dataLink field="level"><event name="onChange">
+				if sheet==nil then return end
+				daemonAtualizaEscalas(sheet)
+				daemonAprimEfeitos(sheet)
+		</event></dataLink>
+		<dataLink fields="{'ptsAprimoramentos','ptsKitAprim','level'}"><event name="onChange">
+				if sheet==nil then return end
+				local lv = tonumber(sheet.level) or 0
+				local bonus = 0
+				if lv >= 3 then bonus = math.floor((lv - 1) / 2) end
+				sheet.ptsAprimDisp = (5 + bonus) - (tonumber(sheet.ptsKitAprim) or 0) - (tonumber(sheet.ptsAprimoramentos) or 0)
+				sheet.ptsAprimGasto = (tonumber(sheet.ptsAprimoramentos) or 0) + (tonumber(sheet.ptsKitAprim) or 0)
+				daemonAprimEfeitos(sheet)
+		</event></dataLink>
+		<dataLink fields="{'constituicaoBase','constituicaoMod','constituicaoOut','forcaBase','forcaMod','forcaOut','level','pvAprim'}"><event name="onChange">
+				if sheet==nil then return end
+				local con = (tonumber(sheet.constituicaoBase) or 0) + (tonumber(sheet.constituicaoMod) or 0) + (tonumber(sheet.constituicaoOut) or 0)
+				local forca = (tonumber(sheet.forcaBase) or 0) + (tonumber(sheet.forcaMod) or 0) + (tonumber(sheet.forcaOut) or 0)
+				sheet.pvTotal = math.ceil((con + forca)/2.0) + (tonumber(sheet.level) or 0) + (tonumber(sheet.pvAprim) or 0)
+		</event></dataLink>
+		<dataLink fields="{'movimencacaoBonus','agilidadeBase','agilidadeMod','agilidadeOut','movAprimMin','movAprimMult'}"><event name="onChange">
+				if sheet==nil then return end
+				local total = ((tonumber(sheet.agilidadeBase) or 0) + (tonumber(sheet.agilidadeMod) or 0) + (tonumber(sheet.agilidadeOut) or 0))
+				local bonus = (tonumber(sheet.movimencacaoBonus) or 0)
+				local tbl = {1.5,1.5,2,2,2.5,2.5,3,3,3.5,4,4.5,5,5.5,6,7,8,9,10,11,12,14,16,18,20,22,25,28,30,35,40,45,50,56,63,70,80,90,100,110,125,140,160,180,200,220}
+				local extra = 220
+				if total &lt; 46 and total > 0 then extra = tbl[total] elseif total &lt; 1 then extra = 0 end
+				local mnA = tonumber(sheet.movAprimMin) or 0
+				if mnA > extra then extra = mnA end
+				local muA = tonumber(sheet.movAprimMult) or 1
+				if muA > 1 then extra = math.floor(extra * muA * 10 + 0.5) / 10 end
+				sheet.movimencacaoTotal = extra + bonus
+		</event></dataLink>
+		<dataLink fields="{'bforcaBonus','forcaBase','forcaMod','forcaOut'}"><event name="onChange">
+				if sheet==nil then return end
+				local total = ((tonumber(sheet.forcaBase) or 0) + (tonumber(sheet.forcaMod) or 0) + (tonumber(sheet.forcaOut) or 0))
+				local bonus = (tonumber(sheet.bforcaBonus) or 0)
+				local tbl = {-3,-3,-2,-2,-1,-1,-1,-1,0,0,0,0,0,0}
+				local extra = math.floor((total-13)/2)
+				if total &lt; 15 and total > 0 then extra = tbl[total] elseif total &lt; 1 then extra = 0 end
+				sheet.bforcaTotal = extra + bonus
+		</event></dataLink>
 	</scrollBox>
 </form>

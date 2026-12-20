@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmMissoes" align="client">
+	<rectangle align="client" color="#121722" strokeSize="0" hitTest="false"/>
+	<image name="texMissoes" align="none" left="0" top="0" width="1424" height="720"
+		   style="stretch" hitTest="false" opacity="1" src="images/tinta/fundo_suave.png"/>
+
+	<layout align="top" width="940" height="860" margins="{left=8,top=8}">
+		<rectangle align="left" width="920" height="840" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+			<rectangle align="top" height="24" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=4,bottom=3}">
+				<rectangle align="left" width="3" color="#E2B04A" strokeSize="0"/>
+				<label align="client" text="MISSÕES" fontColor="#E2B04A" fontStyle="bold" fontSize="11" margins="{left=8}" vertTextAlign="center"/>
+			</rectangle>
+
+			<layout align="top" height="40" margins="{top=2,left=8,right=8}">
+				<label align="client" fontSize="10" fontColor="#C8C3B4" vertTextAlign="center" wordWrap="true"
+					   text="As missões chegam enviadas pelo Mestre (Escudo do Mestre) e aparecem aqui sozinhas. O progresso é atualizado pelo Mestre e, ao concluir, a sua parte da recompensa cai na carteira (Inventário)."/>
+			</layout>
+
+			<rectangle align="top" height="24" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=4,bottom=3}">
+				<rectangle align="left" width="3" color="#9CB6E8" strokeSize="0"/>
+				<label align="client" text="EXPERIÊNCIA E CONHECIMENTO" fontColor="#9CB6E8" fontStyle="bold" fontSize="11" margins="{left=8}" vertTextAlign="center"/>
+			</rectangle>
+			<layout align="top" height="30" margins="{top=2,left=8,right=8}">
+				<label align="left" width="30" text="XP" fontSize="10" fontColor="#E8E3D4" vertTextAlign="center"/>
+				<label name="lblXp" align="left" width="70" text="0" fontSize="14" fontStyle="bold" fontColor="#E2B04A" vertTextAlign="center"/>
+				<label align="left" width="190" text="Pontos de conhecimento" margins="{left=14}" fontSize="10" fontColor="#E8E3D4" vertTextAlign="center" hint="Soma do que você aprendeu com criaturas. Vira bônus automático nas perícias Conhecimento de Criaturas (nome da criatura), na aba Principal, e não gasta nem soma nos pontos de perícia."/>
+				<label name="lblGratis" align="left" width="90" text="0" fontSize="14" fontStyle="bold" fontColor="#6FCF97" vertTextAlign="center"/>
+				<label name="lblNivelSug" align="client" margins="{left=14}" text="" fontSize="10" fontColor="#C8C3B4" vertTextAlign="center"/>
+			</layout>
+			<layout align="top" height="34" margins="{left=8,right=8}">
+				<label align="client" fontSize="10" fontColor="#C8C3B4" vertTextAlign="center" wordWrap="true"
+					   text="Cada criatura derrotada rende um pouco (0,25 pt), cada missão contra ela rende mais (0,5 pt), e estudar a criatura por dias rende bem mais (5 pts por mês), mas exige livros sobre ela. Os pontos viram bônus automático na perícia 'Conhecimento de Criaturas (nome)', que aparece sozinha na lista de Perícias. Esses pontos não contam no total de perícias."/>
+			</layout>
+			<recordList name="bestiario" field="bestiario" templateForm="frmBestiarioItem" align="top" height="170" minQt="0" margins="{top=2,left=6,right=6,bottom=4}">
+				<event name="onCompare">return utils.compareStringPtBr(nodeA.nome, nodeB.nome)</event>
+			</recordList>
+			<rectangle name="rctRepHdr" align="top" height="0" visible="false" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=3}">
+				<rectangle align="left" width="3" color="#6FCF97" strokeSize="0"/>
+				<label align="client" text="REPUTAÇÃO COM AS FACÇÕES" fontColor="#6FCF97" fontStyle="bold" fontSize="11" margins="{left=8}" vertTextAlign="center"/>
+			</rectangle>
+			<layout name="lytRep" align="top" height="0" visible="false" margins="{left=8,right=8}">
+				<label name="lblReps" align="client" text="Nenhuma reputação ainda. O Mestre atualiza conforme as suas ações no mundo (ajudar, lutar, negociar)." fontSize="11" fontColor="#E8E3D4" wordWrap="true" vertTextAlign="center"/>
+			</layout>
+			<rectangle align="top" height="24" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=3}">
+				<rectangle align="left" width="3" color="#E2B04A" strokeSize="0"/>
+				<label align="client" text="MISSÕES RECEBIDAS" fontColor="#E2B04A" fontStyle="bold" fontSize="11" margins="{left=8}" vertTextAlign="center"/>
+			</rectangle>
+			<recordList name="missoes" field="missoes" templateForm="frmMissaoItem" align="client" minQt="0" margins="{top=4,left=6,right=6,bottom=6}">
+				<event name="onCompare">return utils.compareStringPtBr(nodeA.nome, nodeB.nome)</event>
+			</recordList>
+		</rectangle>
+	</layout>
+
+	<dataLink fields="{'repResumo','repVisivel'}">
+		<event name="onChange">
+			if sheet == nil then return end
+			local mostra = (tostring(sheet.repVisivel or "") == "1")
+			self.rctRepHdr.visible = mostra
+			self.lytRep.visible = mostra
+			self.rctRepHdr.height = mostra and 24 or 0
+			self.lytRep.height = mostra and 54 or 0
+			local rs = tostring(sheet.repResumo or "")
+			if rs == "" then
+				self.lblReps.text = "Nenhuma reputação ainda. O Mestre atualiza conforme as suas ações no mundo (ajudar, lutar, negociar)."
+			else
+				self.lblReps.text = rs
+			end
+		</event>
+	</dataLink>
+	<dataLink fields="{'xp','ptsGratis','level'}">
+		<event name="onChange">
+			if sheet == nil then return end
+			local xp = tonumber(sheet.xp) or 0
+			self.lblXp.text = tostring(math.floor(xp))
+			self.lblGratis.text = string.format("%.2f", tonumber(sheet.ptsGratis) or 0)
+			local sug = math.floor(xp / 100)
+			self.lblNivelSug.text = "Nível sugerido pelo XP: " .. sug .. "  (100 XP por nível; o nível continua sendo definido pelo Mestre)"
+		</event>
+	</dataLink>
+</form>

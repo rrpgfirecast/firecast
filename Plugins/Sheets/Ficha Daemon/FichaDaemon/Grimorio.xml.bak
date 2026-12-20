@@ -1,0 +1,410 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rectangle class="fundo">
+	<style>
+		flowPart.magicHeader {
+			avoidScale: true;
+			minScaledWidth: 280;
+			minWidth: 300;
+			maxWidth: 600;
+			height: 50;			
+		}
+		
+		label.magicLevelNumber {			
+			horzTextAlign: center;
+			vertTextAlign: center;
+			fontSize: 18;			
+		}
+		
+		edit.magicLevelInformation {
+			horzTextAlign: center;
+			vertTextAlign: center;
+			fontSize: 18;
+			transparent: true;
+		}
+		
+		flowLayout.magicTile, flowPart.magicTile {
+			margins: {left=10, right=10, top=4, bottom=4};
+		}
+	</style>	
+
+	<template name="magicHeader0">
+		<flowPart class="magicHeader" height="46">
+			<rectangle align="client" color="#1B1F27" strokeColor="#4A5365" strokeSize="1" margins="{left=4,right=4,top=4,bottom=2}">
+				<rectangle align="left" width="46" color="#272C36" strokeColor="#4A5365" strokeSize="1">
+					<label align="client" text="$(level)" fontColor="#FFFFFF" fontStyle="bold" fontSize="18" horzTextAlign="center" vertTextAlign="center"/>
+				</rectangle>
+				<label align="client" text="Círculo $(level)" fontColor="#FFFFFF" fontStyle="bold" fontSize="14" horzTextAlign="center" vertTextAlign="center"/>
+			</rectangle>
+		</flowPart>
+	</template>
+	
+	<template name="magicHeaderN">
+		<flowPart class="magicHeader" height="46">
+			<rectangle align="client" color="#1B1F27" strokeColor="#4A5365" strokeSize="1" margins="{left=4,right=4,top=4,bottom=2}">
+				<rectangle align="left" width="46" color="#272C36" strokeColor="#4A5365" strokeSize="1">
+					<label align="client" text="$(level)" fontColor="#FFFFFF" fontStyle="bold" fontSize="18" horzTextAlign="center" vertTextAlign="center"/>
+				</rectangle>
+				<label align="left" width="70" text="Espaços" fontColor="#FFFFFF" fontSize="10" horzTextAlign="center" vertTextAlign="center"/>
+				<rectangle align="left" width="46" color="#272C36" strokeColor="#4A5365" strokeSize="1" margins="{right=2}">
+					<edit align="client" class="magicLevelInformation" field="magias.espacosTotais$(level)" fontColor="#FFFFFF" fontSize="14"/>
+				</rectangle>
+				<label align="left" width="14" text="/" fontColor="#FFFFFF" horzTextAlign="center" vertTextAlign="center"/>
+				<rectangle align="left" width="46" color="#272C36" strokeColor="#4A5365" strokeSize="1">
+					<edit align="client" class="magicLevelInformation" field="magias.espacosGastos$(level)" fontColor="#FFFFFF" fontSize="14"/>
+				</rectangle>
+			</rectangle>
+		</flowPart>
+	</template>	
+
+	<template name="magicRecordList">
+		<!-- 
+			baseName = uniqueName("flwMagicRecordList"); 
+		-->
+	
+		<flowPart minWidth="300" maxWidth="600" minScaledWidth="280" name="$(baseName)">																			
+			<script>
+				<![CDATA[
+					rawset(self.$(baseName), "_recalcHeight", 					
+						function ()
+							self.$(baseName).height = self.rcl$(baseName).height +
+														self.layBottom$(baseName).height + 
+														self.$(baseName).padding.top + self.$(baseName).padding.bottom + 7;
+						end);
+				]]>
+			</script>			
+		
+			<recordList name="rcl$(baseName)" align="top" field="magias.magias.nivel$(level)" templateForm="frmMagiaItemSemCheckbox" 
+						autoHeight="true" minHeight="5" onResize="self.$(baseName)._recalcHeight();" hitTest="false" margins="{left=10, right=10}"/>					
+						
+			<layout name="layBottom$(baseName)" align="top" height="36">			
+				<button name="btnNovo$(baseName)" align="left" onClick="self.rcl$(baseName):append();" text="@@DnD5e.spells.btn.newspell" width="160" margins="{top=4, bottom=4, left=48}"/>								
+			</layout>	
+			
+		</flowPart>
+			
+		<script>self.$(baseName)._recalcHeight();</script>			
+	</template>
+	
+	<template name="magicsLayout0">
+		<flowPart class="halfTile3 magicTile" avoidScale="true" name="card$(level)">
+			<script>
+				<![CDATA[
+					rawset(self.card$(level), "_recalc",
+						function ()
+							local h = self.hdr$(level).height + 6;
+							if self.rcl$(level).visible then
+								h = h + self.rcl$(level).height + self.btnBar$(level).height + 6;
+							end
+							self.card$(level).height = h;
+						end);
+				]]>
+			</script>
+
+			<rectangle name="hdr$(level)" align="top" height="40" color="#1B1F27" strokeColor="#4A5365" strokeSize="1" margins="{left=4,right=4,top=4,bottom=2}">
+				<rectangle align="left" width="40" color="#272C36" strokeColor="#4A5365" strokeSize="1">
+					<label align="client" text="$(level)" fontColor="#FFFFFF" fontStyle="bold" fontSize="16" horzTextAlign="center" vertTextAlign="center"/>
+				</rectangle>
+				<label align="client" text="Círculo $(level)" fontColor="#FFFFFF" fontStyle="bold" fontSize="14" horzTextAlign="center" vertTextAlign="center"/>
+				<label name="arrowOpen$(level)" align="right" width="34" text="▼" fontColor="#FFFFFF" fontSize="12" horzTextAlign="center" vertTextAlign="center"/>
+				<label name="arrowClosed$(level)" align="right" width="34" text="▶" fontColor="#FFFFFF" fontSize="12" horzTextAlign="center" vertTextAlign="center" visible="false"/>
+				<event name="onClick">
+					local vis = not self.rcl$(level).visible;
+					self.rcl$(level).visible = vis;
+					self.btnBar$(level).visible = vis;
+					self.arrowOpen$(level).visible = vis;
+					self.arrowClosed$(level).visible = not vis;
+					self.card$(level)._recalc();
+				</event>
+			</rectangle>
+
+			<recordList name="rcl$(level)" align="top" field="magias.magias.nivel$(level)" templateForm="frmMagiaItemSemCheckbox"
+						autoHeight="true" minHeight="5" onResize="self.card$(level)._recalc();" hitTest="false" margins="{left=8, right=8}"/>
+
+			<layout name="btnBar$(level)" align="top" height="36">
+				<button name="btnNovo$(level)" align="left" onClick="self.rcl$(level):append();" text="@@DnD5e.spells.btn.newspell" width="160" margins="{top=4, bottom=4, left=8}"/>
+			</layout>
+
+			<script>self.card$(level)._recalc();</script>
+		</flowPart>
+	</template>
+	
+	<template name="magicsLayoutN">
+		<flowLayout class="halfTile3 magicTile" height="100" avoidScale="true" maxControlsPerLine="1" autoHeight="true">
+			<magicHeaderN level="$(level)"/>
+			<magicRecordList level="$(level)"/>			
+		</flowLayout>	
+	</template>	
+	
+	<template name="magicInfoField">
+		<flowPart minWidth="30" maxWidth="400" height="35">
+			<label align="top" class="tituloCampo" fontSize="10" text="$(text)" horzTextAlign="center" wordWrap="true" textTrimming="none" autoSize="true"/>
+			<edit align="client" class="" field="$(field)" horzTextAlign="center" fontSize="12"/>
+		</flowPart>
+	</template>
+	
+	<popup name="popMagia" width="250" height="400" backOpacity="0.4" autoScopeNode="false">
+		<edit align="top" class="" field="nome" textPrompt="NOME DA MAGIA" horzTextAlign="center"/>
+	
+		<flowLayout align="top" autoHeight="true" maxControlsPerLine="2" margins="{bottom=4}" horzAlign="center">
+			<magicInfoField text="Tipo" field="tipo"/>
+			<magicInfoField text="Formulação" field="formulacao"/>
+			<magicInfoField text="Formas e Caminhos" field="caminhos"/>
+			<flowLineBreak/>
+			<magicInfoField text="Componentes" field="componentes"/>
+			<flowLineBreak/>
+			<magicInfoField text="Alcance" field="alcance"/>
+			<magicInfoField text="Área" field="area"/>
+			<magicInfoField text="Duração" field="duracao"/>
+			<magicInfoField text="Teste de Resistência" field="resistencia"/>
+		</flowLayout>
+		
+		<textEditor align="client" field="descricao" class=""/>
+	</popup>
+
+	<template name="Caminho">
+		<label text="$(text)" align="client"/>
+		<edit field="$(field)" align="right" width="30" horzTextAlign="center"/>
+		<layout align="right" width="90">
+			<rectangle align="right" width="30" color="#272C36" strokeColor="#4A5365" strokeSize="1" hint="Entender">
+				<label field="$(field)Entender" align="client" horzTextAlign="center"/>
+			</rectangle>
+			<rectangle align="right" width="30" color="#272C36" strokeColor="#4A5365" strokeSize="1" hint="Controlar">
+				<label field="$(field)Controlar" align="client" horzTextAlign="center"/>
+			</rectangle>
+			<rectangle align="right" width="30" color="#272C36" strokeColor="#4A5365" strokeSize="1" hint="Criar">
+				<label field="$(field)Criar" align="client" horzTextAlign="center"/>
+			</rectangle>
+		</layout>
+		<dataLink fields="{'$(field)','entender','controlar','criar'}">
+			<event name="onChange">
+				if sheet==nil then return end
+				local mod = (tonumber(sheet.$(field)) or 0)
+
+				if mod==0 then
+					sheet.$(field)Entender = nil
+					sheet.$(field)Controlar = nil
+					sheet.$(field)Criar = nil
+					return
+				end
+
+				local entender = (tonumber(sheet.entender) or 0)
+				local controlar = (tonumber(sheet.controlar) or 0)
+				local criar = (tonumber(sheet.criar) or 0)
+
+				sheet.$(field)Entender = entender + mod
+				sheet.$(field)Controlar = controlar + mod
+				sheet.$(field)Criar = criar + mod
+
+			</event>
+		</dataLink>
+	</template>
+	<template name="CaminhosSecundario">
+		<label text="$(text)" align="client"/>
+		<rectangle align="right" width="50" color="#272C36" strokeColor="#4A5365" strokeSize="1">
+			<label field="$(field)" align="client" horzTextAlign="center"/>
+		</rectangle>
+		<layout align="right" width="90">
+			<rectangle align="right" width="30" color="#272C36" strokeColor="#4A5365" strokeSize="1" hint="Entender">
+				<label field="$(field)Entender" align="client" horzTextAlign="center"/>
+			</rectangle>
+			<rectangle align="right" width="30" color="#272C36" strokeColor="#4A5365" strokeSize="1" hint="Controlar">
+				<label field="$(field)Controlar" align="client" horzTextAlign="center"/>
+			</rectangle>
+			<rectangle align="right" width="30" color="#272C36" strokeColor="#4A5365" strokeSize="1" hint="Criar">
+				<label field="$(field)Criar" align="client" horzTextAlign="center"/>
+			</rectangle>
+		</layout>
+		<dataLink fields="{'$(field)','entender','controlar','criar'}">
+			<event name="onChange">
+				if sheet==nil then return end
+
+				local mod = (tonumber(sheet.$(field)) or 0)
+				if mod==0 then
+					sheet.$(field)Entender = nil
+					sheet.$(field)Controlar = nil
+					sheet.$(field)Criar = nil
+					return
+				end
+
+				local entender = (tonumber(sheet.entender) or 0)
+				local controlar = (tonumber(sheet.controlar) or 0)
+				local criar = (tonumber(sheet.criar) or 0)
+
+				sheet.$(field)Entender = entender + mod
+				sheet.$(field)Controlar = controlar + mod
+				sheet.$(field)Criar = criar + mod
+
+			</event>
+		</dataLink>
+	</template>
+	
+	<scrollBox align="client">
+		<flowLayout class="tile" align="top" height="500" margins="{left=10, right=10, top=10}" autoHeight="true" horzAlign="center" lineSpacing="3" name="fraMagiasLayout">
+			<!-- Primeira Linha -->
+			<flowLayout class="oneLineTile2" autoHeight="true" maxColumns="3" horzAlign="center" orientation="vertical">
+				<rectangle width="600" height="220" color="#272C36" strokeColor="#4A5365" strokeSize="1" margins="{bottom=5}">
+						<label align="top" height="25" text="CAMINHOS PRIMÁRIOS" margins="{top=5,left=5,right=5,bottom=5}"/>
+						<layout align="left" width="150" margins="{right=5}">
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Title5 field="focus" text="Focus"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Title field="entender" text="Entender"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Title field="controlar" text="Controlar"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Title field="criar" text="Criar"/>
+							</layout>
+						</layout>
+						<layout align="left" width="220" margins="{right=5}">
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Caminho field="ar" text="Ar"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Caminho field="terra" text="Terra"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Caminho field="agua" text="Água"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Caminho field="fogo" text="Fogo"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Caminho field="luz" text="Luz"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Caminho field="trevas" text="Trevas"/>
+							</layout>
+						</layout>
+						<layout align="left" width="220" margins="{right=0}">
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Caminho field="arkanum" text="Arkanum"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Caminho field="spiritum" text="Spiritum"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Caminho field="humanos" text="Humanos"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Caminho field="plantas" text="Plantas"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Caminho field="animais" text="Animais"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<Caminho field="metamagia" text="Metamagia"/>
+							</layout>
+						</layout>
+
+						<dataLink fields="{'entender','controlar','criar','ar','terra','agua','fogo','luz','trevas','arkanum','spiritum','humanos','plantas','animais','metamagia'}">
+							<event name="onChange">
+								if sheet==nil then return end
+								sheet.focus = (tonumber(sheet.entender) or 0) + 
+												(tonumber(sheet.controlar) or 0) + 
+												(tonumber(sheet.criar) or 0) + 
+												(tonumber(sheet.ar) or 0) + 
+												(tonumber(sheet.terra) or 0) + 
+												(tonumber(sheet.agua) or 0) + 
+												(tonumber(sheet.fogo) or 0) + 
+												(tonumber(sheet.luz) or 0) + 
+												(tonumber(sheet.trevas) or 0) + 
+												(tonumber(sheet.arkanum) or 0) + 
+												(tonumber(sheet.spiritum) or 0) + 
+												(tonumber(sheet.humanos) or 0) + 
+												(tonumber(sheet.plantas) or 0) + 
+												(tonumber(sheet.animais) or 0) + 
+												(tonumber(sheet.metamagia) or 0)
+							</event>
+						</dataLink>
+				</rectangle>
+				<rectangle width="585" height="220" color="#272C36" strokeColor="#4A5365" strokeSize="1" margins="{left=5}">
+					<label align="top" height="25" text="CAMINHOS SECUNDÁRIOS" margins="{top=5,left=5,right=5,bottom=5}"/>
+					<layout align="left" width="290" margins="{right=0}">
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<CaminhosSecundario field="magma" text="Magma"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<CaminhosSecundario field="cinzas" text="Fogo Negro e Cinzas"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<CaminhosSecundario field="cores" text="Cores e Brilhos"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<CaminhosSecundario field="fumaca" text="Fumaça"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<CaminhosSecundario field="relampagos" text="Relâmpagos"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<CaminhosSecundario field="gelo" text="Gelo"/>
+							</layout>
+					</layout>
+					<layout align="left" width="290" margins="{right=0}">
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<CaminhosSecundario field="vapores" text="Vapores e Poções"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<CaminhosSecundario field="cristais" text="Cristais"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<CaminhosSecundario field="lama" text="Lama"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<CaminhosSecundario field="corrosao" text="Pó e Corrosão"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<CaminhosSecundario field="vacuo" text="Vácuo"/>
+							</layout>
+							<layout align="top" height="25" margins="{top=5,left=5,right=5}">
+								<CaminhosSecundario field="venenos" text="Venenos e Ácidos"/>
+							</layout>
+					</layout>
+				</rectangle>
+			</flowLayout>
+
+			<dataLink fields="{'ar', 'terra', 'agua', 'fogo', 'luz', 'trevas'}">
+				<event name="onChange">
+					if sheet==nil then return end
+					local ar = (tonumber(sheet.ar) or 0)
+					local terra = (tonumber(sheet.terra) or 0)
+					local agua = (tonumber(sheet.agua) or 0)
+					local fogo = (tonumber(sheet.fogo) or 0)
+					local luz = (tonumber(sheet.luz) or 0)
+					local trevas = (tonumber(sheet.trevas) or 0)
+
+					sheet.magma = math.min(terra,fogo)
+					sheet.cinzas = math.min(fogo,trevas)
+					sheet.cores = math.min(fogo,luz)
+					sheet.fumaca = math.min(fogo,ar)
+					sheet.relampagos = math.min(luz,ar)
+					sheet.gelo = math.min(agua,ar)
+					sheet.vapores = math.min(agua,luz)
+					sheet.cristais = math.min(terra,luz)
+					sheet.lama = math.min(terra,agua)
+					sheet.corrosao = math.min(terra,trevas)
+					sheet.vacuo = math.min(ar,trevas)
+					sheet.venenos = math.min(agua,trevas)
+				</event>
+			</dataLink>
+	
+			<flowLineBreak/>
+
+			<!-- Itens de Magia -->
+			
+			<flowLayout class="oneLineTile2" autoHeight="true" maxColumns="3" maxControlsPerLine="3" horzAlign="center" orientation="horizontal">
+				<magicsLayout0 level="1"/>
+				<magicsLayout0 level="2"/>
+				<magicsLayout0 level="3"/>
+				<magicsLayout0 level="4"/>
+				<magicsLayout0 level="5"/>
+				<magicsLayout0 level="6"/>
+				<magicsLayout0 level="7"/>
+				<magicsLayout0 level="8"/>
+				<magicsLayout0 level="9"/>
+			</flowLayout>
+		</flowLayout>
+	</scrollBox> 
+</rectangle>	

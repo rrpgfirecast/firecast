@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmMilagres" align="client">
+	<rectangle align="client" color="#121722" strokeSize="0" hitTest="false"/>
+	<image name="texMilagres" align="none" left="0" top="0" width="1424" height="720"
+		   style="stretch" hitTest="false" opacity="1" src="images/tinta/fundo_suave.png"/>
+
+	<popup name="popMilagre" width="420" height="320" backOpacity="0.4" autoScopeNode="false"><textEditor align="client" field="descricao"/></popup>
+
+	<layout align="top" width="900" height="560" margins="{left=8,top=8}">
+		<rectangle align="left" width="680" height="540" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+			<rectangle align="top" height="24" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=4,bottom=3}">
+				<rectangle align="left" width="3" color="#EDE2B8" strokeSize="0"/>
+				<label align="client" text="MILAGRES — PODERES DA FÉ" fontColor="#EDE2B8" fontStyle="bold" fontSize="11" margins="{left=8}" vertTextAlign="center"/>
+			</rectangle>
+
+			<layout align="top" height="30" margins="{top=2,left=6,right=6}">
+				<button align="right" width="150" text="Rezar 30 min (+1 PF)" fontColor="#EDE2B8" hint="Recupera 1 Ponto de Fé: o livro diz que se recupera 1 PF a cada meia hora rezando, em lugar calmo">
+					<event name="onClick">
+						daemonRezarPF(sheet)
+					</event>
+				</button>
+				<label align="left" width="250" name="lblPF" text="" fontColor="#EDE2B8" fontStyle="bold" fontSize="13" vertTextAlign="center" hint="Pontos de Fé atuais / total (edite o atual na aba Principal)"/>
+				<dataLink fields="{'pf','pfTotal'}">
+					<event name="onChange">
+						if sheet==nil then return end
+						local tot = tonumber(sheet.pfTotal) or 0
+						local at = tonumber(sheet.pf) or 0
+						if tot > 0 or at > 0 then
+							self.lblPF.text = "Pontos de Fé:  " .. at .. " / " .. tot
+						else
+							self.lblPF.text = "Sem Pontos de Fé (aprimoramento)"
+						end
+					</event>
+				</dataLink>
+			</layout>
+
+			<layout align="top" height="30" margins="{top=2,left=6,right=6}">
+				<button align="left" width="170" text="Afastar (amuleto)" fontColor="#EDE2B8" hint="Afasta vampiros, demônios, espectros e outras criaturas malignas: você escolhe quantos PF gasta e rola WILL + Xd6 contra a WILL da criatura">
+					<event name="onClick">
+						daemonAfastarFe(sheet)
+					</event>
+				</button>
+				<button align="left" width="230" text="Aumentar atributo físico (1 PF)" margins="{left=6}" fontColor="#EDE2B8" hint="Gasta 1 PF e aumenta UM atributo físico em 1d6 por 3d6 rodadas ou uma cena. O bônus entra no campo Outros do atributo.">
+					<event name="onClick">
+						daemonAumentarAtribFe(sheet)
+					</event>
+				</button>
+				<button name="btnFeFim" align="right" width="90" text="Encerrar" visible="false" fontColor="#E6563F" hint="Encerra o aumento de atributo e devolve o valor">
+					<event name="onClick">
+						daemonEncerraAtribFe(sheet, false)
+					</event>
+				</button>
+				<label name="lblFeAtivo" align="client" text="" fontSize="10" fontColor="#EDE2B8" fontStyle="bold" margins="{left=8}" vertTextAlign="center"/>
+				<dataLink fields="{'feAtrib','feBonus'}">
+					<event name="onChange">
+						if sheet==nil then return end
+						local k = sheet.feAtrib or ""
+						local nomes = {constituicao="CON", forca="FOR", destreza="DEX", agilidade="AGI"}
+						if k ~= "" and nomes[k] ~= nil then
+							self.lblFeAtivo.text = nomes[k] .. " +" .. (tonumber(sheet.feBonus) or 0)
+							self.btnFeFim.visible = true
+						else
+							self.lblFeAtivo.text = ""
+							self.btnFeFim.visible = false
+						end
+					</event>
+				</dataLink>
+			</layout>
+
+			<layout align="top" height="30" margins="{top=2,left=6,right=6}">
+				<button align="left" width="260" text="Canalizar Fé (PF → Focus temporário)" fontColor="#EDE2B8" hint="Clérigo, Druida e Paladino não têm Focus fixo: gastam PF (1 para 1) em Caminhos (máx. 4) e Formas (máx. 10) por 3d6 rodadas, sem gastar PM. Depois ficam fadigados por 4d6 - CON rodadas.">
+					<event name="onClick">
+						daemonCanalizarFe(sheet)
+					</event>
+				</button>
+				<button name="btnCanalFim" align="right" width="90" text="Encerrar" visible="false" fontColor="#E6563F" hint="Encerra o canal de Fé e rola a fadiga (4d6 - CON rodadas)">
+					<event name="onClick">
+						daemonEncerraCanalFe(sheet)
+					</event>
+				</button>
+				<label name="lblCanal" align="client" text="" fontSize="10" fontColor="#EDE2B8" fontStyle="bold" margins="{left=8}" vertTextAlign="center"/>
+				<dataLink fields="{'faAtivo','faTxt'}">
+					<event name="onChange">
+						if sheet==nil then return end
+						if sheet.faAtivo == "1" then
+							self.lblCanal.text = "Fé ativa: " .. (sheet.faTxt or "")
+							self.btnCanalFim.visible = true
+						else
+							self.lblCanal.text = ""
+							self.btnCanalFim.visible = false
+						end
+					</event>
+				</dataLink>
+			</layout>
+
+			<layout align="top" height="26" margins="{top=2,left=6,right=6}">
+				<button align="right" width="78" text="Adicionar" fontColor="#E8E3D4" hint="Adiciona o milagre escolhido à lista, com custo e descrição">
+					<event name="onClick">
+						daemonAdicionaMilagre(sheet, self.cmbCatalogoMil.value)
+					</event>
+				</button>
+				<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{left=0,right=4,top=2,bottom=2}">
+					<comboBox name="cmbCatalogoMil" align="client" class="transparente" fontColor="#E8E3D4"
+							  hint="Passe o mouse aqui para carregar a lista (Poderes da Fé, 2ª edição), escolha e clique em Adicionar. O que está entre parênteses é o custo em Pontos de Fé.">
+						<event name="onMouseEnter">
+							if sheet==nil then return end
+							daemonCarregaCatalogoMilagres(self.cmbCatalogoMil, sheet)
+						</event>
+					</comboBox>
+				</rectangle>
+			</layout>
+
+			<layout align="top" height="22" margins="{top=2,left=6,right=6}">
+				<button text="+" align="left" width="25" onClick="self.milagres:append();" hint="Adicionar milagre em branco"/>
+				<layout align="right" width="208">
+					<label align="left" width="48" text="PF" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center" margins="{left=4}"/>
+				</layout>
+				<label align="client" text="Milagre" margins="{left=5}" fontColor="#E8E3D4" fontSize="10"/>
+			</layout>
+
+			<recordList name="milagres" field="milagres" templateForm="frmMilagreItem" align="client" minQt="1" margins="{top=2,left=6,right=6,bottom=6}">
+				<event name="onCompare">return utils.compareStringPtBr(nodeA.nome, nodeB.nome)</event>
+			</recordList>
+		</rectangle>
+
+		<rectangle align="left" width="8" color="#00000000" strokeSize="0"/>
+		<rectangle align="left" width="260" height="500" color="#171C27" strokeColor="#3C4860" strokeSize="1" hitTest="true" hint="MILAGRES: cada um custa 1 PF (alguns perguntam quantos PF gastar). Adicione pelo catálogo e clique em Fazer: desconta o PF e avisa no chat. REZAR 30 MIN: recupera 1 PF. AFASTAR (amuleto): você escolhe quantos PF gastar e rola WILL + Xd6 contra a WILL da criatura maligna (X = PF gastos). AUMENTAR ATRIBUTO FÍSICO: 1 PF, +1d6 em UM atributo (CON, FOR, DEX ou AGI) por 3d6 rodadas ou uma cena; o botão Encerrar devolve o valor. CANALIZAR FÉ: Clérigo, Druida e Paladino trocam PF por Focus temporário (1 PF = 1 ponto) em Caminhos (máx. 4) e Formas (máx. 10) por 3d6 rodadas, sem gastar PM; o Focus aparece no Grimório até você clicar em Encerrar, que rola a fadiga (4d6 - CON rodadas). O Druida (Medieval) só canaliza Fogo, Água, Ar, Terra, Plantas e Animais.">
+			<rectangle align="top" height="24" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=4,bottom=3}" hitTest="true" hint="MILAGRES: cada um custa 1 PF (alguns perguntam quantos PF gastar). Adicione pelo catálogo e clique em Fazer: desconta o PF e avisa no chat. REZAR 30 MIN: recupera 1 PF. AFASTAR (amuleto): você escolhe quantos PF gastar e rola WILL + Xd6 contra a WILL da criatura maligna (X = PF gastos). AUMENTAR ATRIBUTO FÍSICO: 1 PF, +1d6 em UM atributo (CON, FOR, DEX ou AGI) por 3d6 rodadas ou uma cena; o botão Encerrar devolve o valor. CANALIZAR FÉ: Clérigo, Druida e Paladino trocam PF por Focus temporário (1 PF = 1 ponto) em Caminhos (máx. 4) e Formas (máx. 10) por 3d6 rodadas, sem gastar PM; o Focus aparece no Grimório até você clicar em Encerrar, que rola a fadiga (4d6 - CON rodadas). O Druida (Medieval) só canaliza Fogo, Água, Ar, Terra, Plantas e Animais.">
+				<rectangle align="left" width="3" color="#D8B35A" strokeSize="0"/>
+				<label align="client" hitTest="true" text="COMO FUNCIONA" fontColor="#D8B35A" fontStyle="bold" fontSize="11" margins="{left=8}" vertTextAlign="center"
+					   hint="MILAGRES: cada um custa 1 PF (alguns perguntam quantos PF gastar). Adicione pelo catálogo e clique em Fazer: desconta o PF e avisa no chat. REZAR 30 MIN: recupera 1 PF. AFASTAR (amuleto): você escolhe quantos PF gastar e rola WILL + Xd6 contra a WILL da criatura maligna (X = PF gastos). AUMENTAR ATRIBUTO FÍSICO: 1 PF, +1d6 em UM atributo (CON, FOR, DEX ou AGI) por 3d6 rodadas ou uma cena; o botão Encerrar devolve o valor. CANALIZAR FÉ: Clérigo, Druida e Paladino trocam PF por Focus temporário (1 PF = 1 ponto) em Caminhos (máx. 4) e Formas (máx. 10) por 3d6 rodadas, sem gastar PM; o Focus aparece no Grimório até você clicar em Encerrar, que rola a fadiga (4d6 - CON rodadas). O Druida (Medieval) só canaliza Fogo, Água, Ar, Terra, Plantas e Animais."/>
+			</rectangle>
+			<label hitTest="true" hint="MILAGRES: cada um custa 1 PF (alguns perguntam quantos PF gastar). Adicione pelo catálogo e clique em Fazer: desconta o PF e avisa no chat. REZAR 30 MIN: recupera 1 PF. AFASTAR (amuleto): você escolhe quantos PF gastar e rola WILL + Xd6 contra a WILL da criatura maligna (X = PF gastos). AUMENTAR ATRIBUTO FÍSICO: 1 PF, +1d6 em UM atributo (CON, FOR, DEX ou AGI) por 3d6 rodadas ou uma cena; o botão Encerrar devolve o valor. CANALIZAR FÉ: Clérigo, Druida e Paladino trocam PF por Focus temporário (1 PF = 1 ponto) em Caminhos (máx. 4) e Formas (máx. 10) por 3d6 rodadas, sem gastar PM; o Focus aparece no Grimório até você clicar em Encerrar, que rola a fadiga (4d6 - CON rodadas). O Druida (Medieval) só canaliza Fogo, Água, Ar, Terra, Plantas e Animais." align="top" height="76" wordWrap="true" fontSize="10" fontColor="#C8C3B4" margins="{left=8,right=8,top=4}"
+				   text="O devoto se concentra por uma rodada e faz uma oração. Cada milagre custa 1 Ponto de Fé, salvo quando o texto diz o contrário (Cântico, Convocar Ataque Elemental, Fortalecer Mágica e outros perguntam quantos PF gastar)."/>
+			<label hitTest="true" hint="MILAGRES: cada um custa 1 PF (alguns perguntam quantos PF gastar). Adicione pelo catálogo e clique em Fazer: desconta o PF e avisa no chat. REZAR 30 MIN: recupera 1 PF. AFASTAR (amuleto): você escolhe quantos PF gastar e rola WILL + Xd6 contra a WILL da criatura maligna (X = PF gastos). AUMENTAR ATRIBUTO FÍSICO: 1 PF, +1d6 em UM atributo (CON, FOR, DEX ou AGI) por 3d6 rodadas ou uma cena; o botão Encerrar devolve o valor. CANALIZAR FÉ: Clérigo, Druida e Paladino trocam PF por Focus temporário (1 PF = 1 ponto) em Caminhos (máx. 4) e Formas (máx. 10) por 3d6 rodadas, sem gastar PM; o Focus aparece no Grimório até você clicar em Encerrar, que rola a fadiga (4d6 - CON rodadas). O Druida (Medieval) só canaliza Fogo, Água, Ar, Terra, Plantas e Animais." align="top" height="48" wordWrap="true" fontSize="10" fontColor="#C8C3B4" margins="{left=8,right=8,top=4}"
+				   text="Cada milagre é aprendido separadamente; a versão oposta (Bênção e Maldição) também. O Mestre precisa autorizar."/>
+			<label hitTest="true" hint="MILAGRES: cada um custa 1 PF (alguns perguntam quantos PF gastar). Adicione pelo catálogo e clique em Fazer: desconta o PF e avisa no chat. REZAR 30 MIN: recupera 1 PF. AFASTAR (amuleto): você escolhe quantos PF gastar e rola WILL + Xd6 contra a WILL da criatura maligna (X = PF gastos). AUMENTAR ATRIBUTO FÍSICO: 1 PF, +1d6 em UM atributo (CON, FOR, DEX ou AGI) por 3d6 rodadas ou uma cena; o botão Encerrar devolve o valor. CANALIZAR FÉ: Clérigo, Druida e Paladino trocam PF por Focus temporário (1 PF = 1 ponto) em Caminhos (máx. 4) e Formas (máx. 10) por 3d6 rodadas, sem gastar PM; o Focus aparece no Grimório até você clicar em Encerrar, que rola a fadiga (4d6 - CON rodadas). O Druida (Medieval) só canaliza Fogo, Água, Ar, Terra, Plantas e Animais." align="top" height="48" wordWrap="true" fontSize="10" fontColor="#C8C3B4" margins="{left=8,right=8,top=4}"
+				   text="O total de PF vem do aprimoramento Pontos de Fé. O botão Rezar devolve 1 PF por meia hora de oração."/>
+			<label hitTest="true" hint="MILAGRES: cada um custa 1 PF (alguns perguntam quantos PF gastar). Adicione pelo catálogo e clique em Fazer: desconta o PF e avisa no chat. REZAR 30 MIN: recupera 1 PF. AFASTAR (amuleto): você escolhe quantos PF gastar e rola WILL + Xd6 contra a WILL da criatura maligna (X = PF gastos). AUMENTAR ATRIBUTO FÍSICO: 1 PF, +1d6 em UM atributo (CON, FOR, DEX ou AGI) por 3d6 rodadas ou uma cena; o botão Encerrar devolve o valor. CANALIZAR FÉ: Clérigo, Druida e Paladino trocam PF por Focus temporário (1 PF = 1 ponto) em Caminhos (máx. 4) e Formas (máx. 10) por 3d6 rodadas, sem gastar PM; o Focus aparece no Grimório até você clicar em Encerrar, que rola a fadiga (4d6 - CON rodadas). O Druida (Medieval) só canaliza Fogo, Água, Ar, Terra, Plantas e Animais." align="top" height="48" wordWrap="true" fontSize="10" fontColor="#C8C3B4" margins="{left=8,right=8,top=4}" text="AFASTAR (amuleto): gasta PF e rola WILL + Xd6 contra a WILL da criatura maligna (X = PF gastos)."/>
+			<label hitTest="true" hint="MILAGRES: cada um custa 1 PF (alguns perguntam quantos PF gastar). Adicione pelo catálogo e clique em Fazer: desconta o PF e avisa no chat. REZAR 30 MIN: recupera 1 PF. AFASTAR (amuleto): você escolhe quantos PF gastar e rola WILL + Xd6 contra a WILL da criatura maligna (X = PF gastos). AUMENTAR ATRIBUTO FÍSICO: 1 PF, +1d6 em UM atributo (CON, FOR, DEX ou AGI) por 3d6 rodadas ou uma cena; o botão Encerrar devolve o valor. CANALIZAR FÉ: Clérigo, Druida e Paladino trocam PF por Focus temporário (1 PF = 1 ponto) em Caminhos (máx. 4) e Formas (máx. 10) por 3d6 rodadas, sem gastar PM; o Focus aparece no Grimório até você clicar em Encerrar, que rola a fadiga (4d6 - CON rodadas). O Druida (Medieval) só canaliza Fogo, Água, Ar, Terra, Plantas e Animais." align="top" height="48" wordWrap="true" fontSize="10" fontColor="#C8C3B4" margins="{left=8,right=8,top=4}" text="AUMENTAR ATRIBUTO FÍSICO: 1 PF, +1d6 em um atributo (CON, FOR, DEX ou AGI) por 3d6 rodadas. Só um por vez; o botão Encerrar devolve o valor."/>
+			<label hitTest="true" hint="MILAGRES: cada um custa 1 PF (alguns perguntam quantos PF gastar). Adicione pelo catálogo e clique em Fazer: desconta o PF e avisa no chat. REZAR 30 MIN: recupera 1 PF. AFASTAR (amuleto): você escolhe quantos PF gastar e rola WILL + Xd6 contra a WILL da criatura maligna (X = PF gastos). AUMENTAR ATRIBUTO FÍSICO: 1 PF, +1d6 em UM atributo (CON, FOR, DEX ou AGI) por 3d6 rodadas ou uma cena; o botão Encerrar devolve o valor. CANALIZAR FÉ: Clérigo, Druida e Paladino trocam PF por Focus temporário (1 PF = 1 ponto) em Caminhos (máx. 4) e Formas (máx. 10) por 3d6 rodadas, sem gastar PM; o Focus aparece no Grimório até você clicar em Encerrar, que rola a fadiga (4d6 - CON rodadas). O Druida (Medieval) só canaliza Fogo, Água, Ar, Terra, Plantas e Animais." align="top" height="134" wordWrap="true" fontSize="10" fontColor="#C8C3B4" margins="{left=8,right=8,top=4}" text="CANALIZAR FÉ (Clérigo, Druida e Paladino): troca PF por Focus temporário, 1 para 1, em Caminhos (máx. 4) e Formas (máx. 10), por 3d6 rodadas, sem gastar PM. O Focus aparece no Grimório até você clicar em Encerrar, que rola a fadiga (4d6 - CON rodadas). O Druida (Medieval) só usa Fogo, Água, Ar, Terra, Plantas e Animais."/>
+		</rectangle>
+	</layout>
+</form>

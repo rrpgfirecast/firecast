@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmEsforcoItem" height="28" width="560" margins="{top=2}">
+	<import file="templates.xml"/>
+	<import file="styles.xml"/>
+	<script>
+		<![CDATA[
+		local function askForDelete()
+			Dialogs.confirmYesNo("Deseja realmente apagar esse esforço heróico?",
+				function (confirmado)
+					if confirmado then NDB.deleteNode(sheet); end;
+				end);
+		end;
+
+		local function showEsforcoPopup()
+			local pop = self:findControlByName("popEsforco");
+			if pop ~= nil then
+				pop:setNodeObject(self.sheet);
+				pop:showPopupEx("right", self);
+			else
+				showMessage("Ops, bug.. nao encontrei o popup para exibir");
+			end;
+		end;
+		]]>
+	</script>
+	<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}">
+		<edit align="client" class="transparente" vertTextAlign="center" field="nome" margins="{left=4,right=4}"/>
+	</rectangle>
+	<layout align="right" width="170">
+		<button align="left" width="66" text="Fazer" margins="{left=4}" fontColor="#E2B04A" fontStyle="bold" onClick="daemonHeUsa(sheet);" hint="Faz o esforço heróico: pede o que for preciso, gasta os PH e avisa no chat"/>
+		<button align="left" width="30" text="i" margins="{left=4}" onClick="showEsforcoPopup();" hint="Descrição e custo do esforço"/>
+		<button align="left" width="30" text="X" margins="{left=4}" onClick="askForDelete();" fontColor="#E6140F" fontStyle="bold" hint="Excluir"/>
+	</layout>
+</form>

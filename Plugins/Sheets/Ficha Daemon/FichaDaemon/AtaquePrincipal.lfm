@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmAtaquePrincipal" height="30" width="690" margins="{top=2}">
+	<import file="templates.xml"/>
+	<import file="styles.xml"/>
+
+	<script>
+		<![CDATA[
+		local function askForDelete()
+			Dialogs.confirmYesNo("Deseja realmente apagar esse ataque?",
+								 function (confirmado)
+									if confirmado then
+										NDB.deleteNode(self.sheet);
+									end;
+								 end);
+		end;
+
+		-- magia ativada nesta arma (botao A no Grimorio): devolve {adj=, dano=} ou nil.
+		-- O dano e lido da propria magia na hora, entao acompanha o Nivel do personagem.
+		-- Se a magia foi apagada, o buff e desfeito sozinho.
+		local function buffDaArma()
+			local mg = sheet.buffMagia or "";
+			if mg == "" then return nil; end;
+
+			-- buff recebido de outra pessoa: a magia nao esta nesta ficha, o dano fica guardado na arma
+			local fixo = sheet.buffDano or "";
+			if fixo ~= "" then
+				return {adj = sheet.buffAdj or "", dano = fixo, crit = sheet.buffCrit or "", critMax = tonumber(sheet.buffCritMax) or 0};
+			end;
+
+			local root = NDB.getRoot(sheet);
+			for c = 1, 9, 1 do
+				local ok, lst = pcall(function () return root.magias.magias["nivel" .. c]; end);
+				if ok and (lst ~= nil) then
+					local nodes = NDB.getChildNodes(lst);
+					for i = 1, #nodes, 1 do
+						if nodes[i].nome == mg then
+							return {adj = sheet.buffAdj or "", dano = nodes[i].dano or "", crit = sheet.buffCrit or "", critMax = tonumber(sheet.buffCritMax) or 0};
+						end;
+					end;
+				end;
+			end;
+
+			sheet.buffMagia = "";
+			sheet.buffAdj = "";
+			return nil;
+		end;
+
+		-- alvo escolhido na hora do clique (lista de inimigos que o Mestre enviou): {cid, nome} ou nil
+		local alvoDaRodada = nil;
+		local function alvoAtual()
+			return alvoDaRodada;
+		end;
+
+		local function listaInimigos()
+			local root = NDB.getRoot(sheet);
+			local out = {};
+			for par in string.gmatch(tostring(root.combInimigos or ""), "[^;]+") do
+				local c, nome, def = string.match(par, "^([^|]*)|([^|]*)|?(%d*)$");
+				if c ~= nil then out[#out + 1] = {cid = c, nome = nome, def = tonumber(def) or 0}; end;
+			end;
+			return out;
+		end;
+
+		-- anota o dano na fila da ficha: o Mestre (Escudo, aba Combate) le e desconta do PV do monstro
+		local function enfileira(root, alvo, nomeArma, critico, total)
+			pcall(function ()
+				local lista = root.combFila;
+				if lista == nil then lista = NDB.createChildNode(root, "combFila"); end;
+				local nd = NDB.createChildNode(lista, "f" .. tostring(os.time()) .. "_" .. tostring(math.random(1000, 9999)));
+				if nd == nil then return; end;
+				nd.alvo = alvo.cid;
+				nd.alvoNome = alvo.nome;
+				nd.arma = nomeArma;
+				nd.dano = total;
+				nd.critico = critico and "1" or "0";
+				nd.quem = tostring(root.nome or "");
+			end);
+		end;
+
+		local function rolarDano(mesa, nome, critico)
+			local root = NDB.getRoot(sheet);
+			local bforca = tonumber(root.bforcaTotal) or 0;
+			local dano = sheet.dano or "";
+			local buff = buffDaArma();
+
+			-- o dano do buff soma ao da arma (e dobra no critico, como o resto dos dados)
+			if (buff ~= nil) and (buff.dano ~= "") then
+				if dano == "" then
+					dano = buff.dano;
+				else
+					dano = dano .. " + " .. buff.dano;
+				end;
+			end;
+			if dano == "" then return; end;
+			local aprDano = tonumber(sheet.aprDano) or 0;
+			if aprDano ~= 0 then dano = dano .. " + " .. aprDano; end;
+
+			local rotulo = nome;
+			if (buff ~= nil) and (buff.adj ~= "") then
+				rotulo = nome .. " " .. buff.adj;
+			end;
+
+			local expr, lbl;
+			if critico then
+				expr = dano .. " + " .. dano .. " + " .. (bforca * 2);
+				lbl = "Dano CRITICO - " .. rotulo;
+			else
+				expr = dano .. " + " .. bforca;
+				lbl = "Dano - " .. rotulo;
+			end;
+
+			local rd = Firecast.interpretarRolagem(expr);
+			if (rd ~= nil) and rd.possuiAlgumDado then
+				local alvo = alvoAtual();
+					if alvo ~= nil then
+						mesa.activeChat:rolarDados(rd, lbl .. " contra " .. alvo.nome,
+							function (rolado)
+								enfileira(root, alvo, nome, critico, tonumber(rolado.resultado) or 0);
+							end);
+					else
+						mesa.activeChat:rolarDados(rd, lbl);
+					end;
+			end;
+		end;
+
+		local function doRoll(mesa, rollText, rollCrit, rollTarget, nome)
+			mesa.activeChat:rolarDados("1d100", rollText,
+				function (rolado)
+					local r = rolado.resultado;
+					if r <= rollCrit then
+						mesa.activeChat:enviarMensagem("SUCESSO CRITICO =D");
+						-- efeito de acerto decisivo da magia ativa na arma (ex.: Ataque Vorpal, rolagem menor que 05)
+						local bfc = buffDaArma();
+						if (bfc ~= nil) and (bfc.crit ~= "") and (bfc.critMax > 0) and (r <= bfc.critMax) then
+							mesa.activeChat:enviarMensagem(bfc.crit);
+						end;
+						rolarDano(mesa, nome, true);
+					elseif r >= 95 then
+						mesa.activeChat:enviarMensagem("FALHA CRITICA =(");
+					elseif r <= rollTarget then
+						mesa.activeChat:enviarMensagem("SUCESSO =)");
+						rolarDano(mesa, nome, false);
+					else
+						mesa.activeChat:enviarMensagem("FALHA =/");
+					end;
+				end);
+		end;
+
+		local function rolarAtaque(alvoSel, defMon)
+			alvoDaRodada = alvoSel;
+			local personagem = Firecast.getPersonagemDe(sheet);
+			if personagem == nil then return; end;
+			local mesa = personagem.mesa;
+			if not ((personagem.dono == mesa.meuJogador) or (mesa.meuJogador.isMestre)) then
+				showMessage("Voce nao pode rolar para este personagem.");
+				return;
+			end;
+
+			local root = NDB.getRoot(sheet);
+			local value = tonumber(sheet.periciaArma) or 0;
+			local nome = sheet.nome or "Arma";
+			local dif = string.lower(tostring(root.atribDificuldade or "normal"));
+			local condSuf;
+			dif, condSuf = daemonCondDif(root, dif);
+
+			-- bonus racial de ataque por prefixo (ex.: elfo +10% com espada/arco) -> entra na pericia ANTES do tipo
+			local bonusRacial = 0;
+			local bVal = tonumber(root.racaBonusArmaValor) or 0;
+			local bPref = root.racaBonusArmaPrefixos or "";
+			if bVal > 0 and bPref ~= "" then
+				local nomeL = string.lower(nome);
+				for pref in string.gmatch(bPref, "[^,]+") do
+					pref = string.lower((pref:gsub("^%s+", ""):gsub("%s+$", "")));
+					if pref ~= "" and string.sub(nomeL, 1, string.len(pref)) == pref then
+						bonusRacial = bVal;
+						break;
+					end;
+				end;
+			end;
+			value = value + bonusRacial + (tonumber(sheet.bonus) or 0) + (tonumber(sheet.aprBonus) or 0);
+
+			-- tipo de ataque: arma (+DEX), desarmado (+AGI), arco (metade da pericia, sem atributo)
+			local tipoAtk = string.lower(tostring(sheet.tipoAtaque or "arma"));
+			local destreza = (tonumber(root.destrezaBase) or 0) + (tonumber(root.destrezaMod) or 0);
+			local agilidade = (tonumber(root.agilidadeBase) or 0) + (tonumber(root.agilidadeMod) or 0);
+			if tipoAtk == "desarmado" then
+				value = value + agilidade;
+			elseif tipoAtk == "arco" then
+				value = math.floor(value / 2);
+			else
+				value = value + destreza;
+			end;
+
+			local valorAntesAmb = value;
+			local amb = string.lower(tostring(daemonAmbCod(root)));
+			if amb == "fac" then value = value * 2
+			elseif amb == "f30" then value = value + 30;
+			elseif amb == "f20" then value = value + 20;
+			elseif amb == "f10" then value = value + 10;
+			elseif amb == "d10" then value = value - 10;
+			elseif amb == "d20" then value = value - 20;
+			elseif amb == "d30" then value = value - 30;
+			elseif amb == "e50" then value = math.floor(value * 0.5);
+			elseif amb == "e25" then value = math.floor(value * 0.25); end;
+
+			local alvoBase, sufixo;
+			if dif == "facil" then
+				alvoBase = value * 2; sufixo = "Facil";
+			elseif dif == "dificil" then
+				alvoBase = math.floor(value / 2); sufixo = "Dificil";
+			else
+				alvoBase = value; sufixo = "Normal";
+			end;
+
+			local crit = math.max(math.ceil(value / 4), 5);
+			-- magia ativada na arma: "Ataque com Espada congelada ..." em vez de "Ataque - Espada ..."
+			local buffAt = buffDaArma();
+			local prefixo = "Ataque - ";
+			local nomeAt = nome;
+			if (buffAt ~= nil) and (buffAt.adj ~= "") then
+				prefixo = "Ataque com ";
+				nomeAt = nome .. " " .. buffAt.adj;
+			end;
+			local detalhe = "pericia " .. (tonumber(sheet.periciaArma) or 0);
+			if bonusRacial > 0 then detalhe = detalhe .. " + " .. bonusRacial .. " racial"; end;
+			if (tonumber(sheet.bonus) or 0) ~= 0 then detalhe = detalhe .. " + " .. (tonumber(sheet.bonus) or 0) .. " bonus"; end;
+			if (tonumber(sheet.aprBonus) or 0) ~= 0 then detalhe = detalhe .. " + " .. (tonumber(sheet.aprBonus) or 0) .. " aprim."; end;
+			if tipoAtk == "desarmado" then detalhe = detalhe .. " + " .. agilidade .. " AGI";
+			elseif tipoAtk == "arco" then detalhe = "(" .. detalhe .. ") / 2";
+			else detalhe = detalhe .. " + " .. destreza .. " DEX"; end;
+			if valorAntesAmb ~= value then detalhe = detalhe .. " | ambiente " .. (value - valorAntesAmb > 0 and "+" or "") .. (value - valorAntesAmb); end;
+			local rollText = prefixo .. nomeAt .. " (" .. detalhe .. ") " .. sufixo .. condSuf;
+				local alvoAt = alvoAtual();
+				if alvoAt ~= nil then rollText = rollText .. " contra " .. alvoAt.nome .. ((defMon ~= nil) and " (defende)" or ""); end;
+
+			local _resist = root.atribResistido; _resist = (_resist == true) or (_resist == 1) or (_resist == "true");
+			if _resist or (defMon ~= nil) then
+				local def = defMon or math.abs(tonumber(sheet.defesaAlvo) or 0);
+				local alvo = alvoBase + 50 - def;
+				local rt = rollText .. " [" .. alvoBase .. "+50-" .. def .. " = " .. alvo .. "%] (Crit " .. crit .. ")";
+				if alvo >= 100 then
+					mesa.activeChat:enviarMensagem(rt .. " -> SUCESSO AUTOMATICO =D");
+					rolarDano(mesa, nome, false);
+					return;
+				elseif alvo <= 0 then
+					mesa.activeChat:enviarMensagem(rt .. " -> FALHA AUTOMATICA =/");
+					return;
+				end;
+				doRoll(mesa, rt, crit, alvo, nome);
+			else
+				doRoll(mesa, rollText .. " [" .. alvoBase .. "%] (Crit " .. crit .. ")", crit, alvoBase, nome);
+			end;
+		end;
+
+		-- em combate, o clique no dado pergunta quem e o alvo (so inimigos vivos que o Mestre enviou)
+		local function escolheEAtaca()
+			local lista = listaInimigos();
+			if #lista == 0 then
+				rolarAtaque(nil);
+				return;
+			end;
+			local nomes = {};
+			for i = 1, #lista do nomes[i] = lista[i].nome; end;
+			nomes[#nomes + 1] = "(sem alvo: só rolar)";
+			Dialogs.choose("Quem você ataca?", nomes,
+				function (ok, idx)
+					if not ok then return; end;
+					if idx > #lista then
+						rolarAtaque(nil, nil);
+						return;
+					end;
+					local alvo = lista[idx];
+					if alvo.def > 0 then
+						Dialogs.confirmYesNo(alvo.nome .. " vai defender? (Defesa " .. alvo.def .. ": o acerto passa a ser seu ataque + 50 - " .. alvo.def .. ")",
+							function (defende)
+								if defende then rolarAtaque(alvo, alvo.def); else rolarAtaque(alvo, nil); end;
+							end);
+					else
+						rolarAtaque(alvo, nil);
+					end;
+				end);
+		end;
+		]]>
+	</script>
+
+	<button align="left" width="35" fontColor="#E8E3D4" onClick="escolheEAtaca();" hint="Rolar ataque. Em combate, pergunta quem você ataca">
+		<image align="client" height="20" width="20" style="autoFit" src="images/ic_dadod20.png"/>
+	</button>
+	<layout align="right" width="418">
+		<rectangle align="left" width="50" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+			<edit align="client" class="transparente" field="periciaArma" type="number" vertTextAlign="center" horzTextAlign="center"/>
+		</rectangle>
+		<rectangle align="left" width="60" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}"><comboBox class="transparente" align="client" field="tipoAtaque" items="{'Dex','Agi','Dis'}" values="{'arma','desarmado','arco'}" fontColor="#E8E3D4"/></rectangle>
+		<rectangle align="left" width="45" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}"><edit align="client" class="transparente" field="bonus" type="number" vertTextAlign="center" horzTextAlign="center"/></rectangle>
+		<rectangle align="left" width="55" color="#171C27" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+			<label align="client" field="periciaArmaTotal" fontColor="#F0EBDD" horzTextAlign="center" vertTextAlign="center"/>
+		</rectangle>
+		<rectangle align="left" width="50" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+			<edit align="client" class="transparente" field="periciaDefesa" type="number" vertTextAlign="center" horzTextAlign="center"/>
+		</rectangle>
+		<rectangle align="left" width="50" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+			<edit align="client" class="transparente" field="defesaAlvo" type="number" vertTextAlign="center" horzTextAlign="center"/>
+		</rectangle>
+		<rectangle align="left" width="80" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+			<edit align="client" class="transparente" field="dano" vertTextAlign="center" horzTextAlign="leading" margins="{left=4,right=4}"/>
+		</rectangle>
+		<button align="left" width="28" text="X" onClick="askForDelete();" fontColor="#E6140F" fontStyle="bold" hint="Excluir"/>
+	</layout>
+	<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3,left=2,right=2}">
+		<button name="btnTiraBuff" text="x" align="right" width="18" visible="false" fontColor="#E6140F" fontStyle="bold"
+				margins="{top=1, bottom=1}" hint="Remover o efeito ativo desta arma">
+			<event name="onClick">
+				Dialogs.confirmYesNo("Remover o efeito \"" .. (sheet.buffAdj or "") .. "\" desta arma?",
+					function (ok)
+						if ok then
+							daemonDesativaBuffArma(sheet)
+						end
+					end)
+			</event>
+		</button>
+		<label name="lblBuff" align="right" width="200" text="" fontSize="10" fontColor="#D8B35A" fontStyle="bold"
+			   horzTextAlign="trailing" vertTextAlign="center" margins="{right=4}" visible="false"
+			   hint="Magia ativada nesta arma (botão A no Grimório). O ataque sai com este efeito e soma o dano da magia."/>
+		<edit align="client" class="transparente" field="nome" vertTextAlign="center" horzTextAlign="leading" margins="{left=4,right=4}"/>
+	</rectangle>
+	<dataLink fields="{'buffMagia','buffAdj','buffDano','buffOrigem','buffDesc','buffRest'}">
+		<event name="onChange">
+			if sheet==nil then return end
+			local mg = sheet.buffMagia or ""
+			if mg == "" then
+				self.lblBuff.visible = false
+				self.lblBuff.text = ""
+				self.btnTiraBuff.visible = false
+			else
+				local adj = sheet.buffAdj or ""
+				local orig = sheet.buffOrigem or ""
+				self.lblBuff.text = ((adj ~= "") and adj or mg) .. (((sheet.buffRest or "") ~= "") and ("  ·  " .. sheet.buffRest .. " rod.") or "")
+				self.lblBuff.hint = "Magia ativada: " .. mg .. ((orig ~= "") and (" (de " .. orig .. ")") or "") .. (((sheet.buffDesc or "") ~= "") and ("\n" .. sheet.buffDesc) or "")
+				self.lblBuff.visible = true
+				self.btnTiraBuff.visible = true
+			end
+		</event>
+	</dataLink>
+	<dataLink fields="{'nome','tipoAtaque'}">
+		<event name="onChange">
+			if sheet==nil then return end
+			daemonAprimEfeitos(NDB.getRoot(sheet))
+		</event>
+	</dataLink>
+	<dataLink fields="{'periciaArma','tipoAtaque','destreza','agilidade','bonus','aprBonus','nome'}">
+		<event name="onChange">
+			if sheet==nil then return end
+			local novo = daemonTotalAtaque(NDB.getRoot(sheet), sheet)
+			if sheet.periciaArmaTotal ~= novo then sheet.periciaArmaTotal = novo end
+		</event>
+	</dataLink>
+</form>

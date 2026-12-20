@@ -28,8 +28,8 @@
 				  maxScaledWidth="$(maxScaledWidth or maxWidth or 233)" avoidScale="true"
 				  name="$(baseName)">
 				  
-				<edit name="edt$(baseName)" align="top" class="infoNoTopo" field="$(field)" fontSize="13"/>
-				<horzLine name="lin$(baseName)" align="top" strokeColor="#FFFFFF50" strokeSize="1"/>
+				<edit name="edt$(baseName)" align="top" class="infoNoTopo" field="$(field)" fontSize="$(fontSize or 13)"/>
+				<horzLine name="lin$(baseName)" align="top" strokeColor="#E8E3D450" strokeSize="1"/>
 				<label name="lab$(baseName)" align="top" class="tituloCampo" text="$(titulo)" vertTextAlign="leading" wordWrap="true" textTrimming="none"/>															
 				
 				<script>    self.$(baseName):setHeight(self.edt$(baseName):getHeight() + self.lab$(baseName):getHeight() + self.lin$(baseName):getHeight());</script>								
@@ -44,7 +44,7 @@
 				  maxScaledWidth="$(maxScaledWidth or maxWidth or 233)" avoidScale="true"
 				  name="$(baseName)">
 				  
-				<edit name="edt$(baseName)" align="top" class="infoNoTopo" field="$(field)" fontSize="13" transparent="false" vertTextAlign="center"/>
+				<edit name="edt$(baseName)" align="top" class="infoNoTopo" field="$(field)" fontSize="$(fontSize or 13)" transparent="false" vertTextAlign="center"/>
 				<label name="lab$(baseName)" align="top" class="tituloCampo" text="$(titulo)" vertTextAlign="leading" wordWrap="true" textTrimming="none"/>															
 				
 				<script>    self.$(baseName):setHeight(self.edt$(baseName):getHeight() + self.lab$(baseName):getHeight());</script>				
@@ -108,7 +108,7 @@
 				</script>				  
 				  
 				<frame name="pan$(baseName)" align="top" frameStyle="frames/panel6/panel6.xml" height="60">
-					<comboBox name="cmb$(baseName)" frameRegion="ContentRegion" class="transparente" field="$(field)" items="$(items or {})" values="$(values or {})" horzTextAlign="center" vertTextAlign="center" fontSize="13"/>	
+					<comboBox name="cmb$(baseName)" frameRegion="ContentRegion" class="transparente" field="$(field)" items="$(items or {})" values="$(values or {})" horzTextAlign="center" vertTextAlign="center" fontSize="$(fontSize or 13)"/>	
 				</frame>
 				
 				<label name="lab$(baseName)" align="top" class="tituloCampo" autoSize="true" text="$(titulo)" horzTextAlign="center" vertTextAlign="leading" wordWrap="true" textTrimming="none"
@@ -354,16 +354,9 @@
 		</frame>
 	</template>
 	
-	<template name="magiaItemContentEditAndLine">
-		<edit name="edtNome" class="transparente" align="client" field="nome" margins="{left=4, right=4}" vertTextAlign="center"/>
-		<horzLine align="bottom" strokeColor="white"/>						
-		<button text="i" align="right" width="32" margins="{left=4, right=0, top=2, bottom=2}" onClick="showMagiaPopup();"/>		
-		<button text="@@DnD5e.spells.btn.delete" align="right" width="60" margins="{left=4, right=4, top=2, bottom=2}" onClick="askForDelete();"/>		
-	</template>
-	
 	<template name="magiaItemContent">
-		<script> 
-			<![CDATA[			
+		<script>
+			<![CDATA[
 			local function askForDelete()
 				Dialogs.confirmYesNo("@@DnD5e.generic.deleteConfirmation",
 									 function (confirmado)
@@ -375,28 +368,301 @@
 
 			local function showMagiaPopup()
 				local pop = self:findControlByName("popMagia");
-					
+
 				if pop ~= nil then
 					pop:setNodeObject(self.sheet);
 					pop:showPopupEx("bottomCenter", self.edtNome);
 				else
 					showMessage("Ops, bug.. nao encontrei o popup de magia para exibir");
-				end;				
+				end;
 			end;
-			]]>		
+
+			local function efeitoDaMagia()
+				local e = sheet.efeito or "";
+				if e == "" then e = "Dano"; end;
+				return e;
+			end;
+
+			local function semAcento(t)
+				t = string.lower(t or "");
+				local mapa = {["á"]="a", ["à"]="a", ["â"]="a", ["ã"]="a",
+							  ["é"]="e", ["ê"]="e", ["í"]="i",
+							  ["ó"]="o", ["ô"]="o", ["õ"]="o",
+							  ["ú"]="u", ["ç"]="c"};
+				for k, v in pairs(mapa) do
+					t = string.gsub(t, k, v);
+				end;
+				return t;
+			end;
+
+			local function rotuloDaRolagem()
+				local nome = sheet.nome or "";
+				local efeito = efeitoDaMagia();
+
+				if nome == "" then return efeito; end;
+
+				-- se o nome da magia ja carrega o tipo do efeito, prefixar
+				-- so repetiria a palavra: "Cura - Cura Magica"
+				if string.find(semAcento(nome), semAcento(efeito), 1, true) ~= nil then
+					return nome;
+				end;
+
+				return efeito .. " - " .. nome;
+			end;
+
+			local function ativarBuffArma()
+				if daemonAtivarBuffArma ~= nil then
+					daemonAtivarBuffArma(self.sheet);
+				end;
+			end;
+
+			local function rolarDanoMagia(confirmado)
+				-- magia que cresce com o nivel (veio do catalogo): recalcula a rolagem pelo nivel
+				-- atual do personagem antes de rolar, e deixa o campo Rolagem em dia
+				local escala = sheet.escala or "";
+				if (escala ~= "") and (daemonDanoPorNivel ~= nil) then
+					local atual = daemonDanoPorNivel(escala, NDB.getRoot(sheet).level);
+					if (atual ~= nil) and (atual ~= sheet.dano) then
+						sheet.dano = atual;
+					end;
+				end;
+
+				local dano = sheet.dano or "";
+				local notaFocus = "";
+				local focusCusto = nil;
+
+				-- Ataque magico: 1d6 por ponto de Focus (livro Arkanun). Focus = Forma (Criar) + Caminho da magia
+				-- + Foco/Maestria em Caminho se for o caminho principal. Rola sempre no maximo.
+				local nomeMg = (daemonNormaliza ~= nil) and daemonNormaliza(sheet.nome or "") or ""
+				if nomeMg == "ataque magico" then
+					local root = NDB.getRoot(sheet);
+					local chaves = {ar = "ar", terra = "terra", agua = "agua", fogo = "fogo", luz = "luz", trevas = "trevas"};
+					local cam = chaves[daemonNormaliza(sheet.caminhos or "")];
+					if cam == nil then
+						showMessage("Escolha o caminho do Ataque magico no i (Ar, Terra, Água, Fogo, Luz ou Trevas).");
+						return;
+					end;
+					local forma = tonumber(root.criar) or 0;
+					local valCam = tonumber(root[cam]) or 0;
+					local bonus = 0;
+					if (root.caminhoPrincipal == cam) then bonus = tonumber(root.focusCamBonus) or 0; end;
+					local focus = forma + valCam + bonus;
+					if focus < 1 then focus = 1; end;
+					dano = focus .. "d6";
+					notaFocus = " [Focus " .. focus .. ": Criar " .. forma .. " + " .. (sheet.caminhos or cam) .. " " .. valCam ..
+						((bonus > 0) and (" + " .. (root.focusCamNome or "bônus") .. " " .. bonus) or "") .. "]";
+					sheet.dano = dano;
+					focusCusto = forma + valCam;   -- o custo em PM nao leva o bonus de Foco/Maestria
+				end;
+
+				if dano == "" then
+					showMessage("Esta magia ainda nao tem rolagem. Clique em i, escolha o Efeito e preencha a Rolagem (ex: 2d6+3).");
+					return;
+				end;
+
+				local personagem = Firecast.getPersonagemDe(sheet);
+				if personagem == nil then return; end;
+
+				local mesa = personagem.mesa;
+				if not ((personagem.dono == mesa.meuJogador) or (mesa.meuJogador.isMestre)) then
+					showMessage("Voce nao pode rolar para este personagem.");
+					return;
+				end;
+
+				-- custo em PM (livro): so nas magias que NAO sao buff (essas pagam no botao A)
+				local ehBuff = ((sheet.buffAdj or "") ~= "") or ((sheet.buffAtr or "") ~= "");
+				local notaPM = "";
+				if (not ehBuff) and (daemonPMFalta ~= nil) then
+					local falta = daemonPMFalta(sheet, focusCusto);
+					if (falta > 0) and (not confirmado) then
+						local root2 = NDB.getRoot(sheet);
+						Dialogs.confirmYesNo("PM insuficiente: o custo e " .. daemonCustoPM(sheet, focusCusto) .. " e voce tem " ..
+							(tonumber(root2.pm) or 0) .. ". Lancar mesmo assim?",
+							function (ok) if ok then rolarDanoMagia(true); end; end);
+						return;
+					end;
+					notaPM = daemonCobraPM(sheet, focusCusto, false);
+				end;
+
+				local rd = Firecast.interpretarRolagem(dano);
+
+				if (rd ~= nil) and rd.possuiAlgumDado then
+					mesa.activeChat:rolarDados(rd, rotuloDaRolagem() .. notaFocus .. notaPM);
+				else
+					showMessage("Nao consegui entender a expressao: " .. dano);
+				end;
+			end;
+			]]>
 		</script>
-		
-		
-		
-		<!-- if (useCheckBox == "true") or (useCheckBox == true) then -->
-		<dndCheckBox align="left" field="marcacao" width="25"/>
-		<layout align="client">
-			<magiaItemContentEditAndLine/>			
-		</layout>		
-		<!-- else -->
-		<magiaItemContentEditAndLine/>
-		<!-- end; -->
-		
-		<script>self.height=32;</script>
+
+		<rectangle name="rctMagia" align="client" color="#171C27" strokeColor="#2B3547" strokeSize="1" margins="{left=3, right=3, top=2, bottom=2}">
+			<rectangle name="barMagia" align="left" width="3" color="#D8B35A" strokeSize="0"/>
+
+			<layout name="lytBotoes" align="right" width="78">
+				<button name="btnAtivar" text="A" align="left" width="22" margins="{left=2, top=8, bottom=8}" visible="false"
+						fontStyle="bold" fontColor="#D8B35A" onClick="ativarBuffArma();"
+						hint="Ativar o efeito desta magia em você ou em outra pessoa (buff de arma, de atributo ou de estado). Aparece em EFEITOS ATIVOS e o chat avisa com um resumo do que ela faz. Dá para lançar em vários alvos, exceto magia de concentração. Para desativar, clique de novo e escolha Desativar."/>
+				<button name="btnDano" text="D" align="left" width="22" margins="{left=2, top=8, bottom=8}"
+						fontStyle="bold" onClick="rolarDanoMagia();" hint="Rolar o dano desta magia"/>
+				<button text="i" align="left" width="22" margins="{left=3, top=8, bottom=8}" onClick="showMagiaPopup();" hint="Ver e editar os detalhes desta magia"/>
+				<button text="✕" align="left" width="22" margins="{left=3, right=3, top=8, bottom=8}" onClick="askForDelete();" hint="Apagar esta magia"/>
+			</layout>
+
+			<image name="imgCaminho" align="left" width="28" margins="{left=5, top=13, bottom=13}" style="autoFit"
+				   opacity="0" src="images/tinta/sig_ar.png"/>
+
+			<layout align="client" margins="{left=5, right=2}">
+				<rectangle align="top" height="22" color="#0A0D13" strokeColor="#252E40" strokeSize="1" margins="{top=4, right=2}">
+					<label name="lblAtiva" align="right" width="54" text="ATIVA" fontStyle="bold" fontSize="10" fontColor="#6FCB9A"
+							   horzTextAlign="center" vertTextAlign="center" visible="false" margins="{right=4}"/>
+						<edit name="edtNome" class="transparente" align="client" field="nome" margins="{left=6, right=4}"
+						  vertTextAlign="center" fontFamily="Georgia" fontColor="#F0EBDD" fontSize="13" textPrompt="Nome da magia"/>
+				</rectangle>
+				<label name="lblInfo" align="top" height="15" text="sem detalhes — clique em i"
+					   fontSize="10" fontColor="#8F98AA" margins="{left=3, right=2, top=1}" vertTextAlign="center"/>
+			</layout>
+		</rectangle>
+
+		<dataLink fields="{'caminhos','tipo','alcance','duracao','dano','efeito','buffAtivo','buffAtr'}">
+			<event name="onChange">
+				if sheet==nil then return end
+
+				local partes = {}
+
+				local function add(v)
+					if (v ~= nil) and (v ~= "") then partes[#partes+1] = tostring(v) end
+				end
+
+				add(sheet.caminhos)
+				add(sheet.tipo)
+				add(sheet.alcance)
+				add(sheet.duracao)
+
+				local dano = sheet.dano or ""
+				local efeito = sheet.efeito or ""
+				if efeito == "" then efeito = "Dano" end
+
+				local letras = {["Dano"]="D", ["Cura"]="C", ["Bônus"]="B", ["Penalidade"]="P", ["Outro"]="R"}
+				local cores  = {["Dano"]="#D2554A", ["Cura"]="#7FB88A", ["Bônus"]="#D8B35A",
+								["Penalidade"]="#D1804F", ["Outro"]="#9FB1CA"}
+
+				self.btnDano.text = letras[efeito] or "R"
+
+				-- botao A (ativar na arma) so para magia de Efeito "Bônus"
+				-- o A aparece em magia de efeito duradouro: Bonus/Penalidade, buff de atributo/arma, ou qualquer
+				-- magia cuja Duracao nao seja instantanea/imediata (invisibilidade, voo, protecoes...)
+				local durNorm = ""
+				if daemonNormaliza ~= nil then durNorm = daemonNormaliza(sheet.duracao or "") end
+				local duravel = (durNorm ~= "") and (string.find(durNorm, "instant", 1, true) == nil)
+							    and (string.find(durNorm, "imediat", 1, true) == nil)
+				local ehBuff = (sheet.efeito == "Bônus") or (sheet.efeito == "Penalidade") or
+							   ((sheet.buffAtr or "") ~= "") or ((sheet.buffAdj or "") ~= "") or duravel
+				self.btnAtivar.visible = ehBuff
+				self.btnAtivar.fontColor = ((sheet.buffAtivo or "") ~= "") and "#6FCB9A" or "#D8B35A"
+				self.lytBotoes.width = ehBuff and 102 or 78
+
+				if dano ~= "" then
+					partes[#partes+1] = string.lower(efeito) .. " " .. dano
+					self.btnDano.hint = "Rolar " .. string.lower(efeito) .. " desta magia: " .. dano
+					self.btnDano.fontColor = cores[efeito] or "#D8B35A"
+				else
+					self.btnDano.hint = "Sem rolagem definida — clique em i para preencher"
+					self.btnDano.fontColor = "#6F7788"
+				end
+
+				if #partes == 0 then
+					self.lblInfo.text = "sem detalhes — clique em i"
+					self.lblInfo.fontColor = "#8F98AA"
+				else
+					self.lblInfo.text = table.concat(partes, "   ·   ")
+					self.lblInfo.fontColor = "#C8C3B4"
+
+					-- magia ativada numa arma: destaque em verde e o nome da arma
+					local ativaEm = sheet.buffAtivo or ""
+					if ativaEm ~= "" then
+						self.lblInfo.text = "ATIVA em " .. ativaEm .. "   ·   " .. self.lblInfo.text
+						self.lblInfo.fontColor = "#6FCB9A"
+					end
+				end
+
+				-- magia ativada numa arma: o cartao inteiro fica esverdeado, com a etiqueta ATIVA
+				-- ao lado do nome e o nome da(s) arma(s) na linha de baixo (vale mesmo sem detalhes)
+				local ativaEm2 = sheet.buffAtivo or ""
+				local ativa = (ativaEm2 ~= "")
+				self.lblAtiva.visible = ativa
+				self.rctMagia.color = ativa and "#12261F" or "#171C27"
+				self.rctMagia.strokeColor = ativa and "#6FCB9A" or "#2B3547"
+				self.barMagia.color = ativa and "#6FCB9A" or "#D8B35A"
+				if ativa then
+					self.lblInfo.text = "Ativa em: " .. ativaEm2
+					self.lblInfo.fontColor = "#6FCB9A"
+				end
+
+				-- selo do caminho da magia (so os 12 que tem sigilo no livro;
+				-- os secundarios sao combinacoes e nao tem selo proprio)
+				local selos = {["Ar"]="ar", ["Terra"]="terra", ["Água"]="agua", ["Fogo"]="fogo",
+							   ["Luz"]="luz", ["Trevas"]="trevas", ["Arkanum"]="arkanum",
+							   ["Spiritum"]="spiritum", ["Humanos"]="humanos", ["Plantas"]="plantas",
+							   ["Animais"]="animais", ["Metamagia"]="metamagia"}
+
+				local arq = selos[sheet.caminhos]
+
+				if arq == nil then
+					self.imgCaminho.opacity = 0
+				else
+					-- o src do XML ja vem resolvido pelo compilador; deriva-se a
+					-- url dos outros selos trocando so o nome do arquivo
+					local atual = self.imgCaminho.src
+					local nova, trocas = string.gsub(atual, "sig_[a-z]+%.png", "sig_" .. arq .. ".png")
+
+					if trocas == 0 then
+						nova = "images/tinta/sig_" .. arq .. ".png"
+					end
+
+					self.imgCaminho.src = nova
+					self.imgCaminho.opacity = 0.8
+					self.imgCaminho.hint = sheet.caminhos
+				end
+			</event>
+		</dataLink>
+
+		<script>self.height=54;</script>
+	</template>
+	<template name="Atributo">
+		<image align="left" width="24" margins="{right=4, top=1, bottom=1}" style="autoFit" src="images/$(icon)"/>
+		<button text="$(text)" align="client" margins="{right=5}" fontColor="#E8E3D4" fontSize="12" horzTextAlign="leading">
+			<event name="onClick">
+				sheet.rollText = "$(text)"
+				sheet.rollValue = tonumber(sheet.$(field)Perc) or 0
+				RolarAtributo()
+			</event>
+		</button>
+		<edit field="$(field)Base" align="right" width="30" horzTextAlign="center" compilerOrder="1"/>
+		<edit field="$(field)Mod" align="right" width="30" horzTextAlign="center" compilerOrder="2"/>
+		<edit field="$(field)Out" align="right" width="30" horzTextAlign="center" compilerOrder="3"/>
+		<rectangle align="right" width="44" color="#E6140F0C" strokeColor="#3C4860" strokeSize="1" compilerOrder="4">
+			<label field="$(field)Perc" align="client" horzTextAlign="center" fontColor="#F0EBDD"/>
+		</rectangle>
+		<dataLink fields="{'$(field)Base', '$(field)Mod', '$(field)Out'}">
+			<event name="onChange">
+				if sheet==nil then return end
+				local base = (tonumber(sheet.$(field)Base) or 0)
+				local mod = (tonumber(sheet.$(field)Mod) or 0)
+				local out = (tonumber(sheet.$(field)Out) or 0)
+				local total = (mod + base + out)
+				sheet.$(field)Perc = total * 4
+				sheet.$(field)Total = total
+
+	            local nodes = NDB.getChildNodes(sheet.periciasArmas); 
+	            for i=1, #nodes, 1 do
+	                nodes[i].$(field) = total
+	            end
+
+	            nodes = NDB.getChildNodes(sheet.pericias); 
+	            for i=1, #nodes, 1 do
+	                nodes[i].$(field) = total
+	            end
+			</event>
+		</dataLink>
 	</template>
 </group>

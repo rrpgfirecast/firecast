@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form name="frmPericiaItem" height="25" width="350" margins="{top=2}">
+	<import file="templates.xml"/>
+	<import file="styles.xml"/>
+
 	 <script> 
 		<![CDATA[			
 		local function askForDelete()
@@ -21,56 +24,163 @@
 				showMessage("Ops, bug.. nao encontrei o popup para exibir");
 			end;				
 		end;
+
+		local function rolarPericia()
+			local personagem = Firecast.getPersonagemDe(sheet);
+			if personagem == nil then return; end;
+			local mesa = personagem.mesa;
+			if not ((personagem.dono == mesa.meuJogador) or (mesa.meuJogador.isMestre)) then
+				showMessage("Voce nao pode rolar para este personagem.");
+				return;
+			end;
+
+			local root = NDB.getRoot(sheet);
+			local value = tonumber(sheet.total) or 0;
+			local nome = sheet.nome or "Pericia";
+			local dif = string.lower(tostring(root.atribDificuldade or "normal"));
+			local condSuf;
+			dif, condSuf = daemonCondDif(root, dif);
+
+			local amb = string.lower(tostring(daemonAmbCod(root)));
+			if amb == "fac" then value = value * 2
+			elseif amb == "f30" then value = value + 30;
+			elseif amb == "f20" then value = value + 20;
+			elseif amb == "f10" then value = value + 10;
+			elseif amb == "d10" then value = value - 10;
+			elseif amb == "d20" then value = value - 20;
+			elseif amb == "d30" then value = value - 30;
+			elseif amb == "e50" then value = math.floor(value * 0.5);
+			elseif amb == "e25" then value = math.floor(value * 0.25); end;
+
+			local alvoBase, sufixo;
+			if dif == "facil" then
+				alvoBase = value * 2; sufixo = "Facil";
+			elseif dif == "dificil" then
+				alvoBase = math.floor(value / 2); sufixo = "Dificil";
+			else
+				alvoBase = value; sufixo = "Normal";
+			end;
+
+			local crit = math.max(math.ceil(value / 4), 5);
+			local rollText = nome .. " " .. sufixo .. condSuf;
+
+			local resOn = sheet.periciaResistido;
+			resOn = (resOn == true) or (resOn == 1) or (resOn == "true");
+
+			local alvo, rt;
+			if resOn then
+				local def = math.abs(tonumber(sheet.periciaResist) or 0);
+				alvo = alvoBase + 50 - def;
+				rt = rollText .. " [" .. alvoBase .. "+50-" .. def .. " = " .. alvo .. "%] (Crit " .. crit .. ")";
+			else
+				alvo = alvoBase;
+				rt = rollText .. " [" .. alvoBase .. "%] (Crit " .. crit .. ")";
+			end;
+
+			if alvo >= 100 then
+				mesa.activeChat:enviarMensagem(rt .. " -> SUCESSO AUTOMATICO =D");
+				return;
+			elseif alvo <= 0 then
+				mesa.activeChat:enviarMensagem(rt .. " -> FALHA AUTOMATICA =/");
+				return;
+			end;
+
+			mesa.activeChat:rolarDados("1d100", rt,
+				function (rolado)
+					local r = rolado.resultado;
+					if r <= crit then
+						mesa.activeChat:enviarMensagem("SUCESSO CRITICO =D");
+					elseif r >= 95 then
+						mesa.activeChat:enviarMensagem("FALHA CRITICA =(");
+					elseif r <= alvo then
+						mesa.activeChat:enviarMensagem("SUCESSO =)");
+					else
+						mesa.activeChat:enviarMensagem("FALHA =/");
+					end;
+				end);
+		end;
 	]]>
 	</script>
 
-	<edit align="client" vertTextAlign="center" field="nome"/>
-	<button align="right" width="30" text="i" onClick="showHabilidadePopup();"/>
-	<layout align="right" width="230">
-		<comboBox align="left" width="75" field="atributo" items="{'CON','FR','DEX','AGI','INT','WILL','PER','CAR','-'}" values="{'constituicao','forca','destreza','agilidade','inteligencia','vontade','percepcao','carisma','none'}"/>
+	<rectangle name="marcaProibida" align="left" width="3" color="#D1604F" strokeSize="0" visible="false"
+			   margins="{top=3,bottom=3,right=3}" hint="Ciência Proibida — conhecimento que a Igreja persegue"/>
 
-		<layout align="right" width="155">
-			<layout align="left" width="100">
-				<edit align="left" width="50" field="gasto" type="number" vertTextAlign="center" horzTextAlign="center"/>
-				<rectangle align="right" width="50" color="black" strokeColor="white" strokeSize="1" compilerOrder="3">
-					<label field="total" align="client" horzTextAlign="center"/>
-				</rectangle>
-			</layout>
+	<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}">
+		<edit align="client" class="transparente" vertTextAlign="center" field="nome" margins="{left=4,right=4}"/>
+	</rectangle>
 
-			<button text="R" align="right" width="25">
-				<event name="onClick">
-					local node = NDB.getRoot(sheet)
-					node.rollText = sheet.nome or "pericia"
-					node.rollValue = tonumber(sheet.total) or 0
-					node.roll = true
-				</event>
-			</button>
+	<dataLink fields="{'nome'}">
+		<event name="onChange">
+			if sheet==nil then return end
 
-			<dataLink fields="{'atributo','constituicao','forca','destreza','agilidade','inteligencia','vontade','percepcao','carisma','none','gasto'}">
-				<event name="onChange">
-					if sheet==nil then return end
+			local n = sheet.nome or ""
 
-					local atr = sheet.atributo or "none"
-					sheet.total = (tonumber(sheet.gasto) or 0) + (tonumber(sheet[atr]) or 0)
-				</event>
-			</dataLink>
+			-- string.find com plain=true evita aritmetica de bytes: "Ciências"
+			-- tem 9 bytes em UTF-8 e "Ciencias" tem 8, e os kits de Main.lfm
+			-- gravam sem acento enquanto o jogador pode digitar com
+			local proibida = (string.find(n, "Ciências", 1, true) == 1)
+							 or (string.find(n, "Ciencias", 1, true) == 1)
 
-			<button align="right" width="30" text="X" onClick="askForDelete();"/>
+			self.marcaProibida.visible = proibida
+
+			-- renomear a pericia pode muda-la de grupo: reavalia se ela aparece
+			pcall(daemonAtualizaLinhaPericia, self)
+		</event>
+	</dataLink>
+	<button align="right" width="30" text="i" onClick="showHabilidadePopup();" hint="Detalhes da perícia"/>
+	<layout align="right" width="362">
+		<rectangle align="left" width="50" color="#0A0D13" strokeColor="#3C4860" strokeSize="1">
+			<edit align="client" class="transparente" field="gasto" type="number" vertTextAlign="center" horzTextAlign="center"/>
+		</rectangle>
+		<layout align="left" width="75" margins="{left=2}">
+			<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}"><comboBox class="transparente" align="client" field="atributo" items="{'CON','FR','DEX','AGI','INT','VON','PER','CAR','-'}" values="{'constituicao','forca','destreza','agilidade','inteligencia','vontade','percepcao','carisma','none'}" fontColor="#E8E3D4"/></rectangle>
 		</layout>
+		<rectangle align="left" width="40" margins="{left=2}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><edit align="client" class="transparente" field="temp" type="number" vertTextAlign="center" horzTextAlign="center"/></rectangle>
+		<rectangle align="left" width="50" margins="{left=2}" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+			<label field="total" align="client" horzTextAlign="center"/>
+		</rectangle>
+
+		<imageCheckBox name="cbxPerResist" align="left" width="24" height="24" margins="{left=6,top=2}" field="periciaResistido" optimize="false" opacity="0.55" onMouseEnter="self.cbxPerResist.opacity = 1;" onMouseLeave="self.cbxPerResist.opacity = 0.55;" imageChecked="images/ic_resist_on.png" imageUnchecked="images/ic_resist_off.png"/>
+		<rectangle align="left" width="46" margins="{left=2}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1">
+			<edit align="client" class="transparente" field="periciaResist" type="number" vertTextAlign="center" horzTextAlign="center"/>
+		</rectangle>
+
+		<button align="right" width="30" fontColor="#E8E3D4" onClick="rolarPericia();" hint="Rolar perícia">
+			<image align="client" height="20" width="20" style="autoFit" src="images/ic_dadod20.png"/>
+		</button>
+
+		<dataLink fields="{'atributo','constituicao','forca','destreza','agilidade','inteligencia','vontade','percepcao','carisma','none','gasto','temp','fam'}">
+			<event name="onChange">
+				if sheet==nil then return end
+
+				-- o dataLink ainda dispara depois da pericia ser excluida; nesse
+				-- instante o no ja nao existe e ler/escrever nele levanta
+				-- "_objInvoke - Could not find the object"
+				pcall(function ()
+						local atr = sheet.atributo or "none"
+						local t = (tonumber(sheet.gasto) or 0) + (tonumber(sheet[atr]) or 0) + (tonumber(sheet.temp) or 0) + (tonumber(sheet.fam) or 0)
+							t = math.floor(t * 100 + 0.5) / 100
+						if sheet.total ~= t then sheet.total = t end
+					  end)
+			</event>
+		</dataLink>
+
+		<button align="right" width="30" text="X" onClick="askForDelete();" fontColor="#E6140F" fontStyle="bold" hint="Excluir"/>
 	</layout>
 
 	<dataLink fields="{'gasto'}">
 		<event name="onChange">
 			if sheet==nil then return end
 
-			local node = NDB.getRoot(sheet)
-			local nodes = NDB.getChildNodes(node.pericias)
-			local pts = 0
-			for i=1, #nodes, 1 do
-				pts = pts + (tonumber(nodes[i].gasto) or 0)
-			end
-
-			node.ptsPericias = pts
+			pcall(function ()
+					-- agrupado: ver daemonAgendaRecalc em Main.lfm
+					daemonAgendaRecalc(NDB.getRoot(sheet), "pericias")
+				  end)
 		</event>
 	</dataLink>
+
+	<event name="onNodeReady">
+		if sheet==nil then return end
+		pcall(daemonRegistraPericia, self)
+	</event>
 </form>

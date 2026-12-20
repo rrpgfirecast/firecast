@@ -1,12 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form name="frmAprimoramentoItem" height="25" width="350" margins="{top=2}">
+	<import file="templates.xml"/>
+	<import file="styles.xml"/>
 	 <script> 
 		<![CDATA[			
 		local function askForDelete()
 			Dialogs.confirmYesNo("Deseja realmente apagar esse aprimoramento?",
 								 function (confirmado)
 									if confirmado then
+										local root = NDB.getRoot(sheet);
 										NDB.deleteNode(sheet);
+
+										-- recalcula o total gasto apos a exclusao
+										local nodes = NDB.getChildNodes(root.aprimoramentos);
+										local pts = 0;
+										for i=1, #nodes, 1 do
+											if nodes[i].kit == nil or nodes[i].kit == "" then
+												pts = pts + (tonumber(nodes[i].custo) or 0);
+											end;
+										end;
+										root.ptsAprimoramentos = pts;
+										daemonAprimEfeitos(root);
 									end;
 								 end);
 		end;
@@ -23,12 +37,15 @@
 		end;
 	]]>
 	</script>
-
-	<edit align="client" vertTextAlign="center" field="nome"/>
-	<edit align="right" width="30" field="custo" type="number" vertTextAlign="center" horzTextAlign="center"/>
-	<button align="right" width="30" text="i" onClick="showHabilidadePopup();"/>
-	<button align="right" width="30" text="X" onClick="askForDelete();"/>
-
+	<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}"><edit align="client" class="transparente" vertTextAlign="center" field="nome" margins="{left=4,right=4}"/></rectangle>
+	<layout align="right" width="192">
+		<rectangle align="left" width="44" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><edit align="client" class="transparente" field="custo" type="number" vertTextAlign="center" horzTextAlign="center"/></rectangle>
+		<label name="lblNvApr" align="left" width="34" text="" fontSize="10" fontColor="#8E88E2" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" hint="Nível atual / nível máximo"/>
+		<button name="btnApSobe" align="left" width="22" text="▲" visible="false" margins="{left=2}" onClick="daemonAprimMuda(sheet, 1);" hint="Subir um nível (o custo acompanha)"/>
+		<button name="btnApDesce" align="left" width="22" text="▼" visible="false" margins="{left=2}" onClick="daemonAprimMuda(sheet, -1);" hint="Descer um nível"/>
+		<button align="left" width="30" text="i" margins="{left=2}" onClick="showHabilidadePopup();" hint="Detalhes / habilidade"/>
+		<button align="left" width="30" text="X" margins="{left=2}" onClick="askForDelete();" fontColor="#E6140F" fontStyle="bold" hint="Excluir"/>
+	</layout>
 	<dataLink fields="{'custo'}">
 		<event name="onChange">
 			if sheet==nil then return end
@@ -37,17 +54,38 @@
 			local nodes = NDB.getChildNodes(node.aprimoramentos)
 			local pts = 0
 			for i=1, #nodes, 1 do
-				pts = pts + (tonumber(nodes[i].custo) or 0)
+				if nodes[i].kit == nil or nodes[i].kit == "" then
+					pts = pts + (tonumber(nodes[i].custo) or 0)
+				end
 			end
 			node.ptsAprimoramentos = pts
 
 			nodes = NDB.getChildNodes(node.poderes)
 			pts = 0
 			for i=1, #nodes, 1 do
-				pts = pts + (tonumber(nodes[i].custo) or 0)
+				pts = pts + (tonumber(nodes[i].totalPoder) or 0)
 			end
 			node.ptsPoderes = pts
 
+		</event>
+	</dataLink>
+
+	<dataLink fields="{'nome','aprNivel','aprAlvo'}">
+		<event name="onChange">
+			if sheet==nil then return end
+			daemonAprimEfeitos(NDB.getRoot(sheet))
+		</event>
+	</dataLink>
+
+	<dataLink fields="{'aprNivel','aprMax'}">
+		<event name="onChange">
+			if sheet==nil then return end
+			local mx = tonumber(sheet.aprMax) or 0
+			local nv = tonumber(sheet.aprNivel) or 1
+			-- so aprimoramento com mais de um nivel mostra o nivel e os botoes
+			self.lblNvApr.text = (mx > 1) and (tostring(nv) .. "/" .. tostring(mx)) or ""
+			self.btnApSobe.visible = (mx > 1)
+			self.btnApDesce.visible = (mx > 1)
 		</event>
 	</dataLink>
 </form>

@@ -6,5 +6,5 @@
 			<edit align="left" width="290" field="$(field)" vertTextAlign="center" />
 		</layout>
 	</template>
-	<richEdit align="client" field="background" backgroundColor="#333333" defaultFontSize="12" defaultFontColor="white"/>
+	<richEdit align="client" field="background" backgroundColor="#10141D" defaultFontSize="12" defaultFontColor="#E8E3D4"/>
 </form>
