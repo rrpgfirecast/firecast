@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmBestiarioItem" height="30" width="900" margins="{top=2}">
+	<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1">
+		<label align="left" width="230" field="nome" margins="{left=8}" fontSize="12" fontStyle="bold" fontColor="#F0EBDD" vertTextAlign="center"/>
+		<label name="lblBestDet" align="client" text="" margins="{left=6,right=8}" fontSize="11" fontColor="#C8C3B4" vertTextAlign="center"/>
+	</rectangle>
+
+	<dataLink fields="{'pts','abates','missoes','dias','livros'}">
+		<event name="onChange">
+			if sheet == nil then return end
+			local function n0(v) return math.floor(tonumber(v) or 0) end
+			self.lblBestDet.text = string.format("%.2f", tonumber(sheet.pts) or 0) .. " pts  ·  " .. n0(sheet.abates) .. " abates  ·  " ..
+				n0(sheet.missoes) .. " missões  ·  " .. n0(sheet.dias) .. " dias de estudo  ·  " .. n0(sheet.livros) .. " livro(s)"
+		</event>
+	</dataLink>
+</form>

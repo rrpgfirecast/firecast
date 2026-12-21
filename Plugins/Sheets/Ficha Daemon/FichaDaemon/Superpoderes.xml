@@ -1,0 +1,270 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmSuperPoderes" align="client" scale="1.25">
+	<rectangle align="client" color="#121722" strokeSize="0" hitTest="false"/>
+	<image name="texPoderes" align="none" left="0" top="0" width="1424" height="720"
+		   style="stretch" hitTest="false" opacity="1" src="images/tinta/fundo_suave.png"/>
+
+
+	<template name="SpBarra">
+		<rectangle align="top" height="24" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=4,bottom=3}"><rectangle align="left" width="3" color="$(cor or '#D8B35A')" strokeSize="0"/><label align="client" class="rubrica" text="$(text)" horzTextAlign="leading" vertTextAlign="center" margins="{left=8}"/></rectangle>
+	</template>
+
+	<template name="SpCtrlEdit">
+		<layout align="top" height="26" margins="{top=3,left=6,right=6}">
+			<label align="left" width="$(w or 165)" text="$(text)" fontColor="#C8C3B4" vertTextAlign="center" fontSize="11"/>
+			<rectangle align="left" width="55" margins="{left=4}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><edit field="$(field)" align="client" class="transparente" horzTextAlign="center" type="number"/></rectangle>
+		</layout>
+	</template>
+
+	<template name="SpCtrlView">
+		<layout align="top" height="26" margins="{top=3,left=6,right=6}">
+			<label align="left" width="$(w or 165)" text="$(text)" fontColor="#C8C3B4" vertTextAlign="center" fontSize="11"/>
+			<rectangle align="left" width="55" margins="{left=4}" color="#171C27" strokeColor="#3C4860" strokeSize="1"><label field="$(field)" name="$(name or '')" align="client" horzTextAlign="center" fontColor="#F0EBDD"/></rectangle>
+		</layout>
+	</template>
+
+	<template name="SpRefLinha">
+		<layout align="top" height="17" margins="{left=8,right=8,top=1}"><label align="client" text="$(text)" fontColor="#C8C3B4" fontSize="10" vertTextAlign="center" wordWrap="true"/></layout>
+	</template>
+
+	<template name="SpRegra">
+		<layout align="top" height="$(h)" margins="{left=8,right=8,top=2}"><label align="client" text="$(text)" fontColor="#C8C3B4" fontSize="10" wordWrap="true" textTrimming="none" vertTextAlign="leading"/></layout>
+	</template>
+
+	<script>
+		<![CDATA[
+		-- Classes de Poderes (Tabela 1.1) -> poderes de cada uma (Lista de Poderes, pags. 26-27)
+		SP_CLASSES = {};
+		SP_CLASSES['Aumento de Atributos'] = {'Agilidade','Carisma','Constituição','Destreza','Força','Força de Vontade','Inteligência','Percepção'};
+		SP_CLASSES['Controle de Energia'] = {'Absorção de Energia','Controle Catalizador','Controle de Eletricidade','Controle de Fogo','Controle de Gravidade','Controle de Luz','Controle de Magnetismo','Controle de Ondas de Rádio','Controle de Radiação','Controle de Som','Controle de Trevas','Conversão de Energia','Darkforce','Energia Cinética','Esponja de Energia','Manipulação do Frio','Plasma','Vampiro Energético'};
+		SP_CLASSES['Controle de Formas de Vida'] = {'Alterações de Sentidos','Alterações de Sonhos','Bio-Vampirismo','Campo de Marah','Cientista Louco','Conjurador de Demônios','Controle de Emoções','Controle de Mortos-Vivos','Controle de Plantas','Controle Hipnótico','Cura em outras Pessoas','Exorcismo','Ferormônios','Indutor do Sono','Manipulação Neural','Moldar a Carne','Pragas','Transferência de Mentes','Vertigem'};
+		SP_CLASSES['Controle de Matéria'] = {'Animação de Objetos','Atrito','Conjuração','Controle de Máquinas','Controle do Clima','Crescimento','Cristalização','Diminuição de Tamanho','Disruptura Molecular','Fusão','Geoforça','Moldar Matéria'};
+		SP_CLASSES['Controle de Poderes'] = {'Controle de Poderes','Duplicação de Poderes','Focus','Transferência de Poderes','Vampirismo de Poderes'};
+		SP_CLASSES['Criação de Matéria'] = {'Bolhas','Criação de Mísseis','Criação Elemental','Criação Mecânica','Criação Molecular','Spray','Teias'};
+		SP_CLASSES['Emissão de Energia'] = {'Ataques Sonoros','Doppelganger Energético','Geração de Eletricidade','Geração de Fogo','Geração de Frio','Geração de Radiação','Golpe Cinético','Raio Laser/Energia','Vibração'};
+		SP_CLASSES['Movimentações Especiais'] = {'Andar sobre a Água','Caminho de Energia','Corpo Astral','Corrida','Disco Voador','Escalar Paredes','Escavações','Foguete','Furacão','Levitação','Molas','Natação','Onda de Matéria','Planar','Portal','Reformação Corporal','Saltos','Teleportação','Viagem Dimensional','Vôo'};
+		SP_CLASSES['Alterações Corpóreas'] = {'Adaptação Corpórea','Alongamento Corpóreo','Armadura Corpórea','Cabelos Vivos','Corpo Energético','Disfarce de Camaleão','Habilidades Animais','Habilidades Botânicas','Habilidades Químicas','Imitação','Intangibilidade','Invisibilidade','Manipulação de Massa','Metamorfose','Mudança de Idade','Multiplicação','Plasticidade Corpórea','Ricochete','Separação Anatômica','Transformação Corpórea','Transformação em Animal'};
+		SP_CLASSES['Poderes Ilusionários'] = {'Alucinações','Animação de Imagens','Duplicação Ilusória','Ilusões'};
+		SP_CLASSES['Poderes de Combate'] = {'Armas Naturais','Berserker','Cauda','Criação de Armamentos','Habilidade de Gnomo','Múltiplos Membros'};
+		SP_CLASSES['Poderes Defensivos'] = {'Armadura Corporal Artificial','Barreira Astral','Campo Antimagia','Campo de Força','Campo de Força Balístico','Campo de Força Eletrostático','Campo de Força vs. Energia','Defesa Mental','Resistência a Ácidos','Resistência a Ataques Sonoros','Resistência a Doenças','Resistência a Eletricidade','Resistência a Radiação','Resistência a Venenos','Resistência ao Fogo','Resistência ao Frio','Sentidos Protegidos'};
+		SP_CLASSES['Poderes de Detecção'] = {'Detectar Energia','Detectar Espíritos','Detectar Fraquezas','Detectar Magia','Detectar Poder','Detectar Psiônico','Detectar Vida','Infravisão','Radar','Rastreamento','Sensitivo','Sentidos Aguçados - Audição','Sentidos Aguçados - Olfato','Sentidos Aguçados - Paladar','Sentidos Aguçados - Tato','Sentidos Aguçados - Visão','Sentir o Chi','Sexto Sentido','Sonar','Visão 360°','Visão de Raios X','Visão Microscópica','Visão Telescópica','Visão Termográfica/Infravermelha','Visão Ultra-Violeta'};
+		SP_CLASSES['Poderes Físicos'] = {'Adaptação Digestiva','Controle Vocal','Hipervelocidade','Invulnerabilidade','Liberdade de Movimentação','Pele de Armadura','Regeneração','Resistência Corporal','Respirar Debaixo d´Água','Toque Químico'};
+		SP_CLASSES['Poderes Mentais'] = {'Alucinações Mentais','Clairaudiência','Clarividência','Comunicação com Animais','Comunicação com Cibernéticos','Conhecimento de Encarnações','Dreno Mental','Duplicação Mental','Empatia','Espírito Livre','Invisibilidade Mental','Línguas','Mediunidade','Memória Total','Poscognição','Precognição','Rajada Mental','Sentidos Cósmicos','Sentidos Remotos','Sonda Mental','Telecinésia','Telelocalização','Telepatia','Viagem em Sonhos','Vontade de Ferro'};
+		SP_CLASSES['Transformação de Matéria'] = {'Coloração','Combustão','Conversão Elemental','Conversão Molecular','Desintegração','Ionização'};
+
+		-- atualiza o combo de poderes do topo da lista conforme a classe escolhida
+		function spAtualizarComboPoderes()
+			if sheet == nil then return; end;
+
+			local lista = SP_CLASSES[tostring(sheet.selClasse or '')];
+			local items = {'-'};
+			if lista ~= nil then
+				for i = 1, #lista, 1 do
+					items[#items + 1] = lista[i];
+				end;
+			end;
+
+			local cmb = self:findControlByName('cmbSelPoder');
+			if cmb ~= nil then
+				cmb:setItems(items);
+			end;
+
+			-- limpa a selecao se o poder nao pertence a nova classe
+			local p = tostring(sheet.selPoder or '');
+			if (p ~= '') and (p ~= '-') then
+				local ok = false;
+				if lista ~= nil then
+					for i = 1, #lista, 1 do
+						if lista[i] == p then ok = true; end;
+					end;
+				end;
+				if not ok then sheet.selPoder = '-'; end;
+			end;
+		end;
+
+		-- cria a linha do poder ja configurada com a selecao do topo
+		function spCriarPoder()
+			local listaCtrl = self:findControlByName('listaPoderes');
+			if listaCtrl == nil then return; end;
+
+			local novo = listaCtrl:append();
+			if novo == nil then return; end;
+
+			local c = tostring(sheet.selClasse or '');
+			local p = tostring(sheet.selPoder or '');
+			if (c ~= '') and (c ~= '-') then novo.classe = c; end;
+			if (p ~= '') and (p ~= '-') then
+				novo.poder = p;
+				novo.nome = p;
+			end;
+		end;
+		]]>
+	</script>
+
+	<popup name="popSuperPoder" width="420" height="360" backOpacity="0.4" autoScopeNode="false">
+		<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1">
+			<layout align="top" height="22" margins="{top=6,left=8,right=8}"><label align="client" text="Descrição / Mecânica do Poder" fontColor="#C8C3B4" fontSize="12" fontStyle="bold"/></layout>
+			<layout align="top" height="34" margins="{left=8,right=8}"><label field="poderInfo" align="client" fontColor="#F0EBDD" fontSize="10" wordWrap="true" textTrimming="none" vertTextAlign="leading"/></layout>
+			<layout align="top" height="15" margins="{left=8,right=8}"><label align="client" text="Anote abaixo o efeito, observações e evolução do poder." fontColor="#8F98AA" fontSize="10"/></layout>
+			<textEditor field="descricao" align="client" class="transparente" margins="{left=8,right=8,top=4,bottom=8}"/>
+		</rectangle>
+	</popup>
+
+	<scrollBox align="client">
+		<layout align="top" width="1015" height="860">
+			<rectangle left="0" top="0" width="1015" height="860" color="#111621" strokeSize="0" hitTest="false"/>
+
+			<layout align="top" height="40" margins="{left=4,right=4,bottom=4}">
+				<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="2">
+					<label align="client" text="SUPERPODERES — DAEMON SUPERS" fontColor="#E8E3D4" fontStyle="bold" fontSize="18" horzTextAlign="center" vertTextAlign="center"/>
+				</rectangle>
+			</layout>
+
+			<layout align="top" height="810" margins="{left=4,right=4}">
+
+				<rectangle align="right" width="280" color="#171C27" strokeColor="#3C4860" strokeSize="1" margins="{left=5}">
+					<SpBarra text="REGRAS (PÁGS. 24-29)"/>
+					<SpRegra h="30" text="• NP: controla o poder. NP 0 = igual à WILL, cai 1 a cada uso; comprado é fixo."/>
+					<SpRegra h="17" text="• Cada uso de poder gasta 1 WILL temporária."/>
+					<SpRegra h="30" text="• Recuperação: 1 WILL a cada 30 min; tudo com sono de 4h+."/>
+					<SpRegra h="17" text="• WILL 0: exausto, desmaia."/>
+					<SpRegra h="44" text="• Características (2 a 4 por poder): convertidas pela Supertabela — a ficha converte sozinha."/>
+					<SpRegra h="17" text="• Atributo: 6 pts = 1D (48 = 8D)."/>
+					<SpRegra h="17" text="• Dano: +1d6 a cada 6 pontos."/>
+					<SpRegra h="44" text="• Distância: multiplica a unidade do poder (Sentidos Remotos x10m: 18 pts = 10m)."/>
+					<SpRegra h="44" text="• Duração: cada ataque = 1 uso; prolongado (Vôo, Corrida) = 1 WILL a cada ~10 min."/>
+					<SpRegra h="44" text="• Sempre ativos (não gastam WILL): Sentidos Aguçados, Pele de Armadura, Sexto Sentido."/>
+					<SpRegra h="30" text="• NP vs NP: 50% + NP ativo − NP passivo."/>
+				</rectangle>
+
+				<layout align="client">
+					<layout align="top" height="235">
+						<rectangle align="left" width="237" height="235" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+							<SpBarra text="FORÇA DE VONTADE (WILL)" cor="#A58AE6"/>
+							<SpCtrlView text="WILL Total (atrib. Vontade)" field="vontadeTotal" w="150"/>
+							<SpCtrlEdit text="WILL Temporária" field="superWillTemp" w="150"/>
+							<layout align="bottom" height="28" margins="{bottom=6,left=6,right=6}">
+								<button align="client" text="Resetar WILL" hint="Restaura a WILL Temporária ao máximo (sono de 4h+)">
+									<event name="onClick">
+										sheet.superWillTemp = tonumber(sheet.vontadeTotal) or 0
+									</event>
+								</button>
+							</layout>
+							<SpRefLinha text="• Cada uso de poder gasta 1 WILL."/>
+							<SpRefLinha text="• Botão '>' desconta e anuncia no chat."/>
+						</rectangle>
+
+						<rectangle align="left" width="237" height="235" margins="{left=5}" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+							<SpBarra text="TESTE NP vs. NP"/>
+							<SpCtrlEdit text="NP poder ATIVO" field="npAtivo" w="130"/>
+							<SpCtrlEdit text="NP poder PASSIVO" field="npPassivo" w="130"/>
+							<SpCtrlView text="Chance (50+At−Pa)" field="npChance" w="130"/>
+							<layout align="bottom" height="28" margins="{bottom=6,left=6,right=6}">
+								<button align="client" text="Rolar 1d100" hint="Ativo vence se rolar igual ou abaixo da chance">
+									<event name="onClick">
+										local mesa = rrpg.getMesaDe(sheet)
+										local chance = tonumber(sheet.npChance) or 50
+										mesa.activeChat:rolarDados("1d100", "NP vs NP (" .. chance .. "%)",
+											function (rolado)
+												if chance >= rolado.resultado then
+													mesa.activeChat:enviarMensagem("PODER ATIVO VENCEU o conflito de NPs!")
+												else
+													mesa.activeChat:enviarMensagem("PODER PASSIVO RESISTIU ao conflito.")
+												end
+											end)
+									</event>
+								</button>
+							</layout>
+							<SpRefLinha text="• NP 0 = WILL temp. atual."/>
+						</rectangle>
+
+						<rectangle align="client" height="235" margins="{left=5}" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+							<SpBarra text="PONTOS DE SUPERPODERES" cor="#E2B04A"/>
+							<SpCtrlView text="Total disponível" field="superCarTotal" w="150"/>
+							<SpCtrlView text="Gasto" field="superCarGastoView" w="150"/>
+							<SpCtrlView text="Saldo" field="superCarSaldo" name="lblSuperSaldo" w="150"/>
+							<SpCtrlView text="Pontos por nível" field="superNivelBonus" w="150"/>
+							<SpCtrlEdit text="Pontos Aprimoramento" field="superAprimNivel" w="150"/>
+							<SpRefLinha text="• Total = Aprimoramento + 25/nível."/>
+							<SpRefLinha text="• Verde = fechou; vermelho = estourou."/>
+						</rectangle>
+					</layout>
+
+					<layout align="top" height="570" margins="{top=4}">
+						<rectangle align="client" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+							<SpBarra text="LISTA DE PODERES" cor="#4DB4AA"/>
+							<layout align="top" height="26" margins="{top=2,left=5,right=5}">
+								<label align="left" width="38" text="Criar:" fontColor="#C8C3B4" fontSize="11" vertTextAlign="center"/>
+								<rectangle align="left" width="170" margins="{top=1,bottom=1}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><comboBox align="client" class="transparente" field="selClasse" fontColor="#E8E3D4" fontSize="10" vertTextAlign="center" hint="1º) Escolha a classe do poder (Tabela 1.1, pág. 25)" items="{'-','Aumento de Atributos','Controle de Energia','Controle de Formas de Vida','Controle de Matéria','Controle de Poderes','Criação de Matéria','Emissão de Energia','Movimentações Especiais','Alterações Corpóreas','Poderes Ilusionários','Poderes de Combate','Poderes Defensivos','Poderes de Detecção','Poderes Físicos','Poderes Mentais','Transformação de Matéria'}"/></rectangle>
+								<rectangle align="left" width="195" margins="{left=4,top=1,bottom=1}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><comboBox align="client" name="cmbSelPoder" class="transparente" field="selPoder" fontColor="#E8E3D4" fontSize="10" vertTextAlign="center" hint="2º) Escolha o poder (Lista de Poderes, págs. 26-27)" items="{'-'}"/></rectangle>
+								<button text="+ Criar Poder" align="left" width="96" margins="{left=6,top=1,bottom=1}" onClick="spCriarPoder();" hint="3º) Cria a linha já configurada com nome, classe e colunas do poder"/>
+								<label align="client" text="A linha nasce configurada." margins="{left=8}" fontColor="#8F98AA" fontSize="10" vertTextAlign="center"/>
+							</layout>
+							<layout align="top" height="18" margins="{left=5,right=5}">
+								<label align="client" text="Nome do Poder" margins="{left=2}" fontColor="#E8E3D4" fontSize="10" vertTextAlign="center"/>
+								<layout align="right" width="258">
+									<label align="left" width="142" text="Poder (livro)" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+									<label align="left" width="42" text="Total" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+									<label align="left" width="74" text="" fontColor="#E8E3D4" fontSize="10"/>
+								</layout>
+							</layout>
+							<recordList name="listaPoderes" field="poderes" templateForm="frmSuperPoderItem" align="client" minQt="1" margins="{top=2,left=5,right=5,bottom=5}">
+								<event name="onCompare">return utils.compareStringPtBr(nodeA.nome, nodeB.nome)</event>
+							</recordList>
+						</rectangle>
+					</layout>
+				</layout>
+			</layout>
+		</layout>
+	</scrollBox>
+
+	<dataLink field="selClasse">
+		<event name="onChange">
+			spAtualizarComboPoderes()
+		</event>
+	</dataLink>
+
+	<dataLink field="ptsPoderes">
+		<event name="onChange">
+			if sheet==nil then return end
+			sheet.superCarGastoView = tonumber(sheet.ptsPoderes) or 0
+		</event>
+	</dataLink>
+
+	<dataLink fields="{'superAprimNivel','level'}">
+		<event name="onChange">
+			if sheet==nil then return end
+			local base = tonumber(sheet.superAprimNivel) or 0
+			local bonus = 25 * (tonumber(sheet.level) or 0)
+			sheet.superNivelBonus = bonus
+			sheet.superCarTotal = base + bonus
+		</event>
+	</dataLink>
+
+	<dataLink fields="{'npAtivo','npPassivo'}">
+		<event name="onChange">
+			if sheet==nil then return end
+			sheet.npChance = 50 + (tonumber(sheet.npAtivo) or 0) - (tonumber(sheet.npPassivo) or 0)
+		</event>
+	</dataLink>
+
+	<dataLink fields="{'superCarTotal','ptsPoderes'}">
+		<event name="onChange">
+			if sheet==nil then return end
+			local saldo = (tonumber(sheet.superCarTotal) or 0) - (tonumber(sheet.ptsPoderes) or 0)
+			sheet.superCarSaldo = saldo
+			pcall(function()
+				local lbl = self:findControlByName("lblSuperSaldo")
+				if lbl ~= nil then
+					if 0 > saldo then
+						lbl:setFontColor("#E6140F")
+					elseif saldo == 0 then
+						lbl:setFontColor("#7CFC00")
+					else
+						lbl:setFontColor("#F0EBDD")
+					end
+				end
+			end)
+		</event>
+	</dataLink>
+</form>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmMissaoItem" height="104" width="900" margins="{top=4}">
+	<import file="templates.xml"/>
+	<import file="styles.xml"/>
+	<script>
+		<![CDATA[
+		local function pedeSaque()
+				if sheet == nil then return end
+				sheet.saquePedido = "1"
+				sheet.saquePronto = "0"
+				showMessage("Pedido de saque enviado ao Mestre. Ele confirma e o saque é dividido.")
+			end
+
+			local function askForDelete()
+			Dialogs.confirmYesNo("Remover essa missão da sua ficha?",
+				function (confirmado)
+					if confirmado then NDB.deleteNode(sheet); end;
+				end);
+		end;
+		]]>
+	</script>
+
+	<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}">
+		<layout align="top" height="30" margins="{top=3,left=8,right=6}">
+			<button align="right" width="30" text="X" margins="{left=4}" fontColor="#E6140F" fontStyle="bold" hint="Remover a missão da ficha" onClick="askForDelete();"/>
+			<label name="lblMiSt" align="right" width="230" text="" fontStyle="bold" fontSize="11" horzTextAlign="trailing" vertTextAlign="center"/>
+			<label align="client" field="nome" fontStyle="bold" fontSize="13" fontColor="#F0EBDD" vertTextAlign="center"/>
+		</layout>
+
+		<layout align="top" height="26" margins="{top=1,left=8,right=8}">
+			<label align="client" field="descricao" fontSize="11" fontColor="#C8C3B4" vertTextAlign="center" wordWrap="true"/>
+		</layout>
+
+		<layout align="top" height="30" margins="{top=1,left=8,right=8}">
+			<layout align="right" width="130" margins="{top=3,bottom=3}">
+				<button name="btnSaque" align="client" text="Saquear" visible="false" fontColor="#E2B04A" fontStyle="bold" onClick="pedeSaque();" hint="Todos os monstros desta missão morreram: pede ao Mestre para dividir o saque"/>
+			</layout>
+			<label align="left" width="72" text="Progresso" fontSize="10" fontColor="#E8E3D4" vertTextAlign="center"/>
+			<label name="lblMiProg" align="left" width="90" text="" fontStyle="bold" fontSize="13" fontColor="#E2B04A" horzTextAlign="center" vertTextAlign="center"/>
+			<label align="left" width="90" text="Recompensa" margins="{left=16}" fontSize="10" fontColor="#E8E3D4" vertTextAlign="center"/>
+			<label name="lblMiRec" align="client" text="" fontStyle="bold" fontSize="12" fontColor="#E2B04A" vertTextAlign="center"/>
+		</layout>
+	</rectangle>
+
+	<dataLink fields="{'status','prog','meta','nome','pago','recPO','recPP','recPC','dividir','saquePronto'}">
+		<event name="onChange">
+			if sheet == nil then return end
+			self.btnSaque.visible = (tostring(sheet.saquePronto or "") == "1")
+			local st = sheet.status or "ativa"
+			local meta = tonumber(sheet.meta) or 0
+			local prog = tonumber(sheet.prog) or 0
+			if meta > 0 then
+				self.lblMiProg.text = prog .. " / " .. meta
+			else
+				self.lblMiProg.text = "-"
+			end
+			local po = tonumber(sheet.recPO) or 0
+			local pp = tonumber(sheet.recPP) or 0
+			local pc = tonumber(sheet.recPC) or 0
+			local n = math.floor(tonumber(sheet.dividir) or 1)
+			if n &lt; 1 then n = 1 end
+			local total = po * 100 + pp * 10 + pc
+			local parte = total
+			if st == "concluida" then parte = math.floor(total / n) end
+			local ppo = math.floor(parte / 100)
+			local resto = parte - ppo * 100
+			local ppp = math.floor(resto / 10)
+			local ppc = resto - ppp * 10
+			local partes = {}
+			if ppo > 0 then partes[#partes + 1] = ppo .. " PO" end
+			if ppp > 0 then partes[#partes + 1] = ppp .. " PP" end
+			if ppc > 0 then partes[#partes + 1] = ppc .. " PC" end
+			local txt = (#partes > 0) and table.concat(partes, ", ") or "sem dinheiro"
+			if n > 1 then
+				if st == "concluida" then
+					txt = txt .. "  (sua parte: valor dividido por " .. n .. ")"
+				else
+					txt = txt .. "  (valor cheio; ao concluir é dividido por " .. n .. ")"
+				end
+			end
+			self.lblMiRec.text = txt
+			if st == "concluida" then
+				self.lblMiSt.text = (sheet.pago == "1") and "CONCLUÍDA · recompensa recebida" or "CONCLUÍDA"
+				self.lblMiSt.fontColor = "#6FCF97"
+			elseif st == "falhou" then
+				self.lblMiSt.text = "FALHOU"
+				self.lblMiSt.fontColor = "#E6563F"
+			elseif st == "disponivel" then
+				self.lblMiSt.text = "NO QUADRO (disponível)"
+				self.lblMiSt.fontColor = "#9CB6E8"
+			else
+				self.lblMiSt.text = "EM ANDAMENTO"
+				self.lblMiSt.fontColor = "#E2B04A"
+			end
+		</event>
+	</dataLink>
+</form>

@@ -1,58 +1,257 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form name="frmPericias" align="client">
-	<scrollBox align="client">
-		<rectangle align="left" width="610" margins="{right=5}" color="black" strokeColor="white" strokeSize="1">
-			<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-				<button text="+" align="left" width="25">
-					<event name="onClick">
-						local node = self.periciasArmas:append()
-						if node then
-							local base = (tonumber(sheet.destrezaBase) or 0)
-							local mod = (tonumber(sheet.destrezaMod) or 0)
-							node.destreza = base + mod
-							local base = (tonumber(sheet.agilidadeBase) or 0)
-							local mod = (tonumber(sheet.agilidadeMod) or 0)
-							node.agilidade = base + mod
-						end
-					</event>
-				</button>
+	<rectangle align="client" color="#121722" strokeSize="0" hitTest="false"/>
+	<image name="texPericias" align="none" left="0" top="0" width="1780" height="900"
+		   style="stretch" hitTest="false" opacity="1" src="images/tinta/fundo_suave.png"/>
 
-				<label align="client" text="Perícias com Armas" margins="{left=5}"/>
-			</layout>
-			<recordList name="periciasArmas" field="periciasArmas" templateForm="frmPericiaArmaItem" align="client" layout="vertical" minQt="1" margins="{top=5,left=5,right=5,bottom=5}">
-				<event name="onCompare">
-			        return utils.compareStringPtBr(nodeA.nome, nodeB.nome)
-			    </event>
-			</recordList>
-		</rectangle>
-		<rectangle align="left" width="425" margins="{right=5}" color="black" strokeColor="white" strokeSize="1">
-			<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-				<button text="+" align="left" width="25">
-					<event name="onClick">
-						local node = self.pericias:append()
-						if node then
-							local atrs = {"constituicao","forca","destreza","agilidade","inteligencia","vontade","percepcao","carisma"}
-							for i,v in ipairs(atrs) do
-								local base = (tonumber(sheet[v.."Base"]) or 0)
-								local mod = (tonumber(sheet[v.."Mod"]) or 0)
-								node[v] = base + mod
+	<scrollBox align="client">
+
+		<layout name="lytMercado" align="top" height="150" margins="{left=10,right=10,top=10,bottom=8}">
+			<rectangle align="client" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+				<layout align="top" height="50">
+					<rectangle align="right" width="120" margins="{top=9,bottom=9,right=4}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1">
+						<label align="left" width="26" text="PC" fontColor="#E8E3D4" fontStyle="bold" fontSize="15" horzTextAlign="center" vertTextAlign="center" hint="Peças de cobre (10 PC = 1 PP)"/>
+						<edit align="client" class="transparente" field="equipamento.dinheiro.pc" type="number" fontColor="#F0EBDD" fontSize="16" horzTextAlign="center" vertTextAlign="center"/>
+					</rectangle>
+					<rectangle align="right" width="120" margins="{top=9,bottom=9,right=4}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1">
+						<label align="left" width="26" text="PP" fontColor="#C9D2DE" fontStyle="bold" fontSize="15" horzTextAlign="center" vertTextAlign="center" hint="Peças de prata: a moeda principal (10 PP = 1 PO)"/>
+						<edit align="client" class="transparente" field="equipamento.dinheiro.pp" type="number" fontColor="#F0EBDD" fontSize="16" horzTextAlign="center" vertTextAlign="center"/>
+					</rectangle>
+					<rectangle align="right" width="120" margins="{top=9,bottom=9,right=4}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1">
+						<label align="left" width="26" text="PO" fontColor="#E2B04A" fontStyle="bold" fontSize="15" horzTextAlign="center" vertTextAlign="center" hint="Peças de ouro: grandes negociações e gemas"/>
+						<edit align="client" class="transparente" field="equipamento.dinheiro.po" type="number" fontColor="#F0EBDD" fontSize="16" horzTextAlign="center" vertTextAlign="center"/>
+					</rectangle>
+					<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=13,bottom=13,left=4,right=6}">
+						<rectangle align="left" width="3" color="#E2B04A" strokeSize="0"/>
+						<button align="right" width="170" text="Rolar dinheiro inicial" fontColor="#D8B35A" fontSize="11" margins="{top=1,bottom=1,right=2}" onClick="daemonDinheiroInicial(NDB.getRoot(sheet))" hint="Rola o dinheiro de partida (4d6 x 30 Peças de Prata, Daemon Medieval). Só pode ser rolado uma vez."/>
+						<label align="client" text="MERCADO  ·  Daemon Medieval, cap. 8 (preços em Peças de Prata)" fontColor="#E2B04A" fontStyle="bold" fontSize="11" margins="{left=8}" vertTextAlign="center"/>
+					</rectangle>
+				</layout>
+
+				<rectangle align="top" height="30" color="#0F1520" strokeColor="#3C4860" strokeSize="1" margins="{top=2,left=8,right=8}">
+					<label name="lblMercRep" align="right" width="360" text="" fontSize="10" fontColor="#9CB6E8" horzTextAlign="trailing" margins="{right=8}" vertTextAlign="center" hint="Reputação do grupo com a Liga de Mercadores: muda o preço de compra e de venda. Quem define é o Mestre."/>
+					<dataLink fields="{'estoqueEra','localTam','mercadoMsg','mercadoOvr','eventoMercDelta','eventoMercEstq'}">
+						<event name="onChange">
+							if sheet ~= nil and daemonMercadoLista ~= nil and self.cmbMercItem ~= nil and self.cmbMercCat ~= nil then
+								daemonMercadoLista(self.cmbMercItem, self.cmbMercCat.value, self.edtMercBusca.text, NDB.getRoot(sheet))
 							end
-						end
+						</event>
+					</dataLink>
+					<dataLink fields="{'mercadoMod','repVisivel'}">
+						<event name="onChange">
+							if sheet == nil then return end
+							if tostring(sheet.repVisivel or "") ~= "1" then self.lblMercRep.text = "" return end
+							local mod = tonumber(sheet.mercadoMod) or 0
+							if mod == 0 then self.lblMercRep.text = "Reputação com comerciantes: neutra (preço normal)" return end
+							local nivel = "Aliado"
+							if mod &gt; 0 then nivel = (mod &gt;= 20) and "Hostil" or "Desconfiado" else nivel = (mod &lt;= -15) and "Aliado" or "Amigável" end
+							local venda = -mod / 2
+							self.lblMercRep.text = "Reputação com comerciantes: " .. nivel .. "  ·  compra " .. ((mod &gt; 0) and "+" or "") .. mod .. "%  ·  venda " .. ((venda &gt; 0) and "+" or "") .. venda .. "%"
+						</event>
+					</dataLink>
+					<label name="lblMercCarteira" align="client" text="" fontStyle="bold" fontSize="12" fontColor="#E2B04A" margins="{left=8}" vertTextAlign="center" hint="Seu dinheiro em todas as moedas. 1 PO = 10 PP = 100 PC."/>
+				</rectangle>
+
+				<layout name="lytMercadoLoja" align="client" visible="false">
+				<layout align="top" height="30" margins="{top=2,left=8,right=8}">
+					<label align="left" width="116" text="Trocar moedas" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center" hint="Troca uma moeda por outra, como o troco numa loja"/>
+					<button align="left" width="118" text="1 PO → 10 PP" margins="{right=4}" hint="Troca 1 peça de ouro por 10 de prata">
+						<event name="onClick">
+							daemonMoedaTroca(sheet, "po_pp")
+						</event>
+					</button>
+					<button align="left" width="118" text="10 PP → 1 PO" margins="{right=4}" hint="Troca 10 peças de prata por 1 de ouro">
+						<event name="onClick">
+							daemonMoedaTroca(sheet, "pp_po")
+						</event>
+					</button>
+					<button align="left" width="118" text="1 PP → 10 PC" margins="{right=4}" hint="Troca 1 peça de prata por 10 de cobre">
+						<event name="onClick">
+							daemonMoedaTroca(sheet, "pp_pc")
+						</event>
+					</button>
+					<button align="left" width="118" text="10 PC → 1 PP" hint="Troca 10 peças de cobre por 1 de prata">
+						<event name="onClick">
+							daemonMoedaTroca(sheet, "pc_pp")
+						</event>
+					</button>
+				</layout>
+
+				<layout align="top" height="30" margins="{top=2,left=8,right=8}">
+					<label align="left" width="116" text="Conversor" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center" hint="Digite um valor e escolha a moeda para ver quanto vale nas outras"/>
+					<rectangle align="left" width="90" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+						<edit name="edtMoedaVal" align="client" class="transparente" fontColor="#E8E3D4" text="1" horzTextAlign="center" vertTextAlign="center" margins="{left=4,right=4}">
+							<event name="onChange">
+								self.lblMoedaRes.text = daemonMoedaConverte(self.edtMoedaVal.text, self.cmbMoeda.value)
+							</event>
+						</edit>
+					</rectangle>
+					<rectangle align="left" width="80" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3,left=4}">
+						<comboBox name="cmbMoeda" align="client" class="transparente" fontColor="#E8E3D4" items="{'PO','PP','PC'}" values="{'po','pp','pc'}" value="po">
+							<event name="onChange">
+								self.lblMoedaRes.text = daemonMoedaConverte(self.edtMoedaVal.text, self.cmbMoeda.value)
+							</event>
+						</comboBox>
+					</rectangle>
+					<label name="lblMoedaRes" align="client" text="" fontStyle="bold" fontSize="12" fontColor="#C9D2DE" margins="{left=12}" vertTextAlign="center"/>
+				</layout>
+
+				<layout align="top" height="30" margins="{top=2,left=8,right=8}">
+					<label align="left" width="74" text="Categoria" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center"/>
+					<rectangle align="left" width="250" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+						<comboBox name="cmbMercCat" align="client" class="transparente" fontColor="#E8E3D4" hint="Armas, armaduras, roupas, comida, estalagem, animais, veículos, serviços...">
+							<event name="onMouseEnter">
+								daemonMercadoInicia(self.cmbMercCat, self.cmbMercItem)
+							</event>
+							<event name="onChange">
+								daemonMercadoLista(self.cmbMercItem, self.cmbMercCat.value, self.edtMercBusca.text, NDB.getRoot(sheet))
+							</event>
+						</comboBox>
+					</rectangle>
+					<label align="left" width="58" text="Buscar" margins="{left=12}" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center"/>
+					<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+						<edit name="edtMercBusca" align="client" class="transparente" fontColor="#E8E3D4" margins="{left=4,right=4}" vertTextAlign="center" hint="Digite parte do nome (espada, cavalo, estalagem...) para filtrar a lista">
+							<event name="onChange">
+								daemonMercadoLista(self.cmbMercItem, self.cmbMercCat.value, self.edtMercBusca.text, NDB.getRoot(sheet))
+							</event>
+						</edit>
+					</rectangle>
+				</layout>
+
+				<layout align="top" height="30" margins="{top=2,left=8,right=8}">
+					<label align="left" width="74" text="Item" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center"/>
+					<button align="right" width="100" text="Comprar" margins="{left=6}" fontColor="#E2B04A" fontStyle="bold" hint="Desconta o preço do dinheiro (PO/PP/PC) e põe o item no inventário">
+						<event name="onClick">
+							daemonMercadoComprar(sheet, self.cmbMercItem.value, self.edtMercQtd.text, sheet.mercadoGratis == true)
+						</event>
+					</button>
+					<rectangle align="right" width="56" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3,left=6}">
+						<edit name="edtMercQtd" align="client" class="transparente" fontColor="#E8E3D4" text="1" horzTextAlign="center" vertTextAlign="center" hint="Quantidade"/>
+					</rectangle>
+					<label align="right" width="34" text="Qtd" margins="{left=8}" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center"/>
+					<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+						<comboBox name="cmbMercItem" align="client" class="transparente" fontColor="#E8E3D4" hint="Itens da categoria escolhida, com o preço">
+							<event name="onMouseEnter">
+								daemonMercadoInicia(self.cmbMercCat, self.cmbMercItem)
+							</event>
+							<event name="onChange">
+								self.lblMercDet.text = daemonMercadoDetalhe(self.cmbMercItem.value)
+							</event>
+						</comboBox>
+					</rectangle>
+				</layout>
+
+				<layout align="top" height="28" margins="{top=2,left=8,right=8}">
+					<checkBox align="left" width="300" field="mercadoGratis" text="Não cobrar (item achado ou ganho)" fontSize="11" fontColor="#DAD5C6" hint="Põe o item no inventário sem descontar dinheiro"/>
+					<label align="client" field="mercadoMsg" fontSize="11" fontColor="#E2B04A" fontStyle="bold" vertTextAlign="center" horzTextAlign="trailing"/>
+				</layout>
+
+					<layout align="top" height="30" margins="{top=8,left=8,right=8}">
+						<label align="left" width="74" text="Vender" fontColor="#6FCF97" fontStyle="bold" fontSize="11" vertTextAlign="center"/>
+						<rectangle align="right" width="56" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3,left=6}">
+							<edit name="edtVendeQtd" align="client" class="transparente" fontColor="#E8E3D4" text="1" horzTextAlign="center" vertTextAlign="center" hint="Quantidade a vender">
+								<event name="onChange">
+									self.lblVendaDet.text = daemonVendaDetalhe(sheet, self.cmbVendeItem.value, self.edtVendeQtd.text)
+								</event>
+							</edit>
+						</rectangle>
+						<label align="right" width="34" text="Qtd" margins="{left=8}" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center"/>
+						<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+							<comboBox name="cmbVendeItem" align="client" class="transparente" fontColor="#E8E3D4" hint="Itens da sua bolsa">
+								<event name="onMouseEnter">
+									daemonVendaLista(self.cmbVendeItem, sheet)
+								</event>
+								<event name="onChange">
+									self.lblVendaDet.text = daemonVendaDetalhe(sheet, self.cmbVendeItem.value, self.edtVendeQtd.text)
+								</event>
+							</comboBox>
+						</rectangle>
+					</layout>
+
+					<layout align="top" height="30" margins="{top=2,left=8,right=8}">
+						<label align="left" width="74" text="Teste" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center"/>
+						<button align="right" width="100" text="Vender" margins="{left=6}" fontColor="#6FCF97" fontStyle="bold" hint="Vende o item e põe o dinheiro na carteira. Com um teste, o preço pode subir (ou cair)">
+							<event name="onClick">
+								daemonVende(sheet, self.cmbVendeItem.value, self.edtVendeQtd.text, self.cmbVendeTeste.value)
+							</event>
+						</button>
+						<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+							<comboBox name="cmbVendeTeste" align="client" class="transparente" fontColor="#E8E3D4" items="{'Sem teste (preço normal, 50%)','Barganha (Mercado)','Manipulação (Lábia)','Carisma (atributo)'}" values="{'normal','barganha','labia','carisma'}" value="normal" hint="Um bom teste faz o comerciante pagar mais; uma falha paga menos"/>
+						</rectangle>
+					</layout>
+
+					<label name="lblVendaDet" align="top" height="46" wordWrap="true" fontSize="11" fontColor="#C8C3B4" margins="{top=4,left=10,right=10}"
+						   text="Escolha um item da sua bolsa. O comerciante paga 50% do valor; um teste de Barganha, Lábia ou Carisma pode melhorar (ou piorar) o preço."/>
+
+				<label name="lblMercDet" align="client" wordWrap="true" fontSize="11" fontColor="#C8C3B4" margins="{top=4,left=10,right=10,bottom=6}"
+					   text="Escolha uma categoria e um item. A lista mostra o preço em Peças de Prata (PP); 10 PC = 1 PP e 10 PP = 1 PO."/>
+				</layout>
+				<label name="lblMercadoFechado" align="client" text="MERCADO FECHADO: o Mestre abre a loja quando houver mercado por perto. A troca e o conversor de moedas também ficam bloqueados." wordWrap="true" fontSize="11" fontColor="#8F97A6" horzTextAlign="center" vertTextAlign="center" margins="{left=12,right=12}"/>
+				<dataLink fields="{'mercadoAberto'}">
+					<event name="onChange">
+						if sheet == nil then return end
+						local semMesa = true
+						pcall(function () semMesa = (Firecast.getMesaDe(sheet) == nil) end)
+						local aberto = (sheet.mercadoAberto == "1") or semMesa
+						self.lytMercadoLoja.visible = aberto
+						self.lblMercadoFechado.visible = not aberto
+						if aberto then self.lytMercado.height = 620 else self.lytMercado.height = 150 end
 					</event>
-				</button>"/>
-				<label align="client" text="Perícias" margins="{left=5}"/>
-			</layout>
-			<recordList name="pericias" field="pericias" templateForm="frmPericiaItem" align="client" layout="vertical" minQt="1" margins="{top=5,left=5,right=5,bottom=5}">
-				<event name="onCompare">
-			        return utils.compareStringPtBr(nodeA.nome, nodeB.nome)
-			    </event>
-			</recordList>
-		</rectangle>
-		<rectangle align="left" width="300" margins="{right=5}" color="black" strokeColor="white" strokeSize="1">
-			<layout align="top" height="25" margins="{top=5,left=5,right=5}">
-				<label align="client" text="Idiomas" margins="{left=5}"/>
-			</layout>
-			<textEditor align="client" field="idiomas" margins="{left=5,right=5,bottom=5}"/>
-		</rectangle>
+				</dataLink>
+			</rectangle>
+		</layout>
+
+		<layout align="top" height="500" margins="{left=10,right=10,top=10,bottom=8}">
+			<rectangle align="client" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+				<layout align="top" height="50" margins="{top=4,left=8,right=5}">
+					<!-- indicador de bolsa conforme quantidade de moedas -->
+					<layout align="right" width="46" margins="{right=8}">
+						<image name="imgBolsaCheia" opacity="1"  left="0" top="0" width="46" height="46" style="autoFit" src="images/tinta/bolsa_cheia.png"  visible="false"/>
+						<image name="imgBolsaMetade" opacity="0.8" left="0" top="0" width="46" height="46" style="autoFit" src="images/tinta/bolsa_metade.png" visible="false"/>
+						<image name="imgBolsaVazia" opacity="0.5"  left="0" top="0" width="46" height="46" style="autoFit" src="images/tinta/bolsa_vazia.png"  visible="true"/>
+					</layout>
+					<label align="client" text="Inventário" vertTextAlign="center" fontStyle="bold" fontColor="#D8B35A" fontSize="14"/>
+					<horzLine align="bottom" strokeColor="#3C4860" strokeSize="2"/>
+				</layout>
+				<dataLink fields="{'equipamento.dinheiro.pc','equipamento.dinheiro.pp','equipamento.dinheiro.po'}">
+					<event name="onChange">
+						if sheet == nil then return end
+						local d = sheet.equipamento ~= nil and sheet.equipamento.dinheiro or nil
+						local v = 0
+						if d ~= nil then
+							v = (tonumber(d.pc) or 0) + (tonumber(d.pp) or 0) * 10 + (tonumber(d.po) or 0) * 100
+						end
+						self.imgBolsaCheia.visible  = (v > 100)
+						self.imgBolsaMetade.visible = (v >= 40 and v &lt;= 100)
+						self.imgBolsaVazia.visible  = (v &lt; 40)
+						daemonMercadoInicia(self.cmbMercCat, self.cmbMercItem)
+						self.lblMercCarteira.text = daemonMoedaResumo(sheet)
+						self.lblMoedaRes.text = daemonMoedaConverte(self.edtMoedaVal.text, self.cmbMoeda.value)
+						daemonVendaLista(self.cmbVendeItem, sheet)
+					</event>
+				</dataLink>
+				<layout align="left" width="200" margins="{left=5,right=5,bottom=5}">
+					<image align="top" height="200" style="autoFit" src="images/tinta/bolsa.png" margins="{top=15}"/>
+				</layout>
+				<layout align="client" margins="{right=5,bottom=5}">
+					<layout align="top" height="22" margins="{top=2}">
+						<label align="left" width="200" text="Item" fontStyle="bold" fontColor="#E8E3D4" fontSize="11" margins="{left=2}"/>
+						<label align="left" width="90" text="Qtd" fontStyle="bold" fontColor="#E8E3D4" fontSize="11" horzTextAlign="center"/>
+						<button align="right" width="25" text="+" hint="Só o Mestre adiciona itens direto na ficha. Compre no Mercado ou receba por missões.">
+							<event name="onClick">
+								if daemonEhMestre ~= nil and not daemonEhMestre(sheet) then
+									showMessage("Só o Mestre adiciona itens direto no Inventário. Você consegue itens comprando no Mercado ou como recompensa de missões. Para se livrar de um item, use o X (jogar fora).")
+									return
+								end
+								self.bag:append()
+							</event>
+						</button>
+						<label align="client" text="Descrição / Notas" fontStyle="bold" fontColor="#E8E3D4" fontSize="11" margins="{left=5}"/>
+					</layout>
+					<recordList name="bag" field="equipamento.bag" templateForm="frmBagItem" align="client" minQt="0"/>
+				</layout>
+			</rectangle>
+		</layout>
+
 	</scrollBox>
 </form>

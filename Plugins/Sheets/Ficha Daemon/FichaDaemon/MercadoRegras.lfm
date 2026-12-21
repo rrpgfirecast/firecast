@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Regras do mercado por local (chance de haver vendedor, ajustes do Mestre, efeito de eventos). Carregado junto do catalogo (GUI.newForm("frmMercadoRegras")).
+     Mesmo arquivo no plugin da ficha e no Escudo do Mestre: o que o Mestre ve e o que o jogador ve vem das mesmas contas. -->
+<form name="frmMercadoRegras" width="10" height="10">
+	<script>
+		<![CDATA[
+-- chance (%) de alguem vender a categoria: {vilarejo, pequena cidade, cidade, cidade grande} (calibragem minha)
+daemonMercCH = {
+	com = {100, 100, 100, 100}, beb = {100, 100, 100, 100}, est = {60, 100, 100, 100}, obj = {40, 80, 100, 100},
+	rou = {50, 80, 100, 100}, ani = {50, 80, 95, 100}, arr = {20, 50, 80, 100}, ser = {30, 60, 90, 100},
+	armc = {8, 30, 65, 95}, armd = {6, 25, 60, 95}, mun = {10, 35, 70, 100},
+	arm = {2, 15, 50, 90}, esc = {3, 20, 55, 90}, vei = {5, 20, 50, 85}, emb = {1, 8, 35, 80}, mil = {0, 10, 45, 85},
+}
+
+function daemonMercHash(s)
+	local h = 7
+	s = tostring(s)
+	for i = 1, #s do h = (h * 31 + string.byte(s, i)) % 1000003 end
+	return h
+end
+
+-- a categoria do item esta na lista de categorias do evento? (lista vazia = todas)
+function daemonMercCatCasa(cats, it)
+	cats = tostring(cats or "")
+	if cats == "" then return true end
+	return string.find("," .. cats .. ",", "," .. tostring(it.c) .. ",", 1, true) ~= nil
+end
+
+function daemonMercChance(it, tam, evDelta, evCats)
+	tam = math.floor(tonumber(tam) or 3)
+	if tam < 1 or tam > 4 then tam = 3 end
+	local t = daemonMercCH[it.c]
+	local ch = t and t[tam] or 100
+	local p = it.p or 0
+	if p >= 5000 then ch = ch * 0.25 elseif p >= 1000 then ch = ch * 0.5 elseif p >= 300 then ch = ch * 0.75 end
+	evDelta = tonumber(evDelta) or 0
+	if evDelta ~= 0 and daemonMercCatCasa(evCats, it) then ch = ch + evDelta end
+	if ch < 0 then ch = 0 elseif ch > 100 then ch = 100 end
+	return ch
+end
+
+-- ajustes do Mestre: linhas "+Nome do item", "-Nome do item", "+#cat", "-#cat" (item vale mais que categoria)
+local ovrCache, ovrTab = nil, {}
+function daemonMercOvrDe(ovr, it)
+	ovr = tostring(ovr or "")
+	if ovr == "" then return nil end
+	if ovr ~= ovrCache then
+		ovrCache = ovr
+		ovrTab = {}
+		for linha in string.gmatch(ovr, "[^\n]+") do
+			local s, k = string.match(linha, "^([%+%-])(.+)$")
+			if s ~= nil then ovrTab[k] = s end
+		end
+	end
+	return ovrTab[tostring(it.n)] or ovrTab["#" .. tostring(it.c)]
+end
+
+-- poe/tira um ajuste na string; sinal nil remove
+function daemonMercOvrPoe(ovr, chave, sinal)
+	local linhas = {}
+	for linha in string.gmatch(tostring(ovr or ""), "[^\n]+") do
+		local k = string.match(linha, "^[%+%-](.+)$")
+		if k ~= nil and k ~= chave then linhas[#linhas + 1] = linha end
+	end
+	if sinal ~= nil then linhas[#linhas + 1] = sinal .. chave end
+	return table.concat(linhas, "\n")
+end
+
+-- alguem vende este item aqui agora? (sem estoque limitado ligado = sempre)
+function daemonMercDisp(it, tam, eraTxt, ovr, evDelta, evCats)
+	if tostring(eraTxt or "") == "" then return true end
+	local o = daemonMercOvrDe(ovr, it)
+	if o == "+" then return true elseif o == "-" then return false end
+	return (daemonMercHash(tostring(it.n) .. "@" .. tostring(eraTxt)) % 100) < daemonMercChance(it, tam, evDelta, evCats)
+end
+		]]>
+	</script>
+</form>

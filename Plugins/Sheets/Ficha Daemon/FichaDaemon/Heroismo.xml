@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmHeroismo" align="client">
+	<rectangle align="client" color="#121722" strokeSize="0" hitTest="false"/>
+	<image name="texHeroismo" align="none" left="0" top="0" width="1424" height="720"
+		   style="stretch" hitTest="false" opacity="1" src="images/tinta/fundo_suave.png"/>
+
+	<popup name="popEsforco" width="420" height="260" backOpacity="0.4" autoScopeNode="false"><textEditor align="client" field="descricao"/></popup>
+
+	<layout align="top" width="1000" height="600" margins="{left=8,top=8}">
+		<rectangle align="left" width="680" height="540" color="#171C27" strokeColor="#3C4860" strokeSize="1">
+			<rectangle align="top" height="24" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=4,bottom=3}">
+				<rectangle align="left" width="3" color="#E2B04A" strokeSize="0"/>
+				<label align="client" text="PONTOS HERÓICOS" fontColor="#E2B04A" fontStyle="bold" fontSize="11" margins="{left=8}" vertTextAlign="center"/>
+			</rectangle>
+
+			<layout align="top" height="30" margins="{top=2,left=6,right=6}">
+				<button align="right" width="104" text="+1 PH (8 horas)" fontColor="#E2B04A" hint="Descanso de 8 horas: recupera 1 PH (no máximo 1 por dado de WILL ao dia). Independe de PV e PF.">
+					<event name="onClick">
+						daemonHeRecupera(sheet, "descanso")
+					</event>
+				</button>
+				<button align="right" width="160" text="+1 PH (Cena Heróica)" margins="{right=4}" fontColor="#E2B04A" hint="Em uma Cena Heróica (o Mestre define) recupera-se 1 PH por rodada">
+					<event name="onClick">
+						daemonHeRecupera(sheet, "cena")
+					</event>
+				</button>
+				<button align="right" width="96" text="Nova rodada" margins="{right=4}" fontColor="#E8E3D4" hint="Zera o contador de PH gastos na rodada">
+					<event name="onClick">
+						daemonHeNovaRodada(sheet)
+					</event>
+				</button>
+				<label name="lblPH" align="client" text="" fontColor="#E2B04A" fontStyle="bold" fontSize="12" vertTextAlign="center" hint="Pontos Heróicos atuais / total (edite o atual na aba Principal). O limite por rodada vem do nível do aprimoramento."/>
+				<dataLink fields="{'ph','phTotal','phLimite','heRodada'}">
+					<event name="onChange">
+						if sheet==nil then return end
+						local tot = tonumber(sheet.phTotal) or 0
+						local at = tonumber(sheet.ph) or 0
+						local lim = tonumber(sheet.phLimite) or 0
+						local us = tonumber(sheet.heRodada) or 0
+						local txt = "PH: " .. at .. " / " .. tot
+						if lim > 0 then
+							txt = txt .. "   ·   rodada: " .. us .. " / " .. lim
+						else
+							txt = txt .. "   ·   rodada: " .. us
+						end
+						self.lblPH.text = txt
+					</event>
+				</dataLink>
+			</layout>
+
+			<layout align="top" height="30" margins="{top=2,left=6,right=6}">
+				<button align="left" width="170" text="Absorver dano (PH → vida)" fontColor="#E2B04A" hint="Gasta PH no lugar de PV: cada PH absorve 1 de dano. O que não for absorvido tira dos PV. Só em atos heróicos, com a autorização do Mestre.">
+					<event name="onClick">
+						daemonHeAbsorve(sheet)
+					</event>
+				</button>
+				<button align="left" width="230" text="Substituir PM / energia (1 PH = 1)" margins="{left=6}" fontColor="#E2B04A" hint="Heroísmo: cada PH gasto substitui 1 ponto de PM, de WILL ou de outra energia especial usada para ativar poderes.">
+					<event name="onClick">
+						daemonHeUsoBurp(sheet, "energia")
+					</event>
+				</button>
+			</layout>
+
+			<layout align="top" height="30" margins="{top=2,left=6,right=6}">
+				<button name="btnHeFim" align="right" width="110" text="Encerrar cena" visible="false" fontColor="#E6563F" hint="Termina a cena: devolve os bônus de atributo, IP e iniciativa e zera o contador da rodada">
+					<event name="onClick">
+						daemonHeEncerraCena(sheet)
+					</event>
+				</button>
+				<label name="lblHeEf" align="client" text="" fontSize="10" fontColor="#E2B04A" fontStyle="bold" vertTextAlign="center" wordWrap="true"/>
+				<dataLink fields="{'heTxt'}">
+					<event name="onChange">
+						if sheet==nil then return end
+						local tx = sheet.heTxt or ""
+						if tx ~= "" then
+							self.lblHeEf.text = "Efeitos da cena: " .. tx
+							self.btnHeFim.visible = true
+						else
+							self.lblHeEf.text = ""
+							self.btnHeFim.visible = false
+						end
+					</event>
+				</dataLink>
+			</layout>
+
+			<rectangle align="top" height="22" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=4,left=6,right=6,bottom=2}">
+				<rectangle align="left" width="3" color="#E2B04A" strokeSize="0"/>
+				<label align="client" text="ESFORÇOS HERÓICOS (um novo por nível do personagem)" fontColor="#E2B04A" fontStyle="bold" fontSize="10" margins="{left=8}" vertTextAlign="center"/>
+			</rectangle>
+
+			<layout align="top" height="26" margins="{top=2,left=6,right=6}">
+				<button align="right" width="78" text="Adicionar" fontColor="#E8E3D4" hint="Adiciona o esforço à lista de esforços que o personagem aprendeu">
+					<event name="onClick">
+						daemonHeAdiciona(sheet, self.cmbEsforco.value)
+					</event>
+				</button>
+				<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{left=0,right=4,top=2,bottom=2}">
+					<comboBox name="cmbEsforco" align="client" class="transparente" fontColor="#E8E3D4"
+							  hint="Passe o mouse aqui para carregar a lista, escolha e clique em Adicionar. O personagem aprende um esforço novo por nível. ✓ = já aprendido.">
+						<event name="onMouseEnter">
+							if sheet==nil then return end
+							daemonHeCarregaCatalogo(self.cmbEsforco, sheet)
+						</event>
+					</comboBox>
+				</rectangle>
+			</layout>
+
+			<layout align="top" height="22" margins="{top=2,left=6,right=6}">
+				<label align="client" text="Esforço" margins="{left=5}" fontColor="#E8E3D4" fontSize="10"/>
+			</layout>
+
+			<recordList name="esforcos" field="esforcos" templateForm="frmEsforcoItem" align="client" minQt="0" margins="{top=2,left=6,right=6,bottom=6}">
+				<event name="onCompare">return utils.compareStringPtBr(nodeA.nome, nodeB.nome)</event>
+			</recordList>
+		</rectangle>
+
+		<rectangle align="left" width="8" color="#00000000" strokeSize="0"/>
+		<rectangle align="left" width="270" height="470" color="#171C27" strokeColor="#3C4860" strokeSize="1" hitTest="true"
+				   hint="PONTOS HERÓICOS: vida extra para atos heróicos (o Mestre autoriza). Absorver dano troca PH por PV. ESFORÇOS HERÓICOS (pontos heroicos.pdf): aprende-se um novo por nível, cada um com custo próprio; Fazer desconta os PH e avisa no chat. ENERGIA: cada PH pode substituir 1 ponto de PM ou de outra energia especial. RECUPERAÇÃO: +1 PH a cada 8 horas e +1 PH por rodada em Cena Heróica.">
+			<rectangle align="top" height="24" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=4,bottom=3}">
+				<rectangle align="left" width="3" color="#D8B35A" strokeSize="0"/>
+				<label align="client" text="COMO FUNCIONA" fontColor="#D8B35A" fontStyle="bold" fontSize="11" margins="{left=8}" vertTextAlign="center"/>
+			</rectangle>
+			<label align="top" height="90" wordWrap="true" fontSize="10" fontColor="#C8C3B4" margins="{left=8,right=8,top=4}"
+				   text="Pontos Heróicos são vida extra para atos heróicos (o Mestre autoriza). Absorver dano gasta PH no lugar de PV, até o limite do aprimoramento por rodada; o resto do dano vai para os PV."/>
+			<label align="top" height="104" wordWrap="true" fontSize="10" fontColor="#C8C3B4" margins="{left=8,right=8,top=6}"
+				   text="Esforços Heróicos: aprende-se um novo por nível. Cada um tem custo próprio; Fazer desconta os PH e avisa no chat. Os bônus de atributo, IP e iniciativa valem até clicar em Encerrar cena."/>
+			<label align="top" height="90" wordWrap="true" fontSize="10" fontColor="#C8C3B4" margins="{left=8,right=8,top=6}"
+				   text="Energia: cada PH gasto pode substituir 1 ponto de PM ou de outra energia especial usada para ativar poderes."/>
+			<label align="top" height="76" wordWrap="true" fontSize="10" fontColor="#C8C3B4" margins="{left=8,right=8,top=6}"
+				   text="Recuperação: +1 PH a cada 8 horas de descanso e +1 PH por rodada em Cena Heróica (quem define é o Mestre)."/>
+		</rectangle>
+	</layout>
+</form>

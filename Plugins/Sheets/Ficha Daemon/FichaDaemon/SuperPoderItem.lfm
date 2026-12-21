@@ -1,0 +1,624 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmSuperPoderItem" height="102" width="695" margins="{top=2}">
+	<import file="templates.xml"/>
+	<import file="styles.xml"/>
+	<script>
+		<![CDATA[
+		-- ============================================================
+		-- SUPERTABELA (Daemon Supers, pags. 28-29 do livro)
+		-- Progressao geometrica: x10 a cada 20 pontos (NP 18 = 1,00)
+		-- ============================================================
+		local CICLO = {1.0, 1.1, 1.25, 1.4, 1.6, 1.8, 2.0, 2.25, 2.5, 2.8,
+		               3.2, 3.6, 4.0, 4.4, 5.0, 5.6, 6.4, 7.2, 8.0, 9.0};
+
+		local function stFator(np)
+			local idx = np - 18;
+			local dec = math.floor(idx / 20);
+			local pos = idx - (dec * 20);
+			return CICLO[pos + 1] * (10 ^ dec);
+		end;
+
+		local function fmtInt(v)
+			local s = string.format('%.0f', v);
+			local k = 1;
+			while k ~= 0 do
+				s, k = string.gsub(s, '^(%-?%d+)(%d%d%d)', '%1.%2');
+			end;
+			return s;
+		end;
+
+		local function fmtNum(v)
+			if v >= 100 then return fmtInt(v); end;
+			local s;
+			if v >= 10 then
+				s = string.format('%.1f', v);
+			else
+				s = string.format('%.2f', v);
+			end;
+			s = string.gsub(s, '0+$', '');
+			s = string.gsub(s, '%.$', '');
+			s = string.gsub(s, '%.', ',');
+			return s;
+		end;
+
+		-- metros: mostra m ou Km
+		local function fmtMetros(m)
+			if m >= 1000 then return fmtNum(m / 1000) .. 'Km'; end;
+			if m >= 1 then return fmtNum(m) .. 'm'; end;
+			return fmtInt(math.floor(m * 100 + 0.5)) .. 'cm';
+		end;
+
+		-- gramas: mostra g, kg ou t
+		local function fmtPeso(g)
+			if g >= 1000000 then return fmtNum(g / 1000000) .. ' t'; end;
+			if g >= 1000 then return fmtNum(g / 1000) .. ' kg'; end;
+			return fmtNum(g) .. ' g';
+		end;
+
+		-- Coluna Dano (PVs/cura): 0-5 = pontos fixos; depois +1d6 a cada 6
+		local function stDano(np)
+			np = math.floor(np);
+			local mods = {0, 1, 1, 2, 2, 3};
+			if np <= 5 then
+				return mods[np + 1] .. ' PV';
+			end;
+			local d = math.floor(np / 6);
+			local m = mods[(np - (d * 6)) + 1];
+			if m > 0 then
+				return d .. 'd6+' .. m;
+			end;
+			return d .. 'd6';
+		end;
+
+		-- Coluna Bonus de Dano: -5 no 0, chega a 0 no 10 e sobe 1 a cada 2
+		local function stBonus(np)
+			np = math.floor(np);
+			if np >= 13 then
+				return math.floor((np - 13) / 2);
+			end;
+			local t = {-5, -5, -4, -4, -3, -3, -2, -2, -1, -1, 0, 0, 0};
+			return t[np + 1];
+		end;
+
+		-- ============================================================
+		-- LISTA DE PODERES (pags. 26-27) com as unidades das descricoes
+		-- Mapeia cada caracteristica do poder nas colunas da Supertabela:
+		--   d=Dano  b=Bonus  v=Velocidade  c=Carregar  di=Distancia  m=Multip.
+		-- Tipos: 'd'=dados de dano  'at'=atributo (dados)  'b'=bonus  'n'=valor fixo
+		--        'x'=fator da tabela  v={rotulo, fator m/s}  c={rotulo, gramas}
+		--        di={rotulo, metros}  m={rotulo,'m',metros} ou {rotulo,'u',fator,unidade}
+		-- ============================================================
+		local P = {};
+		P['Absorção de Energia'] = {d={'Dano','d'}, b={'Atributo','at'}, i='Escolha o Tipo de energia'};
+		P['Adaptação Corpórea'] = {m={'Duração','u',10,'min'}};
+		P['Adaptação Digestiva'] = {};
+		P['Agilidade'] = {b={'Atributo','at'}};
+		P['Alongamento Corpóreo'] = {di={'Alcance',1}, m={'Membros','x'}, i='Escolha os Membros'};
+		P['Alterações de Sentidos'] = {di={'Alcance',1}};
+		P['Alterações de Sonhos'] = {di={'Alcance',50}};
+		P['Alucinações'] = {di={'Raio',5}};
+		P['Alucinações Mentais'] = {di={'Alcance',1}};
+		P['Andar sobre a Água'] = {v={'Velocidade',1}, c={'Carga',1000}};
+		P['Animação de Imagens'] = {di={'Raio',5}};
+		P['Animação de Objetos'] = {c={'Carga',1000}, di={'Alcance',2}};
+		P['Armadura Corporal Artificial'] = {d={'IP','d'}, b={'IP Específico','d'}};
+		P['Armadura Corpórea'] = {d={'IP','d'}, m={'Duração','u',1,'min'}};
+		P['Armas Naturais'] = {d={'Dano','d'}, di={'Raio',1}, m={'Ataques','x'}};
+		P['Ataques Sonoros'] = {d={'Dano','d'}, di={'Alcance',5}, m={'Raio','m',1}};
+		P['Atrito'] = {b={'FR','at'}, di={'Alcance',2}};
+		P['Barreira Astral'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Berserker'] = {d={'PVs','d'}, b={'Bônus','b'}, m={'Duração','u',4,'rodadas'}};
+		P['Bio-Vampirismo'] = {b={'FR','at'}, di={'Alcance',1}, m={'Duração','u',1,'hora'}};
+		P['Bolhas'] = {d={'PVs','d'}, di={'Raio',5}};
+		P['Cabelos Vivos'] = {b={'FR','at'}, d={'PVs','d'}, di={'Raio',1}};
+		P['Caminho de Energia'] = {v={'Velocidade',1}, c={'Carga',1000}};
+		P['Campo Antimagia'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Campo de Força'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Campo de Força Balístico'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Campo de Força Eletrostático'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Campo de Força vs. Energia'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Campo de Marah'] = {di={'Raio',1}};
+		P['Carisma'] = {b={'Atributo','at'}};
+		P['Cauda'] = {b={'AGI','at'}, v={'FR','at'}, di={'Raio',2}};
+		P['Cientista Louco'] = {};
+		P['Clairaudiência'] = {di={'Alcance',100}};
+		P['Clarividência'] = {di={'Alcance',100}};
+		P['Coloração'] = {di={'Alcance',10}, m={'Raio','m',1}};
+		P['Combustão'] = {di={'Alcance',5}};
+		P['Comunicação com Animais'] = {di={'Alcance',50}, m={'Quantidade','x'}};
+		P['Comunicação com Cibernéticos'] = {di={'Alcance',50}, m={'Quantidade','x'}};
+		P['Conhecimento de Encarnações'] = {m={'NP2','n'}};
+		P['Conjuração'] = {di={'Raio',2}};
+		P['Conjurador de Demônios'] = {c={'Carga',1000}, m={'Duração','u',10,'min'}};
+		P['Constituição'] = {b={'Atributo','at'}};
+		P['Controle Catalizador'] = {d={'Dano','d'}, di={'Alcance',1}};
+		P['Controle de Eletricidade'] = {b={'FR','at'}, di={'Raio',2}};
+		P['Controle de Emoções'] = {di={'Raio',2}};
+		P['Controle de Fogo'] = {d={'Dano','d'}, di={'Alcance',30}, m={'Raio','m',2}};
+		P['Controle de Gravidade'] = {b={'FR','at'}, di={'Raio',2}};
+		P['Controle de Luz'] = {d={'Dano','d'}, di={'Alcance',50}};
+		P['Controle de Magnetismo'] = {d={'Dano','d'}, di={'Alcance',50}, m={'Raio','m',2}};
+		P['Controle de Máquinas'] = {di={'Alcance',2}};
+		P['Controle de Mortos-Vivos'] = {c={'Carga',1000}, m={'Duração','u',2,'horas'}};
+		P['Controle de Ondas de Rádio'] = {di={'Alcance',50}};
+		P['Controle de Plantas'] = {c={'Carga',1000}, m={'Duração','u',10,'min'}};
+		P['Controle de Poderes'] = {di={'Alcance',10}, m={'Duração','u',10,'min'}};
+		P['Controle de Radiação'] = {d={'Dano','d'}, di={'Raio',2}};
+		P['Controle de Som'] = {di={'Alcance',50}, m={'Raio','m',1}};
+		P['Controle de Trevas'] = {d={'Dano','d'}, di={'Alcance',50}, m={'Raio','m',2}};
+		P['Controle do Clima'] = {d={'Dano','d'}, di={'Alcance',50}};
+		P['Controle Hipnótico'] = {di={'Alcance',1}};
+		P['Controle Vocal'] = {di={'Alcance',10}};
+		P['Conversão de Energia'] = {di={'Inicial','n'}, m={'Final','n'}, i='Energias: térmica, elétrica, cinética, luminosa, magnética, sônica, radiação'};
+		P['Conversão Elemental'] = {m={'Quantidade','u',10,'g'}};
+		P['Conversão Molecular'] = {m={'Quantidade','u',10,'g'}};
+		P['Corpo Astral'] = {v={'Velocidade',5}, di={'Alcance',1000}};
+		P['Corpo Energético'] = {d={'IP','d'}, b={'Dano','d'}, di={'Raio',1}, i='Escolha o Tipo de energia'};
+		P['Corrida'] = {v={'Velocidade',1}, c={'Carga',1000}};
+		P['Crescimento'] = {b={'FR','at'}, di={'Alcance',1}, m={'Multiplicador','x'}};
+		P['Criação de Armamentos'] = {d={'Dano','d'}, di={'Raio',2}};
+		P['Criação de Mísseis'] = {d={'Dano','d'}, di={'Alcance',10}};
+		P['Criação Elemental'] = {c={'Carga',1000}, i='Escolha o Elemento'};
+		P['Criação Mecânica'] = {c={'Carga',1000}, di={'Alcance',5}};
+		P['Criação Molecular'] = {c={'Carga',10}, di={'Alcance',5}};
+		P['Cristalização'] = {b={'FR','at'}, d={'Dano','d'}, di={'Alcance',1}};
+		P['Cura em outras Pessoas'] = {d={'Cura','d'}, di={'Alcance',1}};
+		P['Darkforce'] = {d={'Dano','d'}, di={'Alcance',30}, m={'Raio','m',2}};
+		P['Defesa Mental'] = {di={'Raio',1}};
+		P['Desintegração'] = {d={'Dano','d'}, di={'Alcance',1}};
+		P['Destreza'] = {b={'Atributo','at'}};
+		P['Detectar Energia'] = {di={'Raio',5}};
+		P['Detectar Espíritos'] = {di={'Raio',5}};
+		P['Detectar Fraquezas'] = {di={'Raio',5}};
+		P['Detectar Magia'] = {di={'Raio',5}, m={'Alcance','m',100}};
+		P['Detectar Poder'] = {di={'Raio',5}};
+		P['Detectar Psiônico'] = {di={'Raio',5}, m={'Alcance','m',100}};
+		P['Detectar Vida'] = {di={'Raio',5}, m={'Alcance','m',1000}};
+		P['Diminuição de Tamanho'] = {b={'FR','at'}, di={'Alcance',1}, m={'Multiplicador','x'}};
+		P['Disco Voador'] = {c={'Carga',1000}, di={'Altura',50}, m={'Raio','m',0.5}};
+		P['Disfarce de Camaleão'] = {di={'Raio',1}};
+		P['Disruptura Molecular'] = {d={'Dano','d'}, di={'Alcance',2}};
+		P['Doppelganger Energético'] = {d={'Dano','d'}, b={'PVs','d'}, di={'Raio',10}};
+		P['Dreno Mental'] = {d={'Dano','d'}, di={'Alcance',5}};
+		P['Duplicação de Poderes'] = {di={'Alcance',10}, m={'Duração','u',10,'min'}};
+		P['Duplicação Ilusória'] = {di={'Multiplicador','x'}, m={'Duração','u',1,'min'}};
+		P['Duplicação Mental'] = {m={'Multiplicador','x'}};
+		P['Empatia'] = {};
+		P['Energia Cinética'] = {b={'FR','at'}, di={'Raio',1}};
+		P['Escalar Paredes'] = {v={'Velocidade',0.25}, c={'Carga',1000}};
+		P['Escavações'] = {v={'Velocidade',0.1}, c={'Carga',1000}, di={'Raio',0.5}};
+		P['Espírito Livre'] = {di={'Alcance',100}, m={'Possessão','n'}};
+		P['Esponja de Energia'] = {d={'Dano','d'}, b={'Absorção','d'}};
+		P['Exorcismo'] = {di={'Raio',1}};
+		P['Ferormônios'] = {di={'Raio',1}, m={'Duração','u',10,'min'}};
+		P['Focus'] = {di={'Alcance',10}, m={'Duração','u',10,'min'}};
+		P['Foguete'] = {v={'Velocidade',10}, c={'Carga',1000}};
+		P['Força'] = {b={'Atributo','at'}};
+		P['Força de Vontade'] = {b={'Atributo','at'}};
+		P['Furacão'] = {b={'FR','at'}, v={'Velocidade',1}};
+		P['Fusão'] = {b={'FR','at'}, di={'Alcance',2}};
+		P['Geoforça'] = {di={'Alcance',100}, m={'Raio','m',20}};
+		P['Geração de Eletricidade'] = {d={'Dano','d'}, di={'Alcance',5}, m={'Raio','m',1}};
+		P['Geração de Fogo'] = {d={'Dano','d'}, di={'Alcance',5}, m={'Raio','m',1}};
+		P['Geração de Frio'] = {d={'Dano','d'}, di={'Alcance',5}, m={'Raio','m',1}};
+		P['Geração de Radiação'] = {d={'Dano','d'}, di={'Alcance',5}, m={'Raio','m',1}};
+		P['Golpe Cinético'] = {d={'Dano','d'}, di={'Alcance',5}, m={'Raio','m',1}};
+		P['Habilidade de Gnomo'] = {d={'Dano','d'}};
+		P['Habilidades Animais'] = {b={'Atributo','at'}, i='Escolha o Animal'};
+		P['Habilidades Botânicas'] = {b={'Atributo','at'}, i='Escolha a Planta'};
+		P['Habilidades Químicas'] = {d={'IP','d'}, di={'Raio',1}, i='Escolha o Elemento'};
+		P['Hipervelocidade'] = {m={'Ações','x'}};
+		P['Ilusões'] = {c={'Carga',1000}, di={'Raio',5}};
+		P['Imitação'] = {di={'Raio',1}};
+		P['Indutor do Sono'] = {di={'Raio',1}, m={'Duração','u',10,'min'}};
+		P['Infravisão'] = {di={'Raio',10}};
+		P['Intangibilidade'] = {m={'Intangibilidade','n'}, di={'Raio',1}};
+		P['Inteligência'] = {b={'Atributo','at'}};
+		P['Invisibilidade'] = {di={'Raio',1}, i='Escolha o Tipo de Invisibilidade'};
+		P['Invisibilidade Mental'] = {di={'Alcance',10}, m={'Alvos','x'}};
+		P['Invulnerabilidade'] = {d={'IP','f',0.5}};
+		P['Ionização'] = {d={'Dano','d'}, b={'Proteção','d'}, m={'Intangibilidade','n'}};
+		P['Levitação'] = {c={'Força',1000}};
+		P['Liberdade de Movimentação'] = {};
+		P['Línguas'] = {m={'Quantidade','x'}, i='NP x2% = perícia equivalente no idioma'};
+		P['Manipulação de Massa'] = {di={'Aumento','x'}, m={'Diminuição','x'}};
+		P['Manipulação do Frio'] = {d={'Dano','d'}, di={'Raio',2}};
+		P['Manipulação Neural'] = {di={'Alcance',1}, m={'Duração','u',1,'min'}};
+		P['Mediunidade'] = {di={'Alcance',5}};
+		P['Memória Total'] = {b={'PER','at'}, m={'Duração','u',1,'dia'}};
+		P['Metamorfose'] = {di={'Raio',1}};
+		P['Molas'] = {di={'Altura',2}, m={'Distância','m',8}};
+		P['Moldar a Carne'] = {m={'Duração','u',1,'hora'}};
+		P['Moldar Matéria'] = {di={'Alcance',2}};
+		P['Mudança de Idade'] = {di={'Raio',1}, m={'Idade','u',1,'anos'}};
+		P['Multiplicação'] = {di={'Multiplicador','x'}, m={'Duração','u',3,'rodadas'}};
+		P['Múltiplos Membros'] = {m={'Multiplicador','x'}};
+		P['Natação'] = {v={'Velocidade',0.2}, c={'Carga',1000}};
+		P['Onda de Matéria'] = {b={'FR','at'}, v={'Velocidade',1}};
+		P['Pele de Armadura'] = {d={'PVs','d'}};
+		P['Percepção'] = {b={'Atributo','at'}};
+		P['Planar'] = {v={'Velocidade',1}, c={'Carga',1000}};
+		P['Plasma'] = {d={'Dano','d'}, di={'Raio',1}};
+		P['Plasticidade Corpórea'] = {b={'AGI','at'}};
+		P['Portal'] = {di={'Alcance',20}, m={'Raio','m',0.5}};
+		P['Poscognição'] = {b={'PER','at'}, m={'Duração','u',1,'dia'}};
+		P['Pragas'] = {di={'Raio',2}};
+		P['Precognição'] = {b={'PER','at'}, m={'Duração','u',1,'dia'}};
+		P['Radar'] = {di={'Raio',10}};
+		P['Raio Laser/Energia'] = {d={'Dano 1','d'}, b={'Dano 2','d'}, di={'Alcance',5}};
+		P['Rajada Mental'] = {d={'Dano','d'}, di={'Alcance',5}, m={'Alvos','x'}};
+		P['Rastreamento'] = {};
+		P['Reformação Corporal'] = {b={'FR','at'}, v={'AGI','at'}, di={'Alcance',1000}};
+		P['Regeneração'] = {d={'PVs','f',0.5}};
+		P['Resistência a Ácidos'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Resistência a Ataques Sonoros'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Resistência a Doenças'] = {di={'Raio',1}};
+		P['Resistência a Eletricidade'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Resistência a Radiação'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Resistência a Venenos'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Resistência ao Fogo'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Resistência ao Frio'] = {d={'IP','d'}, di={'Raio',1}};
+		P['Resistência Corporal'] = {m={'Multiplicador','x'}};
+		P['Respirar Debaixo d´Água'] = {m={'Duração','u',20,'min'}};
+		P['Ricochete'] = {d={'Dano','d'}, b={'Absorção','d'}};
+		P['Saltos'] = {di={'Altura',2}, m={'Distância','m',8}};
+		P['Sensitivo'] = {di={'Raio',5}, m={'Duração','u',1,'dia'}};
+		P['Sentidos Aguçados - Audição'] = {di={'Alcance',100}};
+		P['Sentidos Aguçados - Olfato'] = {di={'Alcance',100}};
+		P['Sentidos Aguçados - Paladar'] = {};
+		P['Sentidos Aguçados - Tato'] = {};
+		P['Sentidos Aguçados - Visão'] = {di={'Alcance',100}};
+		P['Sentidos Cósmicos'] = {b={'PER','at'}};
+		P['Sentidos Protegidos'] = {di={'Raio',1}};
+		P['Sentidos Remotos'] = {di={'Alcance',10}};
+		P['Sentir o Chi'] = {di={'Alcance',100}};
+		P['Separação Anatômica'] = {m={'Duração','u',1,'min'}};
+		P['Sexto Sentido'] = {di={'Raio',1}};
+		P['Sonar'] = {di={'Raio',10}};
+		P['Sonda Mental'] = {di={'Alcance',5}};
+		P['Spray'] = {di={'Alcance',5}, m={'Raio','m',2}};
+		P['Teias'] = {b={'FR','at'}, di={'Alcance',10}, m={'Raio','m',1}};
+		P['Telecinésia'] = {b={'FR','at'}, v={'DEX','at'}, di={'Alcance',5}};
+		P['Telelocalização'] = {di={'Alcance',1000}, m={'Alvos','x'}};
+		P['Telepatia'] = {di={'Alcance',100}, m={'Alvos','x'}};
+		P['Teleportação'] = {c={'Carga',1000}, di={'Alcance',5}};
+		P['Toque Químico'] = {d={'Dano','d'}};
+		P['Transferência de Mentes'] = {di={'Alcance',1}, m={'Duração','u',1,'min'}};
+		P['Transferência de Poderes'] = {di={'Alcance',10}, m={'Duração','u',10,'min'}};
+		P['Transformação Corpórea'] = {di={'Raio',1}};
+		P['Transformação em Animal'] = {i='Escolha o Animal'};
+		P['Vampirismo de Poderes'] = {d={'Dano','d'}, di={'Alcance',1}, m={'Duração','u',20,'min'}};
+		P['Vampiro Energético'] = {d={'Dano','d'}, b={'Absorção','d'}, di={'Alcance',1}};
+		P['Vertigem'] = {di={'Alcance',1}};
+		P['Viagem Dimensional'] = {c={'Carga',1000}, di={'Alcance',1}};
+		P['Viagem em Sonhos'] = {di={'Influência','n'}, m={'Alvos','x'}};
+		P['Vibração'] = {d={'Dano','d'}, di={'Alcance',5}, m={'Raio','m',1}};
+		P['Visão 360°'] = {di={'Raio',5}};
+		P['Visão de Raios X'] = {di={'Alcance',10}};
+		P['Visão Microscópica'] = {m={'Ampliação','u',1000,'x'}};
+		P['Visão Telescópica'] = {di={'Alcance',1000}};
+		P['Visão Termográfica/Infravermelha'] = {di={'Alcance',10}};
+		P['Visão Ultra-Violeta'] = {di={'Alcance',10}};
+		P['Vontade de Ferro'] = {d={'PVs','d'}, m={'Alvos','x'}};
+		P['Vôo'] = {v={'Velocidade',1}, c={'Carga',1000}};
+
+		-- abreviacoes dos rotulos para caber nas colunas estreitas
+		local AB = {['Alcance']='Alc', ['Altura']='Alt', ['Distância']='Dist', ['Duração']='Dur',
+			['Quantidade']='Qtd', ['Multiplicador']='Mult', ['Ampliação']='Ampl', ['Possessão']='Poss',
+			['Intangibilidade']='Intang', ['Influência']='Influ', ['Absorção']='Abs', ['Proteção']='Prot',
+			['IP Específico']='IP Esp', ['Dano']='', ['Carga']='', ['Força']='', ['Velocidade']='Vel',
+			['Atributo']='Atr', ['Dano 1']='D1', ['Dano 2']='D2', ['Membros']='Membr', ['Ataques']='Atq',
+			['Aumento']='Aum', ['Diminuição']='Dim'};
+
+		-- junta rotulo abreviado + valor (omite o rotulo quando vazio)
+		local function jn(rot, valor)
+			local a = AB[rot];
+			if a == nil then a = rot; end;
+			if a == '' then return valor; end;
+			return a .. ' ' .. valor;
+		end;
+
+		-- renderiza o efeito de uma celula conforme o tipo mapeado
+		local function efeitoTipo(def, v)
+			local rot, tipo = def[1], def[2];
+			if tipo == 'at' then
+				return jn(rot, math.floor(v / 6) .. 'D(' .. math.floor(v) .. ')');
+			elseif tipo == 'd' then
+				return jn(rot, stDano(v));
+			elseif tipo == 'b' then
+				local b = stBonus(v);
+				if b >= 0 then return '+' .. b .. ' dano'; end;
+				return b .. ' dano';
+			elseif tipo == 'f' then
+				return jn(rot, fmtNum(v * (def[3] or 1)));
+			elseif tipo == 'n' then
+				return jn(rot, math.floor(v));
+			elseif tipo == 'x' then
+				return jn(rot, 'x' .. fmtNum(stFator(v)));
+			elseif tipo == 'm' then
+				return jn(rot, fmtMetros(stFator(v) * (def[3] or 1)));
+			elseif tipo == 'u' then
+				return jn(rot, fmtNum(stFator(v) * (def[3] or 1)) .. (def[4] or ''));
+			end;
+			return '';
+		end;
+
+		local function efeitoDe(col, v, mapa)
+			if v == nil then
+				-- sem pontos digitados: marca as colunas que o poder nao usa
+				if (mapa ~= nil) and (col ~= 'np') then
+					local chave = {vel='v', carga='c', dano='d', bonus='b', dist='di', mult='m'};
+					if mapa[chave[col]] == nil then return '—'; end;
+				end;
+				return '';
+			end;
+			if 0 > v then v = 0; end;
+
+			-- com poder selecionado, usa o mapa de caracteristicas dele
+			if mapa ~= nil then
+				if col == 'np' then
+					if v == 0 then return 'NP = WILL'; end;
+					return 'NP ' .. math.floor(v);
+				end;
+				local chave = {vel='v', carga='c', dano='d', bonus='b', dist='di', mult='m'};
+				local def = mapa[chave[col]];
+				if def == nil then return '—'; end;
+				if col == 'vel' and def[2] ~= 'at' then
+					local ms = stFator(v) * 10 * (def[2] or 1);
+					return jn(def[1], fmtNum(ms) .. 'm/s');
+				end;
+				if col == 'carga' then
+					return jn(def[1], fmtPeso(stFator(v) * 100 * (def[2] or 1000)));
+				end;
+				if col == 'dist' then
+					if def[2] == 'n' then return jn(def[1], math.floor(v)); end;
+					if def[2] == 'x' then return jn(def[1], 'x' .. fmtNum(stFator(v))); end;
+					return jn(def[1], fmtMetros(stFator(v) * def[2]));
+				end;
+				return efeitoTipo(def, v);
+			end;
+
+			-- generico (nenhum poder selecionado)
+			if col == 'np' then
+				if v == 0 then return 'NP = WILL'; end;
+				return 'NP ' .. math.floor(v) .. ' / ' .. math.floor(v / 6) .. 'D';
+			elseif col == 'vel' then
+				return fmtInt(math.floor(stFator(v) * 10 + 0.5));
+			elseif col == 'carga' then
+				return fmtInt(math.floor(stFator(v) * 100 + 0.5)) .. ' kg';
+			elseif col == 'dano' then
+				return stDano(v);
+			elseif col == 'bonus' then
+				local b = stBonus(v);
+				if b >= 0 then return '+' .. b .. ' dano'; end;
+				return b .. ' dano';
+			elseif col == 'dist' then
+				return 'x' .. fmtNum(stFator(v));
+			elseif col == 'mult' then
+				return 'x' .. fmtNum(stFator(v));
+			end;
+			return '';
+		end;
+
+		-- monta a linha "Caracteristicas: ..." do poder selecionado
+		local function infoDe(nome, mapa)
+			local parte = {'NP'};
+			local chaves = {{'b','bonus'}, {'d','dano'}, {'v','vel'}, {'c','carga'}, {'di','dist'}, {'m','mult'}};
+			for j = 1, #chaves, 1 do
+				local def = mapa[chaves[j][1]];
+				if def ~= nil then
+					local rot, tipo = def[1], def[2];
+					if chaves[j][1] == 'di' and type(tipo) == 'number' then
+						parte[#parte + 1] = rot .. ' (x' .. fmtNum(tipo) .. 'm)';
+					elseif chaves[j][1] == 'v' and type(tipo) == 'number' then
+						parte[#parte + 1] = rot .. ' (x' .. fmtNum(tipo) .. 'm/s)';
+					elseif chaves[j][1] == 'c' and type(tipo) == 'number' then
+						parte[#parte + 1] = rot .. ' (x' .. fmtPeso(tipo) .. ')';
+					elseif tipo == 'm' then
+						parte[#parte + 1] = rot .. ' (x' .. fmtNum(def[3]) .. 'm)';
+					elseif tipo == 'u' then
+						parte[#parte + 1] = rot .. ' (x' .. fmtNum(def[3]) .. ' ' .. (def[4] or '') .. ')';
+					else
+						parte[#parte + 1] = rot;
+					end;
+				end;
+			end;
+			local s = 'Características: ' .. table.concat(parte, ', ') .. '.';
+			if mapa.i ~= nil then s = s .. ' — ' .. mapa.i; end;
+			return s;
+		end;
+
+		local COLS = {'np', 'vel', 'carga', 'dano', 'bonus', 'dist', 'mult'};
+		local SUFS = {'Np', 'Vel', 'Carga', 'Dano', 'Bonus', 'Dist', 'Mult'};
+
+		-- Poderes da classe "Aumento de Atributos": pontos investidos somam
+		-- direto no campo Mod do atributo correspondente na aba Principal.
+		local ATTR_MOD = {};
+		ATTR_MOD['Agilidade'] = 'agilidade';
+		ATTR_MOD['Carisma'] = 'carisma';
+		ATTR_MOD['Constituição'] = 'constituicao';
+		ATTR_MOD['Destreza'] = 'destreza';
+		ATTR_MOD['Força'] = 'forca';
+		ATTR_MOD['Força de Vontade'] = 'vontade';
+		ATTR_MOD['Inteligência'] = 'inteligencia';
+		ATTR_MOD['Percepção'] = 'percepcao';
+
+		-- zera o Mod que este poder estava empurrando (troca de poder ou exclusao)
+		local function limparAttrSincronizado(root)
+			if sheet == nil then return; end;
+			local antigo = tostring(sheet.attrSincronizado or '');
+			if antigo ~= '' then
+				root[antigo .. 'Mod'] = 0;
+			end;
+		end;
+
+		local function recalcular()
+			if sheet == nil then return; end;
+
+			local mapa = P[tostring(sheet.poder or '')];
+			local total = 0;
+			for i = 1, #COLS, 1 do
+				local v = tonumber(sheet['v' .. SUFS[i]]);
+				total = total + (v or 0);
+				sheet['e' .. SUFS[i]] = efeitoDe(COLS[i], v, mapa);
+			end;
+			sheet.totalPoder = total;
+
+			if mapa ~= nil then
+				local cls = tostring(sheet.classe or '');
+				local cab = tostring(sheet.poder);
+				if (cls ~= '') and (cls ~= '-') then
+					cab = cab .. ' (' .. cls .. ')';
+				end;
+				sheet.poderInfo = cab .. ' — ' .. infoDe(tostring(sheet.poder), mapa);
+			else
+				sheet.poderInfo = '';
+			end;
+
+			local root = NDB.getRoot(sheet);
+
+			-- sincroniza Aumento de Atributos com o Mod da aba Principal
+			local attrCampo = ATTR_MOD[tostring(sheet.poder or '')];
+			local anterior = tostring(sheet.attrSincronizado or '');
+			if anterior ~= '' and anterior ~= (attrCampo or '') then
+				root[anterior .. 'Mod'] = 0;
+			end;
+			if attrCampo ~= nil then
+				root[attrCampo .. 'Mod'] = tonumber(sheet.vBonus) or 0;
+				sheet.attrSincronizado = attrCampo;
+			else
+				sheet.attrSincronizado = '';
+			end;
+
+			local nodes = NDB.getChildNodes(root.poderes);
+			local pts = 0;
+			for i = 1, #nodes, 1 do
+				pts = pts + (tonumber(nodes[i].totalPoder) or 0);
+			end;
+			root.ptsPoderes = pts;
+		end;
+
+		local function askForDelete()
+			Dialogs.confirmYesNo("Deseja realmente apagar esse poder?",
+								 function (confirmado)
+									if confirmado then
+										local root = NDB.getRoot(sheet);
+										limparAttrSincronizado(root);
+										NDB.deleteNode(sheet);
+
+										-- recalcula o total gasto apos a exclusao
+										local nodes = NDB.getChildNodes(root.poderes);
+										local pts = 0;
+										for i = 1, #nodes, 1 do
+											pts = pts + (tonumber(nodes[i].totalPoder) or 0);
+										end;
+										root.ptsPoderes = pts;
+									end;
+								 end);
+		end;
+
+		local function showPoderPopup()
+			local pop = self:findControlByName("popSuperPoder");
+
+			if pop ~= nil then
+				pop:setNodeObject(self.sheet);
+				pop:showPopupEx("right", self);
+			else
+				showMessage("Não encontrei o popup do poder para exibir.");
+			end;
+		end;
+
+		-- Usar poder: gasta 1 WILL temporaria (regra da pag. 24 do livro)
+		local function usarPoder()
+			local personagem = Firecast.getPersonagemDe(sheet);
+			if personagem == nil then return; end;
+			local mesa = personagem.mesa;
+			if not ((personagem.dono == mesa.meuJogador) or (mesa.meuJogador.isMestre)) then return; end;
+
+			local root = NDB.getRoot(sheet);
+			local nome = sheet.nome;
+			if (nome == nil) or (nome == '') then nome = tostring(sheet.poder or 'Poder'); end;
+
+			local willMax = tonumber(root.vontadeTotal) or 0;
+			local wt = tonumber(root.superWillTemp);
+			if wt == nil then wt = willMax; end;
+
+			if wt <= 0 then
+				mesa.activeChat:enviarMensagem(nome .. ': Vontade temporária esgotada! O herói está exausto e pode desmaiar a qualquer momento.');
+				return;
+			end;
+
+			wt = wt - 1;
+			root.superWillTemp = wt;
+
+			-- NP comprado (maior que 0) e fixo; NP 0 usa a WILL temporaria atual
+			local np = wt;
+			local vNp = tonumber(sheet.vNp) or 0;
+			if vNp > 0 then np = vNp; end;
+
+			mesa.activeChat:enviarMensagem('Usou ' .. nome .. ' [NP ' .. np .. '] — Vontade temporária: ' .. wt .. '/' .. willMax);
+		end;
+	]]>
+	</script>
+
+	<layout align="top" height="26">
+		<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2}"><edit align="client" class="transparente" vertTextAlign="center" field="nome" margins="{left=4,right=4}" textPrompt="Nome do poder (apelido do herói)"/></rectangle>
+		<layout align="right" width="258">
+			<rectangle align="left" width="140" margins="{left=2,top=2}" color="#171C27" strokeColor="#3C4860" strokeSize="1"><label field="poder" align="client" horzTextAlign="center" fontColor="#F0EBDD" fontSize="10" hint="Poder do livro (escolhido na criação, no topo da lista). A classe aparece no botão 'i'."/></rectangle>
+			<rectangle align="left" width="40" margins="{left=2,top=2}" color="#E6140F0C" strokeColor="#3C4860" strokeSize="1"><label field="totalPoder" align="client" horzTextAlign="center" fontColor="#F0EBDD" hint="Total de pontos de característica gastos neste poder"/></rectangle>
+			<button align="left" width="26" margins="{left=2,top=2}" onClick="usarPoder();" hint="Usar poder: gasta 1 WILL temporária e anuncia no chat">
+				<image align="client" height="18" width="18" style="autoFit" src="images/usarPoder.png"/>
+			</button>
+			<button align="left" width="22" text="i" margins="{left=2,top=2}" onClick="showPoderPopup();" hint="Características do poder / descrição"/>
+			<button align="left" width="22" text="X" margins="{left=2,top=2}" onClick="askForDelete();" fontColor="#E6140F" fontStyle="bold" hint="Excluir"/>
+		</layout>
+	</layout>
+
+	<template name="SpiTit">
+		<label align="left" width="98" margins="{left=1}" text="$(t)" fontColor="#C8C3B4" fontSize="9" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" wordWrap="true" textTrimming="none"/>
+	</template>
+
+	<template name="SpiVal">
+		<rectangle align="left" width="98" margins="{left=1,top=1,bottom=1}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><edit align="client" class="transparente" field="v$(f)" type="number" vertTextAlign="center" horzTextAlign="center" hint="$(t): pontos gastos (0 a 100)"/></rectangle>
+	</template>
+
+	<template name="SpiEfe">
+		<rectangle align="left" width="98" margins="{left=1,top=1,bottom=1}" color="#E6140F0C" strokeColor="#3C4860" strokeSize="1"><label field="e$(f)" align="client" horzTextAlign="center" fontColor="#F0EBDD" fontSize="9" hint="$(t): efeito real segundo a Supertabela e as unidades do poder" textTrimming="none"/></rectangle>
+	</template>
+
+	<layout align="top" height="22" margins="{top=1}">
+		<SpiTit t="NP / Atributo"/>
+		<SpiTit t="Velocidade"/>
+		<SpiTit t="Carregar (carga)"/>
+		<SpiTit t="Dano (PVs/cura)"/>
+		<SpiTit t="Bônus de Dano"/>
+		<SpiTit t="Distância (raio/alcance)"/>
+		<SpiTit t="Multiplicador/Tempo (alvos/duração)"/>
+	</layout>
+
+	<layout align="top" height="26">
+		<SpiVal f="Np" t="NP / Atributo"/>
+		<SpiVal f="Vel" t="Velocidade"/>
+		<SpiVal f="Carga" t="Carregar (carga)"/>
+		<SpiVal f="Dano" t="Dano (PVs/cura)"/>
+		<SpiVal f="Bonus" t="Bônus de Dano"/>
+		<SpiVal f="Dist" t="Distância (raio/alcance)"/>
+		<SpiVal f="Mult" t="Multiplicador/Tempo (alvos/duração)"/>
+	</layout>
+
+	<layout align="top" height="24">
+		<SpiEfe f="Np" t="NP / Atributo"/>
+		<SpiEfe f="Vel" t="Velocidade"/>
+		<SpiEfe f="Carga" t="Carregar (carga)"/>
+		<SpiEfe f="Dano" t="Dano (PVs/cura)"/>
+		<SpiEfe f="Bonus" t="Bônus de Dano"/>
+		<SpiEfe f="Dist" t="Distância (raio/alcance)"/>
+		<SpiEfe f="Mult" t="Multiplicador/Tempo (alvos/duração)"/>
+	</layout>
+
+	<dataLink fields="{'poder','vNp','vVel','vCarga','vDano','vBonus','vDist','vMult'}">
+		<event name="onChange">
+			recalcular();
+		</event>
+	</dataLink>
+</form>
