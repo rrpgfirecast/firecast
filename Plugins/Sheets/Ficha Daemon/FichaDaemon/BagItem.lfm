@@ -4,24 +4,48 @@
 	<import file="styles.xml"/>
 	<script>
 		<![CDATA[
+		-- jogar fora: pergunta quantos (todos = apaga o item)
 		local function askForDelete()
-			Dialogs.confirmYesNo("Deseja realmente apagar esse item?",
-								 function (confirmado)
-									if confirmado then
-										NDB.deleteNode(self.sheet);
-									end;
-								 end);
+			local qtd = math.floor(tonumber(self.sheet.quantidade) or 1);
+			if qtd < 1 then qtd = 1; end;
+			local nm = tostring(self.sheet.nome or "este item");
+			if qtd == 1 then
+				Dialogs.confirmYesNo("Jogar fora \"" .. nm .. "\"?",
+									 function (confirmado)
+										if confirmado then
+											NDB.deleteNode(self.sheet);
+										end;
+									 end);
+				return;
+			end;
+			Dialogs.inputQuery("Jogar fora", "Quantos \"" .. nm .. "\" jogar fora? (você tem " .. qtd .. ")", tostring(qtd),
+				function (v)
+					local q = math.floor(tonumber(v) or 0);
+					if q <= 0 then return; end;
+					if q >= qtd then
+						NDB.deleteNode(self.sheet);
+					else
+						self.sheet.quantidade = qtd - q;
+					end;
+				end);
 		end;
 		]]>
 	</script>
 
+	<dataLink fields="{'nome','quantidade'}">
+		<event name="onChange">
+			local mestre = (daemonEhMestre == nil) or daemonEhMestre(sheet);
+			if self.edtBagNome ~= nil then self.edtBagNome.readOnly = not mestre; end;
+			if self.edtBagQtd ~= nil then self.edtBagQtd.readOnly = not mestre; end;
+		</event>
+	</dataLink>
 	<rectangle align="left" width="200" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}">
-		<edit align="client" class="transparente" field="nome" vertTextAlign="center" horzTextAlign="leading" margins="{left=4,right=4}"/>
+		<edit name="edtBagNome" align="client" class="transparente" field="nome" vertTextAlign="center" horzTextAlign="leading" margins="{left=4,right=4}" hint="Só o Mestre digita itens direto. Os seus vêm do Mercado ou das missões."/>
 	</rectangle>
 	<rectangle align="left" width="90" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}">
-		<edit align="client" class="transparente" field="quantidade" type="number" vertTextAlign="center" horzTextAlign="center"/>
+		<edit name="edtBagQtd" align="client" class="transparente" field="quantidade" type="number" vertTextAlign="center" horzTextAlign="center"/>
 	</rectangle>
-	<button align="right" width="25" text="X" onClick="askForDelete();" fontColor="#E6140F" fontStyle="bold"/>
+	<button align="right" width="25" text="X" onClick="askForDelete();" fontColor="#E6140F" fontStyle="bold" hint="Jogar fora"/>
 	<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2,left=5}">
 		<edit align="client" class="transparente" field="descricao" vertTextAlign="center" horzTextAlign="leading" margins="{left=4,right=4}"/>
 	</rectangle>

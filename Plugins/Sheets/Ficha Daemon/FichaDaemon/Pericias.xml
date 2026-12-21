@@ -237,14 +237,18 @@
 					<layout align="top" height="22" margins="{top=2}">
 						<label align="left" width="200" text="Item" fontStyle="bold" fontColor="#E8E3D4" fontSize="11" margins="{left=2}"/>
 						<label align="left" width="90" text="Qtd" fontStyle="bold" fontColor="#E8E3D4" fontSize="11" horzTextAlign="center"/>
-						<button align="right" width="25" text="+">
+						<button align="right" width="25" text="+" hint="Só o Mestre adiciona itens direto na ficha. Compre no Mercado ou receba por missões.">
 							<event name="onClick">
+								if daemonEhMestre ~= nil and not daemonEhMestre(sheet) then
+									showMessage("Só o Mestre adiciona itens direto no Inventário. Você consegue itens comprando no Mercado ou como recompensa de missões. Para se livrar de um item, use o X (jogar fora).")
+									return
+								end
 								self.bag:append()
 							</event>
 						</button>
 						<label align="client" text="Descrição / Notas" fontStyle="bold" fontColor="#E8E3D4" fontSize="11" margins="{left=5}"/>
 					</layout>
-					<recordList name="bag" field="equipamento.bag" templateForm="frmBagItem" align="client" minQt="1"/>
+					<recordList name="bag" field="equipamento.bag" templateForm="frmBagItem" align="client" minQt="0"/>
 				</layout>
 			</rectangle>
 		</layout>
