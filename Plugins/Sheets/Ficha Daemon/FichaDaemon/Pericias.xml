@@ -23,6 +23,7 @@
 					</rectangle>
 					<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=13,bottom=13,left=4,right=6}">
 						<rectangle align="left" width="3" color="#E2B04A" strokeSize="0"/>
+						<button align="right" width="170" text="Rolar dinheiro inicial" fontColor="#D8B35A" fontSize="11" margins="{top=1,bottom=1,right=2}" onClick="daemonDinheiroInicial(NDB.getRoot(sheet))" hint="Rola o dinheiro de partida (4d6 x 30 Peças de Prata, Daemon Medieval). Só pode ser rolado uma vez."/>
 						<label align="client" text="MERCADO  ·  Daemon Medieval, cap. 8 (preços em Peças de Prata)" fontColor="#E2B04A" fontStyle="bold" fontSize="11" margins="{left=8}" vertTextAlign="center"/>
 					</rectangle>
 				</layout>

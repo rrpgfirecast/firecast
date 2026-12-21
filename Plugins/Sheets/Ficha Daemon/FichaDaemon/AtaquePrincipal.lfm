@@ -17,6 +17,31 @@
 		-- magia ativada nesta arma (botao A no Grimorio): devolve {adj=, dano=} ou nil.
 		-- O dano e lido da propria magia na hora, entao acompanha o Nivel do personagem.
 		-- Se a magia foi apagada, o buff e desfeito sozinho.
+		-- a arma precisa estar no Inventario (bolsa): ter a pericia nao basta. Compara o nome sem acento/maiuscula.
+		function daemonArmaNaBolsa(root, nome)
+			local function norm(t)
+				t = string.lower(tostring(t or ""))
+				for de, para in pairs({["á"]="a",["à"]="a",["â"]="a",["ã"]="a",["é"]="e",["ê"]="e",["í"]="i",["ó"]="o",["ô"]="o",["õ"]="o",["ú"]="u",["ç"]="c"}) do
+					t = string.gsub(t, de, para)
+				end
+				return (string.gsub(t, "^%s*(.-)%s*$", "%1"))
+			end
+			local alvo = norm(nome)
+			if alvo == "" then return false end
+			local achou = false
+			pcall(function ()
+				for _, it in ipairs(NDB.getChildNodes(root.equipamento.bag)) do
+					local n = norm(it.nome)
+					local q = tonumber(it.quantidade)
+					if n ~= "" and (q == nil or q > 0) and (string.find(n, alvo, 1, true) ~= nil or string.find(alvo, n, 1, true) ~= nil) then
+						achou = true
+						break
+					end
+				end
+			end)
+			return achou
+		end
+
 		local function buffDaArma()
 			local mg = sheet.buffMagia or "";
 			if mg == "" then return nil; end;
@@ -181,6 +206,10 @@
 
 			-- tipo de ataque: arma (+DEX), desarmado (+AGI), arco (metade da pericia, sem atributo)
 			local tipoAtk = string.lower(tostring(sheet.tipoAtaque or "arma"));
+			if tipoAtk ~= "desarmado" and not daemonArmaNaBolsa(root, sheet.nome) then
+				showMessage("Você não tem \"" .. tostring(sheet.nome or "esta arma") .. "\" no Inventário. Ter a perícia não basta: compre no Mercado ou coloque a arma na bolsa para atacar com ela.");
+				return;
+			end;
 			local destreza = (tonumber(root.destrezaBase) or 0) + (tonumber(root.destrezaMod) or 0);
 			local agilidade = (tonumber(root.agilidadeBase) or 0) + (tonumber(root.agilidadeMod) or 0);
 			if tipoAtk == "desarmado" then

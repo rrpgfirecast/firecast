@@ -987,6 +987,27 @@
                     din.pc = pc
                 end
 
+                -- DINHEIRO INICIAL (Daemon Medieval, cap. 8): 4d6 x 30 Pecas de Prata (1 PP = 10 PC); so uma vez, refazer troca o valor anterior
+                function daemonDinheiroInicial(root)
+                    if root == nil then return end
+                    -- so UMA vez: a marca vale desde o clique (nao espera o dado) e tambem para quem ja rolou antes
+                    if tostring(root.dinheiroInicialRolado or "") == "1" or num(root.dinheiroInicialPP) > 0 or num(root.dinheiroInicialPC) > 0 then
+                        showMessage("O dinheiro inicial já foi rolado. Só o Mestre pode mudar o dinheiro, direto nos campos.")
+                        return
+                    end
+                    local mesa = rrpg.getMesaDe(root)
+                    if mesa == nil then return end
+                    root.dinheiroInicialRolado = "1"
+                    mesa.activeChat:rolarDados("4d6", "Dinheiro inicial (4d6 x 30 PP)", function (rolado)
+                        local pp = (tonumber(rolado.resultado) or 0) * 30
+                        local eq = filho(root, "equipamento")
+                        local din = filho(eq, "dinheiro")
+                        din.pp = math.floor(num(din.pp)) + pp
+                        root.dinheiroInicialPP = pp
+                        mesa.activeChat:enviarMensagem("💰 " .. tostring(root.nome or "O personagem") .. " começa com " .. pp .. " PP.")
+                    end)
+                end
+
                 function daemonMercadoInicia(cmbCat, cmbItem)
                     if cmbCat == nil or cmbItem == nil then return end
                     if not carrega() then return end
@@ -3476,7 +3497,26 @@
             return (tonumber(r[n.."Base"]) or 0) + (tonumber(r[n.."Mod"]) or 0)
         end
 
+        -- a arma do kit tambem entra na bolsa (o ataque exige a arma no Inventario)
+        local function _kitBolsa(r, nome)
+            if string.find(tostring(nome), "Escolha", 1, true) ~= nil then return end
+            pcall(function ()
+                local eq = r.equipamento
+                if eq == nil then eq = NDB.createChildNode(r, "equipamento") end
+                local bag = eq.bag
+                if bag == nil then bag = NDB.createChildNode(eq, "bag") end
+                for _, it in ipairs(NDB.getChildNodes(bag)) do
+                    if it.nome == nome then return end
+                end
+                local nb = NDB.createChildNode(bag, "kb" .. tostring(os.time()) .. "_" .. tostring(math.random(1000, 9999)))
+                if nb == nil then return end
+                nb.nome = nome
+                nb.quantidade = 1
+            end)
+        end
+
         local function _kitArma(r, sel, nome, atk, def, tipo)
+            _kitBolsa(r, nome)
             local nd = NDB.createChildNode(r.equipamentos.ataques, _kitNome())
             if nd == nil then return end
             nd.kit = sel

@@ -40,6 +40,7 @@
 			<flowPart class="tile" height="390" frameStyle="frames/panel4transp/frame.xml" minScaledWidth="290">	
 				<layout align="left" width="140" margins="{left=-20}">
 					<boxDinheiro align="top" text="$" field="equipamento.dinheiro.pc"/>				
+					<button align="top" height="28" margins="{top=6,left=20}" text="Rolar dinheiro inicial" fontColor="#D8B35A" onClick="daemonDinheiroInicial(sheet)" hint="Rola o dinheiro de partida do personagem (4d6 x 30 Peças de Prata, Daemon Medieval). Só uma vez; rolar de novo troca o valor."/>
 				</layout>
 
 				<layout align="left" width="400" margins="{left=10,right=10}">
