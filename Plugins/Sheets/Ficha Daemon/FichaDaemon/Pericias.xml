@@ -4,6 +4,29 @@
 	<image name="texPericias" align="none" left="0" top="0" width="1780" height="900"
 		   style="stretch" hitTest="false" opacity="1" src="images/tinta/fundo_suave.png"/>
 
+	<script>
+		<![CDATA[
+		-- abre/fecha a loja: aberta se o Mestre abriu, sem mesa, sem personagem/dono ou ficha cujo dono e o Mestre
+		function daemonMercadoPorta(frm, sh)
+			local semMesa = true
+			pcall(function () semMesa = (Firecast.getMesaDe(sh) == nil) end)
+			local doMestre = false
+			pcall(function ()
+				local pers = Firecast.getPersonagemDe(sh)
+				if pers == nil or pers.dono == nil then doMestre = true
+				elseif pers.dono.isMestre == true then doMestre = true end
+			end)
+			local aberto = (sh.mercadoAberto == "1") or semMesa or doMestre
+			frm.lytMercadoLoja.visible = aberto
+			frm.lblMercadoFechado.visible = not aberto
+			if aberto then frm.lytMercado.height = 620 else frm.lytMercado.height = 150 end
+		end
+		]]>
+	</script>
+	<event name="onNodeReady">
+		if sheet ~= nil then daemonMercadoPorta(self, sheet) end
+	</event>
+
 	<scrollBox align="client">
 
 		<layout name="lytMercado" align="top" height="150" margins="{left=10,right=10,top=10,bottom=8}">
@@ -122,7 +145,7 @@
 					<label align="left" width="74" text="Item" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center"/>
 					<button align="right" width="100" text="Comprar" margins="{left=6}" fontColor="#E2B04A" fontStyle="bold" hint="Desconta o preço do dinheiro (PO/PP/PC) e põe o item no inventário">
 						<event name="onClick">
-							daemonMercadoComprar(sheet, self.cmbMercItem.value, self.edtMercQtd.text, sheet.mercadoGratis == true)
+							daemonMercadoComprar(sheet, self.cmbMercItem.value, self.edtMercQtd.text, false)
 						</event>
 					</button>
 					<rectangle align="right" width="56" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3,left=6}">
@@ -142,7 +165,6 @@
 				</layout>
 
 				<layout align="top" height="28" margins="{top=2,left=8,right=8}">
-					<checkBox align="left" width="300" field="mercadoGratis" text="Não cobrar (item achado ou ganho)" fontSize="11" fontColor="#DAD5C6" hint="Põe o item no inventário sem descontar dinheiro"/>
 					<label align="client" field="mercadoMsg" fontSize="11" fontColor="#E2B04A" fontStyle="bold" vertTextAlign="center" horzTextAlign="trailing"/>
 				</layout>
 
@@ -187,15 +209,10 @@
 					   text="Escolha uma categoria e um item. A lista mostra o preço em Peças de Prata (PP); 10 PC = 1 PP e 10 PP = 1 PO."/>
 				</layout>
 				<label name="lblMercadoFechado" align="client" text="MERCADO FECHADO: o Mestre abre a loja quando houver mercado por perto. A troca e o conversor de moedas também ficam bloqueados." wordWrap="true" fontSize="11" fontColor="#8F97A6" horzTextAlign="center" vertTextAlign="center" margins="{left=12,right=12}"/>
-				<dataLink fields="{'mercadoAberto'}">
+				<dataLink fields="{'mercadoAberto','nome'}">
 					<event name="onChange">
 						if sheet == nil then return end
-						local semMesa = true
-						pcall(function () semMesa = (Firecast.getMesaDe(sheet) == nil) end)
-						local aberto = (sheet.mercadoAberto == "1") or semMesa
-						self.lytMercadoLoja.visible = aberto
-						self.lblMercadoFechado.visible = not aberto
-						if aberto then self.lytMercado.height = 620 else self.lytMercado.height = 150 end
+						daemonMercadoPorta(self, sheet)
 					</event>
 				</dataLink>
 			</rectangle>

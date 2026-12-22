@@ -171,7 +171,7 @@
 				end);
 		end;
 
-		local function rolarAtaque(alvoSel, defMon)
+		local function rolarAtaque(alvoSel, defMon, defDigitada)
 			alvoDaRodada = alvoSel;
 			local personagem = Firecast.getPersonagemDe(sheet);
 			if personagem == nil then return; end;
@@ -182,6 +182,21 @@
 			end;
 
 			local root = NDB.getRoot(sheet);
+			-- teste resistido sem defesa conhecida (fora de combate ou alvo sem defesa): pergunta o valor da defesa
+			local _res0 = root.atribResistido; _res0 = (_res0 == true) or (_res0 == 1) or (_res0 == "true");
+			if _res0 and defMon == nil and defDigitada == nil and tonumber(root.atribDefesa) ~= nil then
+				rolarAtaque(alvoSel, nil, math.abs(tonumber(root.atribDefesa)));
+				return;
+			end;
+			if _res0 and defMon == nil and defDigitada == nil then
+				Dialogs.inputQuery("Teste resistido", "Defesa do alvo (valor)?", "0",
+					function (v)
+						local n = tonumber(v);
+						if n == nil then return; end;
+						rolarAtaque(alvoSel, nil, math.abs(n));
+					end);
+				return;
+			end;
 			local value = tonumber(sheet.periciaArma) or 0;
 			local nome = sheet.nome or "Arma";
 			local dif = string.lower(tostring(root.atribDificuldade or "normal"));
@@ -263,8 +278,12 @@
 				if alvoAt ~= nil then rollText = rollText .. " contra " .. alvoAt.nome .. ((defMon ~= nil) and " (defende)" or ""); end;
 
 			local _resist = root.atribResistido; _resist = (_resist == true) or (_resist == 1) or (_resist == "true");
+			if _resist then
+				root.atribResistido = false;
+				root.atribDefesa = "";
+			end;
 			if _resist or (defMon ~= nil) then
-				local def = defMon or math.abs(tonumber(sheet.defesaAlvo) or 0);
+				local def = defMon or defDigitada or 0;
 				local alvo = alvoBase + 50 - def;
 				local rt = rollText .. " [" .. alvoBase .. "+50-" .. def .. " = " .. alvo .. "%] (Crit " .. crit .. ")";
 				if alvo >= 100 then
@@ -299,11 +318,9 @@
 						return;
 					end;
 					local alvo = lista[idx];
+					-- em combate o teste e resistido quando o alvo tem defesa (ataque + 50 - defesa); sem defesa, rola normal
 					if alvo.def > 0 then
-						Dialogs.confirmYesNo(alvo.nome .. " vai defender? (Defesa " .. alvo.def .. ": o acerto passa a ser seu ataque + 50 - " .. alvo.def .. ")",
-							function (defende)
-								if defende then rolarAtaque(alvo, alvo.def); else rolarAtaque(alvo, nil); end;
-							end);
+						rolarAtaque(alvo, alvo.def);
 					else
 						rolarAtaque(alvo, nil);
 					end;
@@ -315,7 +332,7 @@
 	<button align="left" width="35" fontColor="#E8E3D4" onClick="escolheEAtaca();" hint="Rolar ataque. Em combate, pergunta quem você ataca">
 		<image align="client" height="20" width="20" style="autoFit" src="images/ic_dadod20.png"/>
 	</button>
-	<layout align="right" width="418">
+	<layout align="right" width="368">
 		<rectangle align="left" width="50" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
 			<edit align="client" class="transparente" field="periciaArma" type="number" vertTextAlign="center" horzTextAlign="center"/>
 		</rectangle>
@@ -326,9 +343,6 @@
 		</rectangle>
 		<rectangle align="left" width="50" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
 			<edit align="client" class="transparente" field="periciaDefesa" type="number" vertTextAlign="center" horzTextAlign="center"/>
-		</rectangle>
-		<rectangle align="left" width="50" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
-			<edit align="client" class="transparente" field="defesaAlvo" type="number" vertTextAlign="center" horzTextAlign="center"/>
 		</rectangle>
 		<rectangle align="left" width="80" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
 			<edit align="client" class="transparente" field="dano" vertTextAlign="center" horzTextAlign="leading" margins="{left=4,right=4}"/>
