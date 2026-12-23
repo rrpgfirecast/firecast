@@ -164,3 +164,57 @@ o Livro Básico (p. 109–111): a carta de subclasse aprimorada só existe nos p
   e deixa um parágrafo vazio acima. Agora o texto é escrito direto no richEdit, trecho por trecho
   (`insertText` + `setSelectionFontStyle`), com parágrafos por `breakParagraph` e margem superior 0. O Talemark fica só
   como reserva caso a escrita direta falhe.
+
+## v3.2.0 — dano com Proficiência e troca de armas
+- **Dano**: a expressão é lida parte por parte (`dano.lua`, usado pela ficha e pelas armas de reserva). Cada dado
+  é multiplicado pela Proficiência e os valores fixos só somam: `d8+d6+3` com Proficiência 2 → `2d8+2d6+3`.
+  Antes só o primeiro dado mudava e o resto se perdia. Aceita espaços, `-1`, e texto depois do dano
+  (`d8+3 Físico`); a mensagem no chat mostra a rolagem final e a Proficiência usada.
+  Um dado já com quantidade também multiplica (`2d6` com Proficiência 2 → `4d6`).
+- **Armas de reserva → Equipar**: pergunta “Arma primária (uma mão)”, “Arma secundária” ou “Arma primária de duas
+  mãos”. A arma que estava no espaço volta para a reserva (no lugar da que foi equipada), então nada se perde.
+  - Duas mãos: libera a primária e a secundária (as duas vão para a reserva).
+  - Secundária com uma primária de duas mãos equipada: a primária vai para a reserva.
+  - Arma de reserva marcada como “duas mãos” escolhida como primária de uma mão é equipada como duas mãos.
+- **Armas equipadas → Guardar ↓**: manda a arma para a reserva e libera o espaço.
+- O gerador reaproveita `images/` e `fonts/` já gerados quando as fontes originais (ícones/fontes) não estão
+  disponíveis; `shot.js` (prévia) voltou para a pasta do gerador.
+
+## v3.2.1
+- Mensagem de dano sem o trecho entre parênteses (fica “Dano Físico · Brawler’s Strike”).
+- Equipar ficou literal: **Arma primária** troca só a primária; **Arma secundária** troca só a secundária;
+  **Duas mãos** guarda a primária e a secundária e põe a arma na primária. (Removidas as trocas automáticas da 3.2.0.)
+
+## v3.3.0 — conjuntos de cartas extras (homebrew)
+- **⚙ → Conjuntos de cartas extras**: cole o link de uma planilha publicada em CSV (um por linha) e clique em
+  **Carregar**, ou use **Importar arquivo** para ler um `.csv` do computador. **Remover** tira os conjuntos.
+- As cartas oficiais continuam embutidas (`cardDataBase.xml`); as extras são somadas a elas e aparecem nas mesmas
+  listas: domínios (novos domínios aparecem com ✦), ancestralidades, comunidades, transformações e subclasses
+  (classes novas entram na lista de classes, com as regras de multiclasse).
+- O CSV baixado fica salvo **na ficha** (`conjuntoDadosLinks` / `conjuntoDadosArquivo`), então o mestre e quem
+  mais abrir a ficha veem as mesmas listas sem baixar nada. Cada ficha carrega os seus conjuntos.
+- Formato: ver `fonte-gerador/db/modelo_conjunto_cartas.xlsx` (aba “Como usar”). Colunas: Categoria, Nome, Domínio,
+  Nível, Custo, Tipo, Classe, Carta, Ilustração, CartaInteira, Texto, NomePT, TextoPT — nomes em português ou
+  inglês, em qualquer ordem; separador vírgula, ponto e vírgula ou tab.
+- Links aceitos: “Publicar na web → CSV” do Google Planilhas, o link normal da planilha (convertido para exportação
+  CSV; a planilha precisa estar aberta para “qualquer pessoa com o link”), arquivos do GitHub (convertidos para raw)
+  ou qualquer link direto para um .csv.
+- Uma carta extra com o mesmo nome de uma oficial substitui a oficial nesta ficha.
+- Código em `fonte-gerador/conjuntos.lua` (injetado no script da ficha pelo gerador).
+- Limitação conhecida: a lista de domínio do **cofre** continua só com os domínios oficiais.
+
+## v3.3.1
+- **Ancestralidade e comunidade** não recebiam as cartas extras: as listas tinham o nome `name` definido duas vezes
+  no gerador (`cbAncestry` em vez de `cbAncestryNome`), então a ficha não as achava. Isso também impedia essas listas
+  de mudarem para português desde a v1.6.0 — corrigido.
+- Tudo o que vem de um conjunto aparece com **✦** nas listas: cartas de domínio, ancestralidades, comunidades,
+  transformações, cartas de subclasse, domínios novos e classes novas.
+- ⚙ → **“Usar só as cartas dos conjuntos”**: tira das listas tudo o que não veio de um conjunto (Mixed Ancestry e
+  Custom Transformation continuam). As cartas oficiais continuam no banco, então quem já escolheu uma não perde nada.
+- Popup de configurações com mais espaço (textos que cortavam a última linha) e aviso mais claro quando o link é de
+  uma página (OneDrive/Excel) em vez de CSV do Google Planilhas.
+
+## v3.3.2 — imagens com caminho relativo nos conjuntos
+- No CSV, Ilustração e CartaInteira podem ser caminhos relativos (`arcana/convection.jpg`). Quando o conjunto é
+  carregado por link, a ficha completa o endereço com a pasta do link (ex.: um repositório do GitHub com o CSV e as
+  imagens juntos). Para importar por arquivo, uma linha opcional com Categoria `Base` e o endereço da pasta faz o mesmo.

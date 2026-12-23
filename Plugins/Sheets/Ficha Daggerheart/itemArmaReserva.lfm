@@ -9,10 +9,10 @@ local PAL = {
 
     local TM = {
         "it1","color","border","it2","color","field","it2","strokeColor","border","it3","fontColor","text","it4","fontColor","muted","it5","src","img:x",
-        "it6","color","accentSoft","it6","xradius","rChip","it6","yradius","rChip","it7","fontColor","accent","it8","color","field","it8","strokeColor","border",
-        "it9","fontColor","text","it10","color","field","it10","strokeColor","border","it11","fontColor","text","it12","color","field","it12","strokeColor","border",
-        "it13","fontColor","text","it14","color","field","it14","strokeColor","border","it15","fontColor","text","it16","color","field","it16","strokeColor","border",
-        "it17","fontColor","text",
+        "it6","color","accentSoft","it6","xradius","rChip","it6","yradius","rChip","it7","fontColor","accent","it8","color","accent","it8","xradius","rChip",
+        "it8","yradius","rChip","it9","fontColor","onAccent","it10","color","field","it10","strokeColor","border","it11","fontColor","text","it12","color","field",
+        "it12","strokeColor","border","it13","fontColor","text","it14","color","field","it14","strokeColor","border","it15","fontColor","text","it16","color","field",
+        "it16","strokeColor","border","it17","fontColor","text","it18","color","field","it18","strokeColor","border","it19","fontColor","text",
     }
 
 
@@ -89,22 +89,151 @@ local PAL = {
         return m
     end
 
+
+    -- ---------------------------------------------------------------- dano de arma
+    -- "d8+d6+3 Físico" → expressão "d8+d6+3" e resto "Físico".
+    -- Proficiência: cada dado é multiplicado (d8 → 2d8 com Proficiência 2); valores fixos só somam.
+    local function aparar(s)
+        return (string.gsub(s or "", "^%s*(.-)%s*$", "%1"))
+    end
+
+    local function separarDano(s)
+        s = s or ""
+        local expr, i = "", 1
+        while true do
+            local a, b, tok = string.find(s, "^%s*([%+%-]?%s*%d*[dD]%d+)", i)
+            if a == nil then a, b, tok = string.find(s, "^%s*([%+%-]%s*%d+)", i) end
+            if a == nil and expr == "" then
+                local a2, b2, num = string.find(s, "^%s*(%d+)", i)
+                if a2 ~= nil and not string.find(s, "^[dD]", b2 + 1) then a, b, tok = a2, b2, num end
+            end
+            if a == nil then break end
+            expr = expr .. string.gsub(tok, "%s", "")
+            i = b + 1
+        end
+        return expr, aparar(string.sub(s, i))
+    end
+
+    local function danoComProficiencia(expr, prof)
+        if expr == nil or expr == "" then return nil end
+        local out, temDado = {}, false
+        for sinal, termo in string.gmatch(expr, "([%+%-]?)([^%+%-]+)") do
+            local n, f = string.match(termo, "^(%d*)[dD](%d+)$")
+            if f ~= nil then
+                n = tonumber(n) or 1
+                table.insert(out, sinal .. (n * prof) .. "d" .. f)
+                temDado = true
+            elseif string.match(termo, "^%d+$") then
+                table.insert(out, sinal .. termo)
+            else
+                return nil
+            end
+        end
+        if not temDado then return nil end
+        return (string.gsub(table.concat(out), "^%+", ""))
+    end
+
+
     local function rolarDanoReserva()
         if sheet == nil then return end
-        local dano = sheet.dano or ""
-        local expr = string.match(dano, "[%d]*[dD]%d+[%d%+%-dD]*")
-        if expr == nil then
-            showMessage("Informe o dano da arma (ex.: 1d8 · Físico).")
-            return
-        end
+        local expr = separarDano(sheet.dano)
         local raiz = NDB.getRoot(sheet)
         local prof = math.max(1, math.floor(tonumber(raiz and raiz.proficiencia) or 1))
-        expr = string.gsub(expr, "^(%d*)[dD](%d+)", function(_, f) return prof .. "d" .. f end, 1)
-        local rolagem = Firecast.interpretarRolagem(expr)
+        local final = danoComProficiencia(expr, prof)
+        if final == nil then
+            showMessage("Informe o dano da arma (ex.: d8+3 Físico).")
+            return
+        end
+        local rolagem = Firecast.interpretarRolagem(final)
         if not rolagem.possuiAlgumDado then return end
         local m = mesaDoItem()
         if m == nil then return end
         m.activeChat:rolarDados(rolagem, "Dano · " .. (sheet.nome or "Arma"))
+    end
+
+    -- ---------------------------------------------------------------- reserva → arma equipada
+    local CAMPOS_ARMA = {"Name", "Trait", "Range", "Damage", "Type", "Burden", "Feature"}
+
+    local function lerReserva(no)
+        local expr, resto = separarDano(no.dano)
+        if expr == "" then expr, resto = aparar(no.dano), "" end
+        return {Name = no.nome or "", Trait = no.atributo or "", Range = no.alcance or "", Damage = expr,
+                Type = resto, Burden = no.empunhadura or "", Feature = no.caracteristica or ""}
+    end
+
+    local function gravarReserva(no, d)
+        no.nome = d.Name or ""
+        no.atributo = d.Trait or ""
+        no.alcance = d.Range or ""
+        local dano = aparar(d.Damage)
+        if not vazio(d.Type) then dano = aparar(dano .. " " .. d.Type) end
+        no.dano = dano
+        no.empunhadura = d.Burden or ""
+        no.caracteristica = d.Feature or ""
+    end
+
+    local function lerEquipada(raiz, pref)
+        local d = {}
+        for _, c in ipairs(CAMPOS_ARMA) do d[c] = raiz[pref .. c] or "" end
+        return d
+    end
+
+    local function temArma(raiz, pref)
+        return not vazio(raiz[pref .. "Name"]) or not vazio(raiz[pref .. "Damage"])
+    end
+
+    local function gravarEquipada(raiz, pref, d)
+        for _, c in ipairs(CAMPOS_ARMA) do raiz[pref .. c] = (d and d[c]) or "" end
+    end
+
+    -- modo 1: primária (uma mão) · 2: secundária · 3: primária de duas mãos
+    local function trocarArma(modo)
+        if sheet == nil then return end
+        local raiz = NDB.getRoot(sheet)
+        local lista = NDB.getParent(sheet)
+        if raiz == nil or lista == nil then return end
+        local nova = lerReserva(sheet)
+        local devolver = {}
+        if modo == 1 then
+            -- só troca a primária
+            if temArma(raiz, "primWeap") then table.insert(devolver, lerEquipada(raiz, "primWeap")) end
+            gravarEquipada(raiz, "primWeap", nova)
+        elseif modo == 2 then
+            -- só troca a secundária
+            if temArma(raiz, "secWeap") then table.insert(devolver, lerEquipada(raiz, "secWeap")) end
+            gravarEquipada(raiz, "secWeap", nova)
+        else
+            -- duas mãos: guarda as duas e a arma vai para a primária
+            if temArma(raiz, "primWeap") then table.insert(devolver, lerEquipada(raiz, "primWeap")) end
+            if temArma(raiz, "secWeap") then table.insert(devolver, lerEquipada(raiz, "secWeap")) end
+            if vazio(nova.Burden) then nova.Burden = "Duas Mãos" end
+            gravarEquipada(raiz, "primWeap", nova)
+            gravarEquipada(raiz, "secWeap", nil)
+        end
+        -- o que saiu das mãos volta para a reserva (no lugar desta arma; o resto em registros novos)
+        if #devolver == 0 then
+            NDB.deleteNode(sheet)
+        else
+            local nomeNo = NDB.getNodeName(sheet)
+            gravarReserva(sheet, devolver[1])
+            for i = 2, #devolver do
+                local no = NDB.createChildNode(lista, nomeNo)
+                if no ~= nil then gravarReserva(no, devolver[i]) end
+            end
+        end
+    end
+
+    local function equiparReserva()
+        if sheet == nil then return end
+        if vazio(sheet.nome) and vazio(sheet.dano) then
+            showMessage("Preencha a arma antes de equipar.")
+            return
+        end
+        Dialogs.choose("Equipar " .. (sheet.nome or "arma") .. " como:",
+            {"Arma primária", "Arma secundária", "Duas mãos (guarda a primária e a secundária)"},
+            function(ok, indice)
+                if ok and indice ~= nil then trocarArma(indice) end
+            end)
     end
 
 
@@ -129,24 +258,30 @@ local PAL = {
                         <event name="onClick">rolarDanoReserva()</event>
                     </rectangle>
                     <layout align="client">
-                        <rectangle strokeSize="1" color="#2B2D3D" strokeColor="#404254" sides="bottom" cornerType="round" xradius="3" yradius="3" padding="{left=8,right=8,top=0,bottom=0}" align="left" width="110" margins="{right=8,bottom=18}" name="it8">
-                            <edit field="atributo" fontSize="13" fontColor="#F1EDF5" fontFamily="Inter" transparent="true" vertTextAlign="center" textPrompt="Atributo" align="client" name="it9"/>
+                        <rectangle strokeSize="0" color="#C3A5EC" height="30" cornerType="round" xradius="12" yradius="12" hitTest="true" cursor="handPoint" width="76" margins="{left=8,top=0,bottom=18}" hint="Levar para a arma primária, secundária ou primária de duas mãos" align="right" name="it8">
+                            <label text="Equipar" fontSize="12" fontColor="#171923" fontFamily="Inter" textTrimming="none" vertTextAlign="center" fontStyle="bold" align="client" horzTextAlign="center" hitTest="false" name="it9"/>
+                            <event name="onClick">equiparReserva()</event>
                         </rectangle>
-                        <rectangle strokeSize="1" color="#2B2D3D" strokeColor="#404254" sides="bottom" cornerType="round" xradius="3" yradius="3" padding="{left=8,right=8,top=0,bottom=0}" align="left" width="110" margins="{right=8,bottom=18}" name="it10">
-                            <edit field="alcance" fontSize="13" fontColor="#F1EDF5" fontFamily="Inter" transparent="true" vertTextAlign="center" textPrompt="Alcance" align="client" name="it11"/>
-                        </rectangle>
-                        <rectangle strokeSize="1" color="#2B2D3D" strokeColor="#404254" sides="bottom" cornerType="round" xradius="3" yradius="3" padding="{left=8,right=8,top=0,bottom=0}" align="left" width="110" margins="{right=8,bottom=18}" name="it12">
-                            <edit field="dano" fontSize="13" fontColor="#F1EDF5" fontFamily="Inter" transparent="true" vertTextAlign="center" textPrompt="1d8 Físico" align="client" name="it13"/>
-                        </rectangle>
-                        <rectangle strokeSize="1" color="#2B2D3D" strokeColor="#404254" sides="bottom" cornerType="round" xradius="3" yradius="3" padding="{left=8,right=8,top=0,bottom=0}" align="client" margins="{bottom=18}" name="it14">
-                            <edit field="empunhadura" fontSize="13" fontColor="#F1EDF5" fontFamily="Inter" transparent="true" vertTextAlign="center" textPrompt="1 Mão" align="client" name="it15"/>
-                        </rectangle>
+                        <layout align="client">
+                            <rectangle strokeSize="1" color="#2B2D3D" strokeColor="#404254" sides="bottom" cornerType="round" xradius="3" yradius="3" padding="{left=8,right=8,top=0,bottom=0}" align="left" width="110" margins="{right=8,bottom=18}" name="it10">
+                                <edit field="atributo" fontSize="13" fontColor="#F1EDF5" fontFamily="Inter" transparent="true" vertTextAlign="center" textPrompt="Atributo" align="client" name="it11"/>
+                            </rectangle>
+                            <rectangle strokeSize="1" color="#2B2D3D" strokeColor="#404254" sides="bottom" cornerType="round" xradius="3" yradius="3" padding="{left=8,right=8,top=0,bottom=0}" align="left" width="110" margins="{right=8,bottom=18}" name="it12">
+                                <edit field="alcance" fontSize="13" fontColor="#F1EDF5" fontFamily="Inter" transparent="true" vertTextAlign="center" textPrompt="Alcance" align="client" name="it13"/>
+                            </rectangle>
+                            <rectangle strokeSize="1" color="#2B2D3D" strokeColor="#404254" sides="bottom" cornerType="round" xradius="3" yradius="3" padding="{left=8,right=8,top=0,bottom=0}" align="left" width="110" margins="{right=8,bottom=18}" name="it14">
+                                <edit field="dano" fontSize="13" fontColor="#F1EDF5" fontFamily="Inter" transparent="true" vertTextAlign="center" textPrompt="d8+3 Físico" align="client" name="it15"/>
+                            </rectangle>
+                            <rectangle strokeSize="1" color="#2B2D3D" strokeColor="#404254" sides="bottom" cornerType="round" xradius="3" yradius="3" padding="{left=8,right=8,top=0,bottom=0}" align="client" margins="{bottom=18}" name="it16">
+                                <edit field="empunhadura" fontSize="13" fontColor="#F1EDF5" fontFamily="Inter" transparent="true" vertTextAlign="center" textPrompt="1 Mão" align="client" name="it17"/>
+                            </rectangle>
+                        </layout>
                     </layout>
                 </layout>
             </layout>
         </layout>
-        <rectangle strokeSize="1" color="#2B2D3D" align="client" margins="{top=8,bottom=4}" strokeColor="#404254" sides="bottom" padding="{left=10,right=10,top=4,bottom=4}" name="it16">
-            <textEditor align="client" field="caracteristica" transparent="true" fontSize="14" fontColor="#F1EDF5" fontFamily="Inter" wordWrap="true" hint="Característica da arma" name="it17"/>
+        <rectangle strokeSize="1" color="#2B2D3D" align="client" margins="{top=8,bottom=4}" strokeColor="#404254" sides="bottom" padding="{left=10,right=10,top=4,bottom=4}" name="it18">
+            <textEditor align="client" field="caracteristica" transparent="true" fontSize="14" fontColor="#F1EDF5" fontFamily="Inter" wordWrap="true" hint="Característica da arma" name="it19"/>
         </rectangle>
     </rectangle>
     <event name="onNodeReady">ligarTema()</event>
