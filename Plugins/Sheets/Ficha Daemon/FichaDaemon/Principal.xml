@@ -177,7 +177,20 @@
 								<rectangle align="left" width="88" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}"><comboBox class="transparente" align="client" field="atribDificuldade" items="{'Facil','Normal','Dificil'}" values="{'facil','normal','dificil'}" fontColor="#E8E3D4" horzTextAlign="center"/></rectangle>
 								<imageCheckBox name="cbxAtribResist" align="left" width="24" height="24" margins="{left=8,right=3,top=2}" field="atribResistido" optimize="false" opacity="0.55" onMouseEnter="self.cbxAtribResist.opacity = 1;" onMouseLeave="self.cbxAtribResist.opacity = 0.55;" imageChecked="images/ic_resist_on.png" imageUnchecked="images/ic_resist_off.png" hint="Teste resistido"/>
 								<label align="left" width="48" text="Resist." fontColor="#E8E3D4" vertTextAlign="center"/>
-								<edit align="left" width="40" field="atribDefesa" horzTextAlign="center" vertTextAlign="center"/>
+								<label name="lblResistVs" align="left" width="90" text="" fontColor="#D8B35A" fontStyle="bold" vertTextAlign="center" hint="Teste resistido iniciado: vale para a próxima rolagem (atributo ou arma) e depois se desliga."/>
+								<dataLink fields="{'atribResistido','atribDefesa'}">
+									<event name="onChange">
+										if sheet == nil then return end
+										local on = (sheet.atribResistido == true) or (sheet.atribResistido == 1) or (sheet.atribResistido == "true")
+										local v = tonumber(sheet.atribDefesa)
+										if on and v ~= nil then
+											self.lblResistVs.text = "vs " .. math.floor(v)
+										else
+											self.lblResistVs.text = ""
+										end
+										-- ligar o escudo so marca o teste como resistido; o valor do oponente e pedido na hora de rolar
+									</event>
+								</dataLink>
 								<dataLink field="atribDificuldade" defaultValue="normal"/>
 							</layout>
 							<layout align="top" height="14" margins="{left=4,right=4}">
@@ -298,13 +311,12 @@
 					<Barra text="PERÍCIAS COM ARMAS (DEX)" cor="#9FB1CA"/>
 					<layout align="top" height="16" margins="{top=2,left=5,right=5}">
 						<button text="+" align="left" width="35" onClick="self.ataquesPrincipal:append();" hint="Adicionar arma"/>
-						<layout align="right" width="418">
+						<layout align="right" width="368">
 							<label align="left" width="50" text="GASTO" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
 							<label align="left" width="60" text="ATRIB" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
 							<label align="left" width="45" text="BONUS" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
 							<label align="left" width="55" text="TOTAL" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
 							<label align="left" width="50" text="DEF" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
-							<label align="left" width="50" text="ALVO" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
 							<label align="left" width="80" text="DANO" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
 							<label align="left" width="28" text=""/>
 						</layout>

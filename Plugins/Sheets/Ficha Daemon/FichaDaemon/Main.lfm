@@ -141,7 +141,7 @@
                end)
         end
 
-        local function RolarAtributo()
+        local function RolarAtributo(passivoPre, alvoNome)
             local text = sheet.rollText or ""
             local value = tonumber(sheet.rollValue) or 0
             local amb = string.lower(tostring(daemonAmbCod(NDB.getRoot(sheet))))
@@ -159,10 +159,45 @@
             local resist = sheet.atribResistido
             resist = (resist == true) or (resist == 1) or (resist == "true")
 
+            -- resistido: em combate pergunta contra quem; sempre pergunta o valor do atributo de quem resiste
+            if resist and passivoPre == nil then
+                -- o escudo ja pediu o valor do oponente: usa e desliga o teste resistido
+                local guardado = tonumber(sheet.atribDefesa)
+                if guardado ~= nil then
+                    RolarAtributo(math.abs(guardado), nil)
+                    return
+                end
+                local function pedeValor(nomeAlvo)
+                    Dialogs.inputQuery("Teste resistido", "Valor do atributo de " .. (nomeAlvo or "quem resiste") .. "?", "10",
+                        function (v)
+                            local n = tonumber(v)
+                            if n == nil then return end
+                            RolarAtributo(math.abs(n), nomeAlvo)
+                        end)
+                end
+                local nomes, inim = {}, {}
+                for par in string.gmatch(tostring(NDB.getRoot(sheet).combInimigos or ""), "[^;]+") do
+                    local c, nm = string.match(par, "^([^|]*)|([^|]*)")
+                    if c ~= nil and nm ~= nil then inim[#inim + 1] = nm nomes[#nomes + 1] = nm end
+                end
+                if #inim > 0 then
+                    nomes[#nomes + 1] = "(sem alvo)"
+                    Dialogs.choose("Contra quem?", nomes, function (ok, idx)
+                        if not ok or idx == nil then return end
+                        pedeValor(inim[idx])
+                    end)
+                else
+                    pedeValor(nil)
+                end
+                return
+            end
+
             local raw, label, calcStr
             if resist then
                 -- Atributo vs Atributo: dificuldade dobra/divide o ATRIBUTO, depois (ativo-passivo)*5+50
-                local passivo = math.abs(tonumber(sheet.atribDefesa) or 0)
+                local passivo = passivoPre or 0
+                sheet.atribResistido = false
+                sheet.atribDefesa = ""
                 local ativoBase = math.floor(value/4)
                 local dif = string.lower(tostring(sheet.atribDificuldade or "normal"))
                 local condSuf
@@ -176,7 +211,7 @@
                     ativo = ativoBase; sufixo = "Normal"
                 end
                 raw = ((ativo - passivo) * 5) + 50
-                label = " vs " .. passivo .. " " .. sufixo .. condSuf
+                label = " vs " .. (alvoNome and (alvoNome .. " ") or "") .. passivo .. " " .. sufixo .. condSuf
                 calcStr = "(" .. ativo .. "-" .. passivo .. ")] = " .. raw .. "%"
             else
                 local dif = string.lower(tostring(sheet.atribDificuldade or "normal"))
@@ -1240,7 +1275,7 @@
                     if not gratis and daemonEstDisponivel ~= nil and not daemonEstDisponivel(root, it) then
                         local tn = ({"vilarejo", "pequena cidade", "cidade", "cidade grande"})[math.max(1, math.min(4, math.floor(tonumber(root.localTam) or 3)))]
                         showMessage("Em " .. tn .. " ninguém está vendendo \"" .. it.n .. "\" agora (a chance de achar era " .. math.floor(daemonEstChance(root, it) + 0.5) ..
-                            "%). Tente outro item, outra semana ou outra cidade. Marque \"Não cobrar\" se o item foi achado ou ganho.")
+                            "%). Tente outro item, outra semana ou outra cidade.")
                         return
                     end
 
@@ -1264,7 +1299,7 @@
                             local tem = carteira(root)
                             if tem < custo then
                                 showMessage("Dinheiro insuficiente: custa " .. fmtPreco(custo) .. " e você tem " .. fmtPreco(tem) ..
-                                    ". Marque \"Não cobrar\" se o item foi achado ou ganho.")
+                                    ".")
                                 return
                             end
                             guardaCarteira(root, tem - custo)
