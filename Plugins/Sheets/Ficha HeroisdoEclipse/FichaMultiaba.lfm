@@ -4,14 +4,14 @@
 		<label left="150" top="0" width="550" height="50" rotationAngle="0" horzTextAlign="leading" text="Os códigos desta aba foram adaptados de Ambesek/RPGMeister no GitHub.\n Obrigado por compartilhar! ^^" />
 		<popup name="popCredit" width="210" height="120" backOpacity="0.4">
 			<layout left="5" top="5" width="200" height="120">
-				<rectangle left="0" top="0" width="200" height="110" color="#3f8270" xradius="15" yradius="15" cornerType="round"/>
+				<rectangle left="0" top="0" width="200" height="110" color="#3e4040" xradius="15" yradius="15" cornerType="round"/>
 				<label left="0" top="1" width="200" height="50" text="● Antes de criar, estabeleça um Padrão Global no botão ao lado." fontColor="white" horzTextAlign="center"/>
 				<label left="0" top="40" width="200" height="70" text="● Acumular muitas abas pode gerar algum lag para carregar \n a ficha. " fontColor="white" horzTextAlign="center" margins="{top=2}"/>
 			</layout>
 		</popup>
 		<popup name="popupSettings" width="210" height="160" backOpacity="0.4">
 			<layout left="5" top="5" width="200" height="160">
-			<rectangle left="0" top="0" width="200" height="150" color="#3f8270" xradius="15" yradius="15" cornerType="round"/>
+			<rectangle left="0" top="0" width="200" height="150" color="#3e4040" xradius="15" yradius="15" cornerType="round"/>
 				<label top="0" width="150" height="25" text="Cor padrão de Fundo" fontColor="white" fontStyle="bold" horzTextAlign="center"/>
 				<colorComboBox left="150" top="0" width="50" height="25" field="backgroundColor" color="black" useAlpha="false" hint="Muda a cor padrão da cor de fundo do editor de texto. ">
 					<event name="onChange">
@@ -153,8 +153,17 @@
 					</event>
 				</button>
 			</layout>
-			<layout align="client">
+<layout align="client">
 				<recordList name="rclAbas" field="abas" templateForm="frm_FM_Aba" align="top" height="46" selectable="true" layout="horizontal">
+					<event name="onCompare">
+						local comp = ((tonumber(nodeA.index) or 0) - (tonumber(nodeB.index) or 0));
+
+						if comp == 0 then
+							return Utils.compareStringPtBr(nodeA.nome_aba, nodeB.nome_aba);
+						else
+							return comp;
+						end;
+					</event>
 					<event name="onSelect">
 						local node = self.rclAbas.selectedNode;
 						self.boxTexto.node = node;
