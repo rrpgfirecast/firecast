@@ -1,20 +1,45 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<form name="Herois_Eclipse" formType="sheetTemplate" dataType="Herois.Eclipse" title="Hero_Eclipse" align="client" theme="default">
+<form name="Herois_Eclipse" formType="sheetTemplate" dataType="Herois.Eclipse" title="Hero_Eclipse" align="client" theme="light">
+    <script><![CDATA[
+        local CoresRaiz = require("HeroisFichaCores.lua")
+        local UtilRaiz = require("HeroisFichaUtil.lua")
+        local observadorTemaRaiz = nil
+
+        local function aplicarTemaRaiz()
+            local tema = CoresRaiz.temaDaPaleta(sheet)
+            pcall(function() self.theme = tema end)
+            UtilRaiz.aplicarTemaNaHierarquia(self, tema)
+        end
+
+        local function ligarObservadorTema()
+            if observadorTemaRaiz ~= nil or sheet == nil then return end
+            observadorTemaRaiz = NDB.newObserver(sheet)
+            if observadorTemaRaiz ~= nil then
+                observadorTemaRaiz.onChanged = function(node, attribute, oldValue)
+                    if attribute ~= nil and string.match(tostring(attribute), "^paleta_") ~= nil then
+                        aplicarTemaRaiz()
+                    end
+                end
+            end
+        end
+    ]]></script>
     <tabControl align='client'>
-        <tab title='Frente'>
-            <import file="1.lfm"/>
+        <tab title='Informações'>
+            <import file="FichaUnificada.lfm"/>
         </tab>
 
-        <tab title='Mob-infos'>
-            <import file="mob1.lfm"/>
+        <tab title='Status'>
+            <import file="FichaStatus.lfm"/>
         </tab>
 
-        <tab title='Mob-Stats e Pericias'>
-            <import file="mob2.lfm"/>
+        <tab title='Inventário'>
+            <import file="Inventario.lfm"/>
         </tab>
-        
+
         <tab title='Multi-Abas'>
             <import file='FichaMultiaba.lfm'/>
         </tab>
     </tabControl>
+    <event name="onNodeReady">aplicarTemaRaiz(); ligarObservadorTema()</event>
+    <event name="onShow">aplicarTemaRaiz()</event>
 </form>

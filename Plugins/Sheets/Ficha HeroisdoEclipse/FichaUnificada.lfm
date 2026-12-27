@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmHeroisUnificada" align="client" theme="default">
+    <script><![CDATA[
+        local FichaInfo = require("HeroisFicha.lua")
+        local TemaInfo = require("HeroisTema.lua")
+        local fichaInfo = FichaInfo.novo(function() return sheet end)
+
+        local aplicarCoresInfo = fichaInfo.aplicarCores
+        local aoMudarCorInfo = fichaInfo.aoMudarCor
+        local aplicarPaletaProntaInfo = fichaInfo.aplicarPaletaPronta
+        local abrirCoresInfo = fichaInfo.abrirCores
+        local fecharCoresInfo = fichaInfo.fecharCores
+        local atualizarBarrasInfo = fichaInfo.atualizarBarras
+        local editarBarraInfo = fichaInfo.editarBarra
+        local fecharBarrasInfo = fichaInfo.fecharBarras
+        local salvarBarrasInfo = fichaInfo.salvarBarras
+        local alternarIdentidadeInfo = fichaInfo.alternarIdentidade
+        local atualizarIdentidadeInfo = fichaInfo.atualizarIdentidade
+        local sincronizarIdentidadeInfo = fichaInfo.sincronizarIdentidade
+
+        local function aplicarTemaPericiasInfo(raiz)
+            if raiz ~= nil then
+                TemaInfo.aplicar(raiz, sheet)
+                return
+            end
+
+            if self.popPericias ~= nil then
+                TemaInfo.aplicar(self.popPericias, sheet)
+            end
+
+            local itens = nil
+            if self.rclPericiasCustom ~= nil then
+                pcall(function() itens = self.rclPericiasCustom:getChildren() end)
+            end
+            if itens ~= nil then
+                for i = 1, #itens do
+                    TemaInfo.aplicar(itens[i], sheet)
+                end
+            end
+        end
+
+    ]]></script>
+    <scrollBox align="client" g-cnt-gutter="0" g-cnt-line-spacing="0">
+        <rectangle name="bg1" g="col" g-width="12" g-auto-height="true" color="#090C24" strokeSize="0" g-cnt-gutter="16" g-cnt-line-spacing="16" padding="{left=16,right=16,top=16,bottom=24}">
+            <!-- BARRA SUPERIOR: TITULO E BOTAO DE CORES -->
+            <layout g="col" g-width="12" height="50" g-cnt-gutter="4">
+    <layout g="col" g-width="12" height="30" g-cnt-gutter="0">
+                    <label name="lb1" align="left" width="330" g-dyn-width-txt="true" text="HERÓIS DO ECLIPSE" fontColor="#A78BFA" fontSize="23" fontStyle="bold" vertTextAlign="center" textTrimming="none" wordWrap="false" hitTest="false"/>
+                    <rectangle name="btnCores" align="right" width="104" height="28" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Escolher as cores da ficha">
+                        <rectangle name="ac1" align="left" width="12" height="12" margins="{left=8,top=8}" color="#A78BFA" xradius="3" yradius="3" cornerType="round" hitTest="false"/>
+                        <label align="client" name="btnCoresTexto" margins="{left=26,right=8}" text="CORES" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                        <event name="onClick">abrirCoresInfo(self)</event>
+                    </rectangle>
+    </layout>
+    <label g="col" g-width="12" height="16" text="Ficha do personagem" fontColor="#C9B8FF" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+</layout>
+            <!-- CABEÇALHO: IMAGEM E DADOS PESSOAIS -->
+            <rectangle g="col" g-width="12" g-width-md="4" g-width-lg="3" height="590" name="cd1" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}">
+                <image align="client" field="imagemDoPersonagem" editable="true" style="proportional" center="true" animate="false" hint="Clique para escolher a foto da pessoa física"/>
+            </rectangle>
+            <rectangle g="col" g-width="12" g-width-md="8" g-width-lg="6" g-auto-height="true" name="cd2" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=10,right=10,top=10,bottom=12}" g-cnt-gutter="12" g-cnt-line-spacing="10">
+                <layout g="col" g-width="12" g-width-sm="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb2" height="14" text="NOME" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl1" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit name="ed1" align="client" margins="{left=8,right=8}" field="nome_personagem" transparent="true" fontColor="#F4F2FF" fontSize="19" fontStyle="bold" vertTextAlign="center" textPrompt="Nome do personagem" hint="Nome do personagem"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="12" g-width-sm="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb3" height="14" text="CODINOME" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl2" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit name="ed2" align="client" margins="{left=8,right=8}" field="codinome_personagem" transparent="true" fontColor="#F4F2FF" fontSize="16" fontStyle="bold" vertTextAlign="center" textPrompt="Codinome" hint="Codinome"/>
+                    </rectangle>
+                </layout>
+                <rectangle g="col" g-width="12" height="32" name="btnIdentidade" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Identidade ativa: herói/vilão (clique para guardar o traje)">
+                    <label align="client" name="btnIdentidadeTexto" text="Hora de guardar o traje" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">alternarIdentidadeInfo(self)</event>
+                </rectangle>
+                <layout g="col" g-width="12" g-width-sm="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb4" height="14" text="ORIGEM" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl3" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit name="ed3" align="client" margins="{left=8,right=8}" field="origem_personagem" transparent="true" fontColor="#F4F2FF" fontSize="14" fontStyle="bold" vertTextAlign="center" textPrompt="Origem" hint="Origem"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="12" g-width-sm="6" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb5" height="14" text="GÊNERO" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl4" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <comboBox name="cb1" align="client" margins="{left=6,right=6}" field="genero_personagem" transparent="true" items="{'Masculino', 'Feminino', 'Não binário'}" values="{'Masculino', 'Feminino', 'Não binário'}" fontSize="14" fontColor="#F4F2FF" hint="Gênero do personagem (define o artigo nas mensagens de rolagem: do/da/de)"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-width-sm="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb6" height="14" text="ALTURA" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl5" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit name="ed4" align="client" margins="{left=8,right=8}" field="altura_personagem" transparent="true" fontColor="#F4F2FF" fontSize="14" fontStyle="bold" vertTextAlign="center" textPrompt="Ex.: 1,75 m" hint="Ex.: 1,75 m"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-width-sm="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb7" height="14" text="PESO" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl6" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit name="ed5" align="client" margins="{left=8,right=8}" field="peso_personagem" transparent="true" fontColor="#F4F2FF" fontSize="14" fontStyle="bold" vertTextAlign="center" textPrompt="Ex.: 70 kg" hint="Ex.: 70 kg"/>
+                    </rectangle>
+                </layout>
+                <layout g="col" g-width="4" g-width-sm="4" g-auto-height="true" g-cnt-gutter="0" g-cnt-line-spacing="4">
+                    <label g="col" g-width="12" name="lb8" height="14" text="IDADE" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <rectangle g="col" g-width="12" height="36" name="fl7" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                        <edit name="ed6" align="client" margins="{left=8,right=8}" field="idade_personagem" transparent="true" fontColor="#F4F2FF" fontSize="14" fontStyle="bold" vertTextAlign="center" textPrompt="Ex.: 24" hint="Ex.: 24"/>
+                    </rectangle>
+                </layout>
+                <label g="col" g-width="12" height="18" name="lb9" text="STATUS" fontColor="#A78BFA" fontSize="11" fontStyle="bold" textTrimming="none" hitTest="false" margins="{top=6}"/>
+                <rectangle g="col" g-width="12" g-auto-height="true" name="cd3" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=10,right=10,top=10,bottom=10}" g-cnt-line-spacing="6">
+                    <label g="col" g-width="12" height="14" name="lb10" text="VIDA" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <progressBar g="col" g-width="12" height="18" name="barraMesa1" color="#E5484D" colorMode="hl" value="0" max="100" hint="Barra de vida (clique para editar)" hitTest="true" cursor="handPoint">
+                        <event name="onClick">editarBarraInfo(self, 1)</event>
+                    </progressBar>
+                    <label g="col" g-width="12" height="14" name="barraMesaTexto1" text="0 / 0" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="true" cursor="handPoint" hint="Clique para editar a barra de vida">
+                        <event name="onClick">editarBarraInfo(self, 1)</event>
+                    </label>
+                </rectangle>
+                <rectangle g="col" g-width="12" g-auto-height="true" name="cd4" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=10,right=10,top=10,bottom=10}" g-cnt-line-spacing="6">
+                    <label g="col" g-width="12" height="14" name="lb11" text="MANA" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <progressBar g="col" g-width="12" height="18" name="barraMesa2" color="#3E8BFF" colorMode="hl" value="0" max="100" hint="Barra de mana (clique para editar)" hitTest="true" cursor="handPoint">
+                        <event name="onClick">editarBarraInfo(self, 2)</event>
+                    </progressBar>
+                    <label g="col" g-width="12" height="14" name="barraMesaTexto2" text="0 / 0" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="true" cursor="handPoint" hint="Clique para editar a barra de mana">
+                        <event name="onClick">editarBarraInfo(self, 2)</event>
+                    </label>
+                </rectangle>
+                <rectangle g="col" g-width="12" g-auto-height="true" name="cd5" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=10,right=10,top=10,bottom=10}" g-cnt-line-spacing="6">
+                    <label g="col" g-width="12" height="14" name="lb12" text="VIGOR" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <progressBar g="col" g-width="12" height="18" name="barraMesa3" color="#4CC38A" colorMode="hl" value="0" max="100" hint="Barra de vigor (clique para editar)" hitTest="true" cursor="handPoint">
+                        <event name="onClick">editarBarraInfo(self, 3)</event>
+                    </progressBar>
+                    <label g="col" g-width="12" height="14" name="barraMesaTexto3" text="0 / 0" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="true" cursor="handPoint" hint="Clique para editar a barra de vigor">
+                        <event name="onClick">editarBarraInfo(self, 3)</event>
+                    </label>
+                </rectangle>
+                <rectangle g="col" g-width="12" g-auto-height="true" name="cd6" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="10" yradius="10" cornerType="round" padding="{left=10,right=10,top=10,bottom=10}" g-cnt-line-spacing="6">
+                    <label g="col" g-width="12" height="14" name="lb13" text="SANIDADE" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                    <progressBar g="col" g-width="12" height="18" name="barraMesa4" color="#F5A524" colorMode="hl" value="0" max="100" hint="Barra de sanidade (clique para editar)" hitTest="true" cursor="handPoint">
+                        <event name="onClick">editarBarraInfo(self, 4)</event>
+                    </progressBar>
+                    <label g="col" g-width="12" height="14" name="barraMesaTexto4" text="0 / 0" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="true" cursor="handPoint" hint="Clique para editar a barra de sanidade">
+                        <event name="onClick">editarBarraInfo(self, 4)</event>
+                    </label>
+                </rectangle>
+            </rectangle>
+
+            <rectangle g="col" g-width="12" g-width-md="12" g-width-lg="3" height="590" name="cdHeroiFoto" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=8,right=8,top=8,bottom=8}">
+                <image align="client" field="imagemHeroiPersonagem" editable="true" style="proportional" center="true" animate="false" hint="Clique para escolher a foto do herói/vilão"/>
+            </rectangle>
+
+            <!-- REPUTAÇÃO/FAMA -->
+            <label g="col" g-width="12" height="14" name="lbReputacao" text="REPUTAÇÃO/FAMA" fontColor="#A78BFA" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false" margins="{top=6,bottom=4}"/>
+            <rectangle g="col" g-width="12" g-width-md="6" g-auto-height="true" name="cdRepFama" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=10,right=10,top=10,bottom=12}" g-cnt-line-spacing="8">
+                <label g="col" g-width="12" height="14" name="lbRepNivel" text="NÍVEL DE FAMA" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                <rectangle g="col" g-width="12" height="36" name="flRepNivel" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                    <comboBox name="cbRepNivel" align="client" margins="{left=6,right=6}" field="fama_nivel" transparent="true" items="{'Desconhecido', 'Local', 'Regional', 'Nacional', 'Internacional', 'Lendário'}" values="{'Desconhecido', 'Local', 'Regional', 'Nacional', 'Internacional', 'Lendário'}" fontSize="14" fontColor="#F4F2FF" hint="Nível de fama do herói/vilão"/>
+                </rectangle>
+                <label g="col" g-width="12" height="14" name="lbRepTitulo" text="TÍTULO / APELIDO PÚBLICO" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                <rectangle g="col" g-width="12" height="36" name="flRepTitulo" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                    <edit name="edRepTitulo" align="client" margins="{left=8,right=8}" field="fama_titulo" transparent="true" fontColor="#F4F2FF" fontSize="14" vertTextAlign="center" textPrompt="Como o mundo o chama" hint="Apelido ou título público do herói/vilão"/>
+                </rectangle>
+                <label g="col" g-width="12" height="14" name="lbRepDesc" text="COMO O MUNDO O VÊ" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                <rectangle g="col" g-width="12" height="170" name="flRepDesc" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                    <textEditor name="edRepDesc" align="client" margins="{left=8,right=8,top=6,bottom=6}" field="fama_descricao" transparent="true" fontColor="#F4F2FF" fontSize="12"/>
+                </rectangle>
+            </rectangle>
+            <rectangle g="col" g-width="12" g-width-md="6" g-auto-height="true" name="cdRepFeitos" color="#2A2566" strokeSize="1" strokeColor="#5750B8" xradius="12" yradius="12" cornerType="round" padding="{left=10,right=10,top=10,bottom=12}" g-cnt-line-spacing="8">
+                <label g="col" g-width="12" height="14" name="lbRepFeitos" text="FEITOS NOTÓRIOS" fontColor="#A78BFA" fontSize="10" fontStyle="bold" textTrimming="none" hitTest="false"/>
+                <rectangle g="col" g-width="12" height="300" name="flRepFeitos" color="#101A45" strokeSize="1" strokeColor="#5750B8" xradius="6" yradius="6" cornerType="round">
+                    <textEditor name="edRepFeitos" align="client" margins="{left=8,right=8,top=6,bottom=6}" field="fama_feitos" transparent="true" fontColor="#F4F2FF" fontSize="12"/>
+                </rectangle>
+            </rectangle>
+
+        </rectangle>
+    </scrollBox>
+
+    <timer interval="1000" enabled="true">
+        <event name="onTimer">atualizarBarrasInfo(self)</event>
+    </timer>
+
+    <!-- POPUP: BARRAS DA MESA -->
+    <popup name="popBarras" width="440" height="340" backOpacity="0.5" drawContainer="false">
+        <rectangle align="client" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="12" yradius="12" padding="{left=16,right=16,top=12,bottom=14}">
+            <label align="top" height="24" text="Barras da mesa" fontColor="#F4F2FF" fontSize="17" fontStyle="bold" vertTextAlign="center" textTrimming="none"/>
+            <label align="top" height="28" text="Valores absolutos ou contas: 12, +5, -8, 10+5. A vida pode passar do máximo (vida temporária)." fontColor="#C9B8FF" fontSize="11" vertTextAlign="leading" textTrimming="none" wordWrap="true"/>
+
+            <layout align="top" height="16" margins="{left=8,right=8,top=6}">
+                <label align="left" width="140" height="16" margins="{left=12}" text="Barra" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <label align="left" width="112" height="16" text="Atual" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <label align="left" width="112" height="16" margins="{left=8}" text="Máximo" fontColor="#C9B8FF" fontSize="10" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+            </layout>
+
+            <rectangle name="rowBarra1" align="top" height="42" margins="{top=4}" color="#2A2566" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" padding="{left=8,right=8,top=4,bottom=4}">
+                <rectangle name="acBarra1" align="left" width="4" height="34" color="#E5484D" cornerType="round" xradius="2" yradius="2" hitTest="false"/>
+                <label name="lblBarraNome1" align="left" width="140" height="34" margins="{left=8}" text="Vida" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <rectangle align="left" width="112" height="34" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraAtual1" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor atual da barra de vida (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarrasInfo(self) end</event>
+                    </edit>
+                </rectangle>
+                <rectangle align="left" width="112" height="34" margins="{left=8}" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraMax1" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor máximo da barra de vida (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarrasInfo(self) end</event>
+                    </edit>
+                </rectangle>
+            </rectangle>
+
+            <rectangle name="rowBarra2" align="top" height="42" margins="{top=4}" color="#2A2566" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" padding="{left=8,right=8,top=4,bottom=4}">
+                <rectangle name="acBarra2" align="left" width="4" height="34" color="#3E8BFF" cornerType="round" xradius="2" yradius="2" hitTest="false"/>
+                <label name="lblBarraNome2" align="left" width="140" height="34" margins="{left=8}" text="Mana" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <rectangle align="left" width="112" height="34" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraAtual2" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor atual da barra de mana (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarrasInfo(self) end</event>
+                    </edit>
+                </rectangle>
+                <rectangle align="left" width="112" height="34" margins="{left=8}" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraMax2" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor máximo da barra de mana (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarrasInfo(self) end</event>
+                    </edit>
+                </rectangle>
+            </rectangle>
+
+            <rectangle name="rowBarra3" align="top" height="42" margins="{top=4}" color="#2A2566" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" padding="{left=8,right=8,top=4,bottom=4}">
+                <rectangle name="acBarra3" align="left" width="4" height="34" color="#4CC38A" cornerType="round" xradius="2" yradius="2" hitTest="false"/>
+                <label name="lblBarraNome3" align="left" width="140" height="34" margins="{left=8}" text="Vigor" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <rectangle align="left" width="112" height="34" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraAtual3" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor atual da barra de vigor (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarrasInfo(self) end</event>
+                    </edit>
+                </rectangle>
+                <rectangle align="left" width="112" height="34" margins="{left=8}" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraMax3" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor máximo da barra de vigor (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarrasInfo(self) end</event>
+                    </edit>
+                </rectangle>
+            </rectangle>
+
+            <rectangle name="rowBarra4" align="top" height="42" margins="{top=4}" color="#2A2566" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" padding="{left=8,right=8,top=4,bottom=4}">
+                <rectangle name="acBarra4" align="left" width="4" height="34" color="#cec9c1" cornerType="round" xradius="2" yradius="2" hitTest="false"/>
+                <label name="lblBarraNome4" align="left" width="140" height="34" margins="{left=8}" text="Sanidade" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <rectangle align="left" width="112" height="34" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraAtual4" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor atual da barra de sanidade (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarrasInfo(self) end</event>
+                    </edit>
+                </rectangle>
+                <rectangle align="left" width="112" height="34" margins="{left=8}" color="#0B1230" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="6" yradius="6" padding="{left=6,right=6}">
+                    <edit name="edBarraMax4" align="client" transparent="true" fontColor="#F4F2FF" fontSize="13" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" type="text" keyboardType="numbersAndPunctuation" textPrompt="0" hint="Valor máximo da barra de sanidade (aceita +5, -8, 10+5)">
+                        <event name="onKeyDown">if event.keyCode == 13 or event.key == "\13" then event.keyCode = 0; event.key = ""; salvarBarrasInfo(self) end</event>
+                    </edit>
+                </rectangle>
+            </rectangle>
+
+            <layout align="bottom" height="34">
+                <rectangle name="btnBarraFechar" align="left" width="110" height="34" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Fechar sem alterar">
+                    <label name="btnBarraFecharTexto" align="client" text="Fechar" fontColor="#F4F2FF" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">fecharBarrasInfo(self)</event>
+                </rectangle>
+                <rectangle name="btnBarraSalvar" align="right" width="120" height="34" color="#2A2566" strokeColor="#A78BFA" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar os valores das barras">
+                    <label name="btnBarraSalvarTexto" align="client" text="Salvar" fontColor="#F4F2FF" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">salvarBarrasInfo(self)</event>
+                </rectangle>
+            </layout>
+        </rectangle>
+    </popup>
+
+    <!-- POPUP: CORES DA FICHA -->
+    <popup name="popCores" width="430" height="640" backOpacity="0.5" drawContainer="false">
+        <rectangle align="client" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="12" yradius="12" padding="{left=18,right=18,top=14,bottom=14}">
+            <scrollBox align="client" margins="{bottom=38}">
+            <layout align="top" height="450">
+            <label align="top" height="24" text="Cores da ficha" fontColor="#F4F2FF" fontSize="17" fontStyle="bold" vertTextAlign="center" textTrimming="none"/>
+            <label align="top" height="30" text="Clique em cada cor para escolher. As escolhas ficam salvas nesta ficha." fontColor="#C9B8FF" fontSize="11" vertTextAlign="leading" textTrimming="none" wordWrap="true"/>
+            <label align="top" height="16" text="Paletas prontas" fontColor="#A78BFA" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" margins="{top=4}"/>
+            <layout align="top" height="34" g-cnt-gutter="4" margins="{top=2}">
+                <rectangle g="col" g-width="4" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Vinho">
+                    <label align="client" text="Vinho" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none"/>
+                    <event name="onClick">aplicarPaletaProntaInfo(self, "vinho")</event>
+                </rectangle>
+                <rectangle g="col" g-width="4" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Azul royal">
+                    <label align="client" text="Azul royal" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none"/>
+                    <event name="onClick">aplicarPaletaProntaInfo(self, "royal")</event>
+                </rectangle>
+                <rectangle g="col" g-width="4" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Claro lavanda">
+                    <label align="client" text="Claro lavanda" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none"/>
+                    <event name="onClick">aplicarPaletaProntaInfo(self, "claro")</event>
+                </rectangle>
+            </layout>
+
+            <label align="top" height="16" text="Imagem de fundo" fontColor="#A78BFA" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" margins="{top=4}"/>
+            <layout align="top" height="34" margins="{top=2}">
+                <rectangle align="left" width="120" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" margins="{right=4}">
+                    <image align="client" field="fundo_imagem" editable="true" style="proportional" center="true" animate="true" hint="Clique para escolher a imagem de fundo"/>
+                </rectangle>
+                <rectangle align="left" width="30" height="32" color="#E5484D" strokeColor="#FF9A9A" strokeSize="1" cornerType="round" xradius="8" yradius="8" margins="{right=8}" hitTest="true" cursor="handPoint" hint="Remover a imagem de fundo">
+                    <label align="client" text="X" fontColor="#FFFFFF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">if sheet~=nil then sheet.fundo_imagem = "" end</event>
+                </rectangle>
+                <label align="left" width="80" height="32" text="Opacidade" fontColor="#C9B8FF" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <edit align="left" width="50" height="32" field="fundo_imagem_opacidade" type="number" min="0" max="100" transparent="false" fontColor="#F4F2FF" fontSize="12" horzTextAlign="center" vertTextAlign="center" textPrompt="35"/>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Fundo" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_fundo" align="right" width="86" height="26" field="paleta_fundo" color="#12060A" useAlpha="false" hint="Cor de fundo da ficha">
+                    <event name="onUserChange">aoMudarCorInfo(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Cards" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_card" align="right" width="86" height="26" field="paleta_card" color="#3A0F18" useAlpha="false" hint="Cor dos cards">
+                    <event name="onUserChange">aoMudarCorInfo(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Campos" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_campo" align="right" width="86" height="26" field="paleta_campo" color="#240A10" useAlpha="false" hint="Cor das caixas de campo">
+                    <event name="onUserChange">aoMudarCorInfo(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Cabeçalhos" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_cabecalho" align="right" width="86" height="26" field="paleta_cabecalho" color="#4A1220" useAlpha="false" hint="Cor das barras de seção e campos temporários">
+                    <event name="onUserChange">aoMudarCorInfo(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Bordas" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_borda" align="right" width="86" height="26" field="paleta_borda" color="#8E3A4A" useAlpha="false" hint="Cor das bordas">
+                    <event name="onUserChange">aoMudarCorInfo(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Destaques" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_acento" align="right" width="86" height="26" field="paleta_acento" color="#E05A6A" useAlpha="false" hint="Cor dos títulos e realces">
+                    <event name="onUserChange">aoMudarCorInfo(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Rótulos" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_rotulo" align="right" width="86" height="26" field="paleta_rotulo" color="#E8B4BC" useAlpha="false" hint="Cor dos rótulos secundários">
+                    <event name="onUserChange">aoMudarCorInfo(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Texto" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_texto" align="right" width="86" height="26" field="paleta_texto" color="#FFF0F2" useAlpha="false" hint="Cor do texto principal">
+                    <event name="onUserChange">aoMudarCorInfo(self)</event>
+                </colorComboBox>
+            </layout>
+            </layout>
+            </scrollBox>
+            <layout align="bottom" height="32">
+                <rectangle align="right" width="130" height="32" name="btnFechar" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint">
+                    <label align="client" name="btnFecharTexto" text="Fechar" fontColor="#F4F2FF" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">fecharCoresInfo(self)</event>
+                </rectangle>
+            </layout>
+        </rectangle>
+    </popup>
+
+
+
+    <!-- Paleta de cores escolhida pelo usuario (fica salva na ficha) -->
+    <dataLink field="paleta_fundo" defaultValue="#12060A"/>
+    <dataLink field="paleta_card" defaultValue="#3A0F18"/>
+    <dataLink field="paleta_campo" defaultValue="#240A10"/>
+    <dataLink field="paleta_cabecalho" defaultValue="#4A1220"/>
+    <dataLink field="paleta_borda" defaultValue="#8E3A4A"/>
+    <dataLink field="paleta_acento" defaultValue="#E05A6A"/>
+    <dataLink field="paleta_rotulo" defaultValue="#E8B4BC"/>
+    <dataLink field="paleta_texto" defaultValue="#FFF0F2"/>
+    <dataLink fields="{'paleta_fundo', 'paleta_card', 'paleta_campo', 'paleta_cabecalho', 'paleta_borda', 'paleta_acento', 'paleta_rotulo', 'paleta_texto'}">
+        <event name="onChange">aoMudarCorInfo(self); atualizarIdentidadeInfo(self); aplicarTemaPericiasInfo()</event>
+    </dataLink>
+    <dataLink field="fama_nivel" defaultValue="Desconhecido"/>
+    <dataLink field="identidade_modo" defaultValue="heroi">
+        <event name="onChange">atualizarIdentidadeInfo(self)</event>
+    </dataLink>
+    <event name="onNodeReady">aplicarCoresInfo(self); atualizarBarrasInfo(self); sincronizarIdentidadeInfo(self)</event>
+    <event name="onShow">aplicarCoresInfo(self); atualizarBarrasInfo(self); sincronizarIdentidadeInfo(self)</event>
+</form>
