@@ -92,6 +92,7 @@
 						mesa.activeChat:enviarMensagem("SUCESSO CRITICO =D");
 					elseif r >= 95 then
 						mesa.activeChat:enviarMensagem("FALHA CRITICA =(");
+						daemonFalhaCritica(mesa, "teste");
 					elseif r <= alvo then
 						mesa.activeChat:enviarMensagem("SUCESSO =)");
 					else

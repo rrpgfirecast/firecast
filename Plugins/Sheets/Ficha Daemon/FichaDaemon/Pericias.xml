@@ -19,7 +19,7 @@
 			local aberto = (sh.mercadoAberto == "1") or semMesa or doMestre
 			frm.lytMercadoLoja.visible = aberto
 			frm.lblMercadoFechado.visible = not aberto
-			if aberto then frm.lytMercado.height = 620 else frm.lytMercado.height = 150 end
+			if aberto then frm.lytMercado.height = 420 else frm.lytMercado.height = 150 end
 		end
 		]]>
 	</script>
@@ -32,18 +32,29 @@
 		<layout name="lytMercado" align="top" height="150" margins="{left=10,right=10,top=10,bottom=8}">
 			<rectangle align="client" color="#171C27" strokeColor="#3C4860" strokeSize="1">
 				<layout align="top" height="50">
+					<dataLink fields="{'nome','equipamento.dinheiro.pc','equipamento.dinheiro.pp','equipamento.dinheiro.po'}">
+						<event name="onChange">
+							if sheet == nil then return end
+							-- so o Mestre mexe no dinheiro na mão; o jogador só ganha por missão, doação, venda ou dinheiro inicial
+							local podeEditar = daemonEhMestre(sheet)
+							self.edtDinPC.readOnly = not podeEditar
+							self.edtDinPP.readOnly = not podeEditar
+							self.edtDinPO.readOnly = not podeEditar
+						</event>
+					</dataLink>
 					<rectangle align="right" width="120" margins="{top=9,bottom=9,right=4}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1">
 						<label align="left" width="26" text="PC" fontColor="#E8E3D4" fontStyle="bold" fontSize="15" horzTextAlign="center" vertTextAlign="center" hint="Peças de cobre (10 PC = 1 PP)"/>
-						<edit align="client" class="transparente" field="equipamento.dinheiro.pc" type="number" fontColor="#F0EBDD" fontSize="16" horzTextAlign="center" vertTextAlign="center"/>
+						<edit name="edtDinPC" align="client" class="transparente" field="equipamento.dinheiro.pc" type="number" fontColor="#F0EBDD" fontSize="16" horzTextAlign="center" vertTextAlign="center"/>
 					</rectangle>
 					<rectangle align="right" width="120" margins="{top=9,bottom=9,right=4}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1">
 						<label align="left" width="26" text="PP" fontColor="#C9D2DE" fontStyle="bold" fontSize="15" horzTextAlign="center" vertTextAlign="center" hint="Peças de prata: a moeda principal (10 PP = 1 PO)"/>
-						<edit align="client" class="transparente" field="equipamento.dinheiro.pp" type="number" fontColor="#F0EBDD" fontSize="16" horzTextAlign="center" vertTextAlign="center"/>
+						<edit name="edtDinPP" align="client" class="transparente" field="equipamento.dinheiro.pp" type="number" fontColor="#F0EBDD" fontSize="16" horzTextAlign="center" vertTextAlign="center"/>
 					</rectangle>
 					<rectangle align="right" width="120" margins="{top=9,bottom=9,right=4}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1">
 						<label align="left" width="26" text="PO" fontColor="#E2B04A" fontStyle="bold" fontSize="15" horzTextAlign="center" vertTextAlign="center" hint="Peças de ouro: grandes negociações e gemas"/>
-						<edit align="client" class="transparente" field="equipamento.dinheiro.po" type="number" fontColor="#F0EBDD" fontSize="16" horzTextAlign="center" vertTextAlign="center"/>
+						<edit name="edtDinPO" align="client" class="transparente" field="equipamento.dinheiro.po" type="number" fontColor="#F0EBDD" fontSize="16" horzTextAlign="center" vertTextAlign="center"/>
 					</rectangle>
+					<button align="right" width="30" text="!" fontColor="#E2B04A" fontStyle="bold" fontSize="15" margins="{top=9,bottom=9,right=4}" onClick="showMessage('Quanto vale cada moeda:\n\n1 PO (ouro)  =  10 PP (prata)\n1 PP (prata)  =  10 PC (cobre)\n\nOs preços da loja são em PP (prata).\n\nVender: o comerciante paga 50% do valor do item.\nBarganha: um teste só (Barganha ou Lábia, se tiver a perícia; ou Carisma, valor bruto 18 = 18%). Você enfrenta o comerciante: quanto maior a cidade, mais difícil o teste.\nO resultado muda o preço de TODOS os itens por 7 dias do mundo (o Mestre avança o relógio), de 10% a 30%: se ele se sai bem o preço piora para você, se ele falha melhora. Quanto melhor ou pior o teste, maior o ajuste.\nCompra: o preço sobe ou cai nessa %. Venda: o comerciante paga menos ou mais na mesma %.')" hint="Quanto vale cada moeda"/>
 					<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=13,bottom=13,left=4,right=6}">
 						<rectangle align="left" width="3" color="#E2B04A" strokeSize="0"/>
 						<button align="right" width="170" text="Rolar dinheiro inicial" fontColor="#D8B35A" fontSize="11" margins="{top=1,bottom=1,right=2}" onClick="daemonDinheiroInicial(NDB.getRoot(sheet))" hint="Rola o dinheiro de partida (4d6 x 30 Peças de Prata, Daemon Medieval). Só pode ser rolado uma vez."/>
@@ -77,46 +88,25 @@
 
 				<layout name="lytMercadoLoja" align="client" visible="false">
 				<layout align="top" height="30" margins="{top=2,left=8,right=8}">
-					<label align="left" width="116" text="Trocar moedas" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center" hint="Troca uma moeda por outra, como o troco numa loja"/>
-					<button align="left" width="118" text="1 PO → 10 PP" margins="{right=4}" hint="Troca 1 peça de ouro por 10 de prata">
-						<event name="onClick">
-							daemonMoedaTroca(sheet, "po_pp")
-						</event>
-					</button>
-					<button align="left" width="118" text="10 PP → 1 PO" margins="{right=4}" hint="Troca 10 peças de prata por 1 de ouro">
-						<event name="onClick">
-							daemonMoedaTroca(sheet, "pp_po")
-						</event>
-					</button>
-					<button align="left" width="118" text="1 PP → 10 PC" margins="{right=4}" hint="Troca 1 peça de prata por 10 de cobre">
-						<event name="onClick">
-							daemonMoedaTroca(sheet, "pp_pc")
-						</event>
-					</button>
-					<button align="left" width="118" text="10 PC → 1 PP" hint="Troca 10 peças de cobre por 1 de prata">
-						<event name="onClick">
-							daemonMoedaTroca(sheet, "pc_pp")
-						</event>
-					</button>
-				</layout>
-
-				<layout align="top" height="30" margins="{top=2,left=8,right=8}">
-					<label align="left" width="116" text="Conversor" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center" hint="Digite um valor e escolha a moeda para ver quanto vale nas outras"/>
-					<rectangle align="left" width="90" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
-						<edit name="edtMoedaVal" align="client" class="transparente" fontColor="#E8E3D4" text="1" horzTextAlign="center" vertTextAlign="center" margins="{left=4,right=4}">
-							<event name="onChange">
-								self.lblMoedaRes.text = daemonMoedaConverte(self.edtMoedaVal.text, self.cmbMoeda.value)
-							</event>
-						</edit>
+					<label align="left" width="74" text="Barganha" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center" hint="Um teste só: ajusta o preço de TODOS os itens (compra e venda) por 7 dias do mundo"/>
+					<rectangle align="left" width="290" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+						<comboBox name="cmbBarganha" align="client" class="transparente" fontColor="#E8E3D4" items="{'Barganha (perícia)','Manipulação (Lábia, perícia)','Carisma (valor bruto do atributo)'}" values="{'barganha','labia','carisma'}" value="barganha" hint="Barganha e Lábia exigem ter a perícia. Carisma usa o valor bruto do atributo (18 = 18%)."/>
 					</rectangle>
-					<rectangle align="left" width="80" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3,left=4}">
-						<comboBox name="cmbMoeda" align="client" class="transparente" fontColor="#E8E3D4" items="{'PO','PP','PC'}" values="{'po','pp','pc'}" value="po">
-							<event name="onChange">
-								self.lblMoedaRes.text = daemonMoedaConverte(self.edtMoedaVal.text, self.cmbMoeda.value)
-							</event>
-						</comboBox>
-					</rectangle>
-					<label name="lblMoedaRes" align="client" text="" fontStyle="bold" fontSize="12" fontColor="#C9D2DE" margins="{left=12}" vertTextAlign="center"/>
+					<button align="left" width="130" text="Barganhar" margins="{left=6}" fontColor="#E2B04A" fontStyle="bold" hint="Rola o teste. O resultado vale para todos os itens por 7 dias (conta pelo relógio do Mestre)">
+						<event name="onClick">
+							daemonBarganhar(sheet, self.cmbBarganha.value)
+						</event>
+					</button>
+					<label name="lblBargTxt" align="client" text="" fontSize="11" fontColor="#E2B04A" fontStyle="bold" margins="{left=10}" vertTextAlign="center"/>
+					<dataLink fields="{'barganhaPct','barganhaDia','mundoDia'}">
+						<event name="onChange">
+							if sheet == nil then return end
+							self.lblBargTxt.text = daemonBargTxt(sheet)
+							if daemonMercadoLista ~= nil and self.cmbMercItem ~= nil and self.cmbMercCat ~= nil then
+								daemonMercadoLista(self.cmbMercItem, self.cmbMercCat.value, self.edtMercBusca.text, sheet)
+							end
+						</event>
+					</dataLink>
 				</layout>
 
 				<layout align="top" height="30" margins="{top=2,left=8,right=8}">
@@ -174,6 +164,7 @@
 							<edit name="edtVendeQtd" align="client" class="transparente" fontColor="#E8E3D4" text="1" horzTextAlign="center" vertTextAlign="center" hint="Quantidade a vender">
 								<event name="onChange">
 									self.lblVendaDet.text = daemonVendaDetalhe(sheet, self.cmbVendeItem.value, self.edtVendeQtd.text)
+									self.lblVendaDet.height = (self.lblVendaDet.text == "") and 0 or 46
 								</event>
 							</edit>
 						</rectangle>
@@ -185,25 +176,24 @@
 								</event>
 								<event name="onChange">
 									self.lblVendaDet.text = daemonVendaDetalhe(sheet, self.cmbVendeItem.value, self.edtVendeQtd.text)
+									self.lblVendaDet.height = (self.lblVendaDet.text == "") and 0 or 46
 								</event>
 							</comboBox>
 						</rectangle>
 					</layout>
 
 					<layout align="top" height="30" margins="{top=2,left=8,right=8}">
-						<label align="left" width="74" text="Teste" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center"/>
+						<label align="left" width="74" text="" fontColor="#E8E3D4" fontSize="11" vertTextAlign="center"/>
 						<button align="right" width="100" text="Vender" margins="{left=6}" fontColor="#6FCF97" fontStyle="bold" hint="Vende o item e põe o dinheiro na carteira. Com um teste, o preço pode subir (ou cair)">
 							<event name="onClick">
-								daemonVende(sheet, self.cmbVendeItem.value, self.edtVendeQtd.text, self.cmbVendeTeste.value)
+								daemonVende(sheet, self.cmbVendeItem.value, self.edtVendeQtd.text, "normal")
 							</event>
 						</button>
-						<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
-							<comboBox name="cmbVendeTeste" align="client" class="transparente" fontColor="#E8E3D4" items="{'Sem teste (preço normal, 50%)','Barganha (Mercado)','Manipulação (Lábia)','Carisma (atributo)'}" values="{'normal','barganha','labia','carisma'}" value="normal" hint="Um bom teste faz o comerciante pagar mais; uma falha paga menos"/>
-						</rectangle>
+						<label align="client" text="O comerciante paga metade do valor do item (ajustada pela barganha)." fontSize="10" fontColor="#C8C3B4" vertTextAlign="center" margins="{left=8}"/>
 					</layout>
 
-					<label name="lblVendaDet" align="top" height="46" wordWrap="true" fontSize="11" fontColor="#C8C3B4" margins="{top=4,left=10,right=10}"
-						   text="Escolha um item da sua bolsa. O comerciante paga 50% do valor; um teste de Barganha, Lábia ou Carisma pode melhorar (ou piorar) o preço."/>
+					<label name="lblVendaDet" align="top" height="0" wordWrap="true" fontSize="11" fontColor="#C8C3B4" margins="{top=4,left=10,right=10}"
+						   text=""/>
 
 				<label name="lblMercDet" align="client" wordWrap="true" fontSize="11" fontColor="#C8C3B4" margins="{top=4,left=10,right=10,bottom=6}"
 					   text="Escolha uma categoria e um item. A lista mostra o preço em Peças de Prata (PP); 10 PC = 1 PP e 10 PP = 1 PO."/>
@@ -243,7 +233,6 @@
 						self.imgBolsaVazia.visible  = (v &lt; 40)
 						daemonMercadoInicia(self.cmbMercCat, self.cmbMercItem)
 						self.lblMercCarteira.text = daemonMoedaResumo(sheet)
-						self.lblMoedaRes.text = daemonMoedaConverte(self.edtMoedaVal.text, self.cmbMoeda.value)
 						daemonVendaLista(self.cmbVendeItem, sheet)
 					</event>
 				</dataLink>
