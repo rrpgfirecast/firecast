@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form name="frmInventario" align="client" theme="dark">
+    <script><![CDATA[
+        local TemaInv = require("HeroisTema.lua")
+        local CoresInv = require("HeroisFichaCores.lua")
+        local FichaInv = require("HeroisFicha.lua")
+        local fichaInv = FichaInv.novo(function() return sheet end)
+        local abrirCoresInv = fichaInv.abrirCores
+        local fecharCoresInv = fichaInv.fecharCores
+        local aplicarPaletaProntaInv = fichaInv.aplicarPaletaPronta
+        local aoMudarCorInv = fichaInv.aoMudarCor
+
+        local function aplicarTemaEm(ctrl)
+            local ok = pcall(function() ctrl:atualizarTemaDoItem() end)
+            if not ok then
+                TemaInv.aplicar(ctrl, sheet)
+            end
+        end
+
+        local function atualizarTitulo()
+            if self.lbInvTitulo == nil then return end
+            local raiz = sheet and NDB.getRoot(sheet) or nil
+            local cores = CoresInv.coresAtuais(raiz)
+            pcall(function()
+                self.lbInvTitulo.fontColor = CoresInv.textoContrastante(cores.fundo, cores.acento)
+            end)
+        end
+
+        local function aplicarTema(raiz)
+            if raiz ~= nil then
+                aplicarTemaEm(raiz)
+                return
+            end
+
+            TemaInv.aplicar(self, sheet)
+            atualizarTitulo()
+
+            local itens = nil
+            pcall(function() itens = self.rclInventario:getChildren() end)
+            if itens ~= nil then
+                for i = 1, #itens do
+                    aplicarTemaEm(itens[i])
+                end
+            end
+        end
+
+        local function atualizarOpacidade()
+            if self.imgFundoInventario == nil then return end
+            local opacidade = math.max(0, math.min(100, tonumber(sheet and sheet.fundo_imagem_opacidade) or 35))
+            self.imgFundoInventario.opacity = opacidade / 100
+        end
+
+        local function atualizarVisibilidadeFundo()
+            if self.imgFundoInventario == nil or sheet == nil then return end
+            local temImagem = sheet.fundo_imagem ~= nil and tostring(sheet.fundo_imagem) ~= ""
+            self.imgFundoInventario.visible = temImagem
+        end
+    ]]></script>
+
+    <rectangle align="client" color="#090C24" strokeSize="0" padding="{left=16,right=16,top=16,bottom=16}">
+        <image name="imgFundoInventario" align="client" field="fundo_imagem" style="autoFit" hitTest="false" opacity="0.35" animate="true"/>
+        <layout align="top" height="30" margins="{bottom=6}">
+            <label name="lbInvTitulo" align="left" width="330" g-dyn-width-txt="true" text="HERÓIS DO ECLIPSE" fontColor="#A78BFA" fontSize="23" fontStyle="bold" vertTextAlign="center" textTrimming="none" wordWrap="false" hitTest="false"/>
+            <rectangle name="btnCoresInv" align="right" width="104" height="28" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Escolher as cores da ficha">
+                <rectangle name="ac1Inv" align="left" width="12" height="12" margins="{left=8,top=8}" color="#A78BFA" xradius="3" yradius="3" cornerType="round" hitTest="false"/>
+                <label align="client" name="btnCoresInvTexto" margins="{left=26,right=8}" text="CORES" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <event name="onClick">abrirCoresInv(self)</event>
+            </rectangle>
+        </layout>
+        <layout align="top" height="62" g-cnt-gutter="6" g-cnt-line-spacing="4">
+            <label g="col" g-width="8" height="36" text="INVENTÁRIO" fontColor="#A78BFA" fontSize="25" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+            <rectangle g="col" g-width="4" height="32" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Adicionar um novo item ao inventário">
+                <label align="client" text="+ Adicionar item" fontColor="#F4F2FF" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <event name="onClick">self.rclInventario:append()</event>
+            </rectangle>
+            <label g="col" g-width="12" height="18" text="Itens, armas e equipamentos do personagem" fontColor="#C9B8FF" fontSize="11" textTrimming="none" hitTest="false"/>
+        </layout>
+        <recordList align="client" margins="{top=6}" name="rclInventario" field="inventario" templateForm="frmInventarioItem" layout="horizontalTiles" minQt="0" selectable="false" onItemAdded="aplicarTema(form)"/>
+    </rectangle>
+
+    <!-- POPUP: CORES DA FICHA -->
+    <popup name="popCoresInv" width="430" height="640" backOpacity="0.5" drawContainer="false">
+        <rectangle align="client" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="12" yradius="12" padding="{left=18,right=18,top=14,bottom=14}">
+            <scrollBox align="client" margins="{bottom=38}">
+            <layout align="top" height="450">
+            <label align="top" height="24" text="Cores da ficha" fontColor="#F4F2FF" fontSize="17" fontStyle="bold" vertTextAlign="center" textTrimming="none"/>
+            <label align="top" height="30" text="Clique em cada cor para escolher. As escolhas ficam salvas nesta ficha." fontColor="#C9B8FF" fontSize="11" vertTextAlign="leading" textTrimming="none" wordWrap="true"/>
+            <label align="top" height="16" text="Paletas prontas" fontColor="#A78BFA" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" margins="{top=4}"/>
+            <layout align="top" height="34" g-cnt-gutter="4" margins="{top=2}">
+                <rectangle g="col" g-width="4" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Vinho">
+                    <label align="client" text="Vinho" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none"/>
+                    <event name="onClick">aplicarPaletaProntaInv(self, "vinho")</event>
+                </rectangle>
+                <rectangle g="col" g-width="4" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Azul royal">
+                    <label align="client" text="Azul royal" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none"/>
+                    <event name="onClick">aplicarPaletaProntaInv(self, "royal")</event>
+                </rectangle>
+                <rectangle g="col" g-width="4" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint" hint="Aplicar a paleta Claro lavanda">
+                    <label align="client" text="Claro lavanda" fontColor="#F4F2FF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none"/>
+                    <event name="onClick">aplicarPaletaProntaInv(self, "claro")</event>
+                </rectangle>
+            </layout>
+
+            <label align="top" height="16" text="Imagem de fundo" fontColor="#A78BFA" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" margins="{top=4}"/>
+            <layout align="top" height="34" margins="{top=2}">
+                <rectangle align="left" width="120" height="32" color="#101A45" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" margins="{right=4}">
+                    <image align="client" field="fundo_imagem" editable="true" style="proportional" center="true" animate="true" hint="Clique para escolher a imagem de fundo"/>
+                </rectangle>
+                <rectangle align="left" width="30" height="32" color="#E5484D" strokeColor="#FF9A9A" strokeSize="1" cornerType="round" xradius="8" yradius="8" margins="{right=8}" hitTest="true" cursor="handPoint" hint="Remover a imagem de fundo">
+                    <label align="client" text="X" fontColor="#FFFFFF" fontSize="11" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">if sheet~=nil then sheet.fundo_imagem = "" end</event>
+                </rectangle>
+                <label align="left" width="80" height="32" text="Opacidade" fontColor="#C9B8FF" fontSize="11" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <edit align="left" width="50" height="32" field="fundo_imagem_opacidade" type="number" min="0" max="100" transparent="false" fontColor="#F4F2FF" fontSize="12" horzTextAlign="center" vertTextAlign="center" textPrompt="35"/>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Fundo" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_fundoInv" align="right" width="86" height="26" field="paleta_fundo" color="#12060A" useAlpha="false" hint="Cor de fundo da ficha">
+                    <event name="onUserChange">aoMudarCorInv(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Cards" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_cardInv" align="right" width="86" height="26" field="paleta_card" color="#3A0F18" useAlpha="false" hint="Cor dos cards">
+                    <event name="onUserChange">aoMudarCorInv(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Campos" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_campoInv" align="right" width="86" height="26" field="paleta_campo" color="#240A10" useAlpha="false" hint="Cor das caixas de campo">
+                    <event name="onUserChange">aoMudarCorInv(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Cabeçalhos" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_cabecalhoInv" align="right" width="86" height="26" field="paleta_cabecalho" color="#4A1220" useAlpha="false" hint="Cor das barras de seção e campos temporários">
+                    <event name="onUserChange">aoMudarCorInv(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Bordas" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_bordaInv" align="right" width="86" height="26" field="paleta_borda" color="#8E3A4A" useAlpha="false" hint="Cor das bordas">
+                    <event name="onUserChange">aoMudarCorInv(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Destaques" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_acentoInv" align="right" width="86" height="26" field="paleta_acento" color="#E05A6A" useAlpha="false" hint="Cor dos títulos e realces">
+                    <event name="onUserChange">aoMudarCorInv(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Rótulos" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_rotuloInv" align="right" width="86" height="26" field="paleta_rotulo" color="#E8B4BC" useAlpha="false" hint="Cor dos rótulos secundários">
+                    <event name="onUserChange">aoMudarCorInv(self)</event>
+                </colorComboBox>
+            </layout>
+            <layout align="top" height="32" margins="{top=2}">
+                <label align="left" width="150" text="Texto" fontColor="#C9B8FF" fontSize="12" fontStyle="bold" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                <colorComboBox name="cmbCor_textoInv" align="right" width="86" height="26" field="paleta_texto" color="#FFF0F2" useAlpha="false" hint="Cor do texto principal">
+                    <event name="onUserChange">aoMudarCorInv(self)</event>
+                </colorComboBox>
+            </layout>
+            </layout>
+            </scrollBox>
+            <layout align="bottom" height="32">
+                <rectangle align="right" width="130" height="32" name="btnFecharInv" color="#1B1B50" strokeColor="#5750B8" strokeSize="1" cornerType="round" xradius="8" yradius="8" hitTest="true" cursor="handPoint">
+                    <label align="client" name="btnFecharTextoInv" text="Fechar" fontColor="#F4F2FF" fontSize="12" fontStyle="bold" horzTextAlign="center" vertTextAlign="center" textTrimming="none" hitTest="false"/>
+                    <event name="onClick">fecharCoresInv(self)</event>
+                </rectangle>
+            </layout>
+        </rectangle>
+    </popup>
+
+
+
+    <dataLink fields="{'paleta_fundo', 'paleta_card', 'paleta_campo', 'paleta_cabecalho', 'paleta_borda', 'paleta_acento', 'paleta_rotulo', 'paleta_texto'}">
+        <event name="onChange">aplicarTema()</event>
+    </dataLink>
+    <dataLink field="fundo_imagem_opacidade" defaultValue="35">
+        <event name="onChange">atualizarOpacidade()</event>
+    </dataLink>
+    <dataLink field="fundo_imagem">
+        <event name="onChange">atualizarVisibilidadeFundo()</event>
+    </dataLink>
+
+    <event name="onNodeReady">aplicarTema(); atualizarOpacidade(); atualizarVisibilidadeFundo()</event>
+    <event name="onShow">aplicarTema(); atualizarOpacidade(); atualizarVisibilidadeFundo()</event>
+</form>
