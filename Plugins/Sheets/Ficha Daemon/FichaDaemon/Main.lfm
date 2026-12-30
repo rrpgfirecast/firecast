@@ -1216,7 +1216,12 @@
                     local lista = root.estoqueVendas
                     if lista ~= nil then
                         local nd = lista["e" .. hashEst(it.n)]
-                        if nd ~= nil and math.floor(tonumber(nd.era) or -1) == math.floor(tonumber(eraTxt) or 0) and (tonumber(nd.extra) or 0) > 0 then return true end
+                        local ext = 0
+                        if nd ~= nil and math.floor(tonumber(nd.era) or -1) == math.floor(tonumber(eraTxt) or 0) then
+                            ext = tonumber(nd.extra) or 0
+                            if math.floor(tonumber(nd.gEra) or -1) == math.floor(tonumber(eraTxt) or 0) then ext = math.max(ext, tonumber(nd.gExtra) or 0) end
+                        end
+                        if ext > 0 then return true end
                     end
                     return daemonMercDisp(it, root.localTam, eraTxt, ovr, root.eventoMercDelta, root.eventoCats)
                 end
@@ -1235,6 +1240,11 @@
                         if nd ~= nil and math.floor(tonumber(nd.era) or -1) == era then
                             vend = tonumber(nd.vendido) or 0
                             extra = tonumber(nd.extra) or 0
+                            -- estoque COMPARTILHADO: o Escudo soma o que todos os jogadores compraram/venderam (gVend/gExtra)
+                            if math.floor(tonumber(nd.gEra) or -1) == era then
+                                vend = math.max(vend, tonumber(nd.gVend) or 0)
+                                extra = math.max(extra, tonumber(nd.gExtra) or 0)
+                            end
                         end
                     end
                     return math.max(0, base + extra - vend)
@@ -4438,8 +4448,8 @@ Pontos de Fé: 3 + 1 por nível. Pontos Heróicos: 3 por nível (kit do livro).]
     <event name="onNodeReady">
         -- auto-update desativado (evita baixar a versao oficial do GitHub e conflitar com o build local)
         -- versao exibida na aba Creditos (estatica, sem fetch remoto)
-        sheet.versionInstalled = "Versão Instalada: 2.1"
-        sheet.versionDownloaded = "Versão Disponível: 2.1"
+        sheet.versionInstalled = "Versão Instalada: 2.2"
+        sheet.versionDownloaded = "Versão Disponível: 2.2"
         -- reaplica tema/cores salvos ao abrir a ficha (senao volta ao padrao do XML)
         if aplicarCoresDaemon ~= nil then
             aplicarCoresDaemon(self, sheet);

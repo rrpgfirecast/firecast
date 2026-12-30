@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <module sdkVersion="3.7b" originalPluginFileName="Ficha Daemon v2.0.rpk" compilationDate="02092023171033" sdkApiVersion="87" compilationDigest="ef4b5fc7fd02a54c4242cd9a80cd169d339d3630">
 	<id>Ambesek.Daemon</id>
-	<version>15.0</version>
+	<version>16.0</version>
     <info lang="pt-BR">
         <!--Informações do plugin na língua "pt-BR". Você pode ter várias tags "info", uma para cada tradução que quiser.-->
         <name>Ficha Daemon Arkanun</name>
