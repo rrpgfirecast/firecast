@@ -162,6 +162,7 @@
 						rolarDano(mesa, nome, true);
 					elseif r >= 95 then
 						mesa.activeChat:enviarMensagem("FALHA CRITICA =(");
+							daemonFalhaCritica(mesa, "ataque");
 					elseif r <= rollTarget then
 						mesa.activeChat:enviarMensagem("SUCESSO =)");
 						rolarDano(mesa, nome, false);
@@ -202,6 +203,7 @@
 			local dif = string.lower(tostring(root.atribDificuldade or "normal"));
 			local condSuf;
 			dif, condSuf = daemonCondDif(root, dif);
+			dif, condSuf = daemonOcultoDif(root, dif, condSuf);
 
 			-- bonus racial de ataque por prefixo (ex.: elfo +10% com espada/arco) -> entra na pericia ANTES do tipo
 			local bonusRacial = 0;
@@ -256,6 +258,7 @@
 				alvoBase = value; sufixo = "Normal";
 			end;
 
+			if tostring(root.combOculto or "") == "1" and sufixo == "Facil" then sufixo = "(oculto)"; end;
 			local crit = math.max(math.ceil(value / 4), 5);
 			-- magia ativada na arma: "Ataque com Espada congelada ..." em vez de "Ataque - Espada ..."
 			local buffAt = buffDaArma();

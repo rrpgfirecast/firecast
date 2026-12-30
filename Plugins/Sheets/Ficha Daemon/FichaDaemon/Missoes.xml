@@ -43,10 +43,19 @@
 			</layout>
 			<rectangle align="top" height="24" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=3}">
 				<rectangle align="left" width="3" color="#E2B04A" strokeSize="0"/>
-				<label align="client" text="MISSÕES RECEBIDAS" fontColor="#E2B04A" fontStyle="bold" fontSize="11" margins="{left=8}" vertTextAlign="center"/>
+				<label align="client" text="QUADRO DE MISSÕES  ·  EM ANDAMENTO  ·  CONCLUÍDAS" fontColor="#E2B04A" fontStyle="bold" fontSize="11" margins="{left=8}" vertTextAlign="center"/>
 			</rectangle>
 			<recordList name="missoes" field="missoes" templateForm="frmMissaoItem" align="client" minQt="0" margins="{top=4,left=6,right=6,bottom=6}">
-				<event name="onCompare">return utils.compareStringPtBr(nodeA.nome, nodeB.nome)</event>
+				<event name="onCompare">
+					local function rk(n)
+						local st = tostring(n.status or "ativa")
+						if st == "disponivel" then return 1 elseif st == "ativa" then return 2 end
+						return 3
+					end
+					local ra, rb = rk(nodeA), rk(nodeB)
+					if ra ~= rb then return ra - rb end
+					return utils.compareStringPtBr(nodeA.nome, nodeB.nome)
+				</event>
 			</recordList>
 		</rectangle>
 	</layout>

@@ -61,6 +61,14 @@
             return dif, suf
         end
 
+        -- atacante OCULTO no combate (o Escudo grava combOculto): o ataque fica um degrau mais facil
+        function daemonOcultoDif(root, dif, suf)
+            if tostring(root.combOculto or "") ~= "1" then return dif, suf end
+            if dif == "dificil" then dif = "normal" else dif = "facil" end
+            if dif == "facil" then return dif, suf end -- o texto do ataque ja mostra "(oculto)"
+            return dif, tostring(suf or "") .. " (oculto)"
+        end
+
         local function DoRollDamage(crit)
             sheet.rollDamage = false
 
@@ -87,6 +95,7 @@
                         end
                     elseif rolado.resultado >= 95 then
                         mesa.activeChat:enviarMensagem("FALHA CRÍTICA =(");
+                        daemonFalhaCritica(mesa, "teste");
                     elseif rolado.resultado <= rollTarget then
                         mesa.activeChat:enviarMensagem("SUCESSO =)");
                         if sheet.rollDamage then 
@@ -246,6 +255,7 @@
                     local r = rolado.resultado
                     if r > 95 then
                         mesa.activeChat:enviarMensagem("FALHA CRÍTICA =(");
+                        daemonFalhaCritica(mesa, "teste");
                     elseif r <= crit then
                         mesa.activeChat:enviarMensagem("SUCESSO CRÍTICO =D");
                         if sheet.rollDamage then DoRollDamage(true) end
@@ -1078,7 +1088,7 @@
                                 end
                             end
                             if not some then
-                                itens[#itens + 1] = it.n .. "  -  " .. fmtPreco(it.p) .. est
+                                itens[#itens + 1] = it.n .. "  -  " .. fmtPreco(daemonBargAplica(root, it.p)) .. est
                                 valores[#valores + 1] = tostring(i)
                             end
                         end
@@ -1099,13 +1109,12 @@
                 function daemonMercadoDetalhe(valor)
                     if not carrega() then return "" end
                     local it = daemonMercadoDados[tonumber(valor) or 0]
-                    if it == nil then return "Escolha uma categoria e um item. A lista mostra o preço em Peças de Prata (PP); 10 PC = 1 PP e 10 PP = 1 PO." end
+                    if it == nil then return "" end
                     local linhas = {}
-                    local preco = fmtPreco(it.p)
+                    -- nome e preço já aparecem na lista (com a barganha); aqui só o que a lista não mostra
                     if it.pt ~= nil and string.find(it.pt, " a ", 1, true) ~= nil then
-                        preco = it.pt .. " PP (varia; você digita o valor na compra)"
+                        linhas[#linhas + 1] = "Preço varia: " .. it.pt .. " PP (você digita o valor na compra)"
                     end
-                    linhas[#linhas + 1] = it.n .. "  -  " .. preco
                     local st = {}
                     if it.dano ~= nil then st[#st + 1] = "Dano " .. it.dano end
                     if it.pen ~= nil and it.ip == nil then st[#st + 1] = "Penalidade " .. it.pen end
@@ -1207,7 +1216,12 @@
                     local lista = root.estoqueVendas
                     if lista ~= nil then
                         local nd = lista["e" .. hashEst(it.n)]
-                        if nd ~= nil and math.floor(tonumber(nd.era) or -1) == math.floor(tonumber(eraTxt) or 0) and (tonumber(nd.extra) or 0) > 0 then return true end
+                        local ext = 0
+                        if nd ~= nil and math.floor(tonumber(nd.era) or -1) == math.floor(tonumber(eraTxt) or 0) then
+                            ext = tonumber(nd.extra) or 0
+                            if math.floor(tonumber(nd.gEra) or -1) == math.floor(tonumber(eraTxt) or 0) then ext = math.max(ext, tonumber(nd.gExtra) or 0) end
+                        end
+                        if ext > 0 then return true end
                     end
                     return daemonMercDisp(it, root.localTam, eraTxt, ovr, root.eventoMercDelta, root.eventoCats)
                 end
@@ -1226,6 +1240,11 @@
                         if nd ~= nil and math.floor(tonumber(nd.era) or -1) == era then
                             vend = tonumber(nd.vendido) or 0
                             extra = tonumber(nd.extra) or 0
+                            -- estoque COMPARTILHADO: o Escudo soma o que todos os jogadores compraram/venderam (gVend/gExtra)
+                            if math.floor(tonumber(nd.gEra) or -1) == era then
+                                vend = math.max(vend, tonumber(nd.gVend) or 0)
+                                extra = math.max(extra, tonumber(nd.gExtra) or 0)
+                            end
                         end
                     end
                     return math.max(0, base + extra - vend)
@@ -1294,6 +1313,8 @@
                         local modRep = (tonumber(root.mercadoMod) or 0) + evMod
                         if modRep < -60 then modRep = -60 end
                         if modRep ~= 0 and unitPC > 0 then unitPC = math.max(1, math.floor(unitPC * (100 + modRep) / 100 + 0.5)) end
+                        local pb = daemonBargDelta(root)
+                        if not gratis and pb ~= 0 and unitPC > 0 then unitPC = math.max(1, math.floor(unitPC * (100 - pb) / 100 + 0.5)) end
                         local custo = unitPC * qtd
                         if not gratis then
                             local tem = carteira(root)
@@ -1315,6 +1336,7 @@
                         if not gratis then msg = msg .. ". Restam " .. fmtPreco((carteira(root))) end
                         if not gratis and evMod ~= 0 then msg = msg .. " (preço do dia " .. ((modRep > 0) and "+" or "") .. modRep .. "%)"
                         elseif not gratis and modRep ~= 0 and tostring(root.repVisivel or "") == "1" then msg = msg .. " (reputação: preço " .. ((modRep > 0) and "+" or "") .. modRep .. "%)" end
+                        if not gratis and pb ~= 0 then msg = msg .. " (barganha: preço " .. ((pb > 0) and "-" or "+") .. math.abs(pb) .. "%)" end
                         root.mercadoMsg = msg
                         if it.dano ~= nil and (it.c == "armc" or it.c == "armd") then
                             Dialogs.confirmYesNo("Adicionar \"" .. it.n .. "\" também à lista de ataques da ficha?",
@@ -1400,7 +1422,7 @@
                 end
 
                 function daemonVendaDetalhe(root, nome, qtdTxt)
-                    local padrao = "Escolha um item da sua bolsa. O comerciante paga 50% do valor; um teste de Barganha, Lábia ou Carisma pode melhorar (ou piorar) o preço."
+                    local padrao = ""
                     if root == nil or nome == nil or nome == "" then return padrao end
                     local nd = achaItemBolsa(root, tostring(nome))
                     if nd == nil then return padrao end
@@ -1410,15 +1432,17 @@
                     if un == nil then
                         return nome .. ": sem preço conhecido. Ao vender, você informa quanto 1 unidade vale (em PP)."
                     end
-                    return nome .. "  -  vale " .. fmtPreco(un) .. " cada. Sem teste o comerciante paga " .. PCT_BASE .. "%: " ..
-                        fmtPreco(math.floor(un * qtd * PCT_BASE / 100)) .. " por " .. qtd .. ".\n" ..
-                        "Com teste: crítico 100%, sucesso 65% a 80%, falha 40%, falha crítica 30%."
+                    local pbD = daemonBargDelta(root)
+                    local pctD = PCT_BASE * (100 + pbD) / 100
+                    local txt = nome .. "  -  vale " .. fmtPreco(un) .. " cada. O comerciante paga " .. fmtPreco(math.floor(un * qtd * pctD / 100)) .. " por " .. qtd .. "."
+                    if pbD ~= 0 then txt = txt .. "  (inclui a barganha: " .. ((pbD > 0) and "+" or "") .. pbD .. "%)" end
+                    return txt
                 end
 
                 -- alvo (em %) do teste escolhido
                 local function alvoTeste(root, modo)
                     local function carisma()
-                        return (num(root.carismaBase) + num(root.carismaMod) + num(root.carismaOut)) * 4
+                        return (num(root.carismaBase) + num(root.carismaMod) + num(root.carismaOut)) -- valor bruto do atributo (18 = 18%)
                     end
                     if modo == "carisma" then return carisma(), "Carisma" end
                     local chave, rotulo = "labia", "Lábia"
@@ -1433,7 +1457,7 @@
                         end
                     end)
                     if achou ~= nil then return num(achou.total), rotulo end
-                    return carisma(), rotulo .. " (você não tem a perícia: usei Carisma)"
+                    return nil, "Você não tem a perícia " .. rotulo .. ". Escolha o teste de Carisma (atributo bruto) ou venda/compre sem teste."
                 end
 
                 local function avisaChat(root, texto)
@@ -1463,6 +1487,8 @@
                     if evV ~= 0 and evCatsV ~= "" and (catItem == "" or not string.find("," .. evCatsV .. ",", "," .. catItem .. ",", 1, true)) then evV = 0 end
                     local modRepV = (tonumber(root.mercadoMod) or 0) + evV
                     local pctEf = pct * (100 - modRepV / 2) / 100
+                    local pbV = daemonBargDelta(root)
+                    if pbV ~= 0 then pctEf = pctEf * (100 + pbV) / 100 end
                     local total = math.floor(un * qtd * pctEf / 100)
                     local c = carteira(root)
                     guardaCarteira(root, c + total)
@@ -1478,6 +1504,87 @@
                     local msg = "Vendeu " .. qtd .. "x " .. nome .. " por " .. fmtPreco(total) .. " (" .. pct .. "% do valor)"
                     root.mercadoMsg = msg
                     avisaChat(root, "💰 " .. tostring(root.nome or "") .. ": " .. msg .. ".")
+                end
+
+                -- ===== BARGANHA (teste unico, vale 7 dias do mundo pelo relogio do Escudo do Mestre) =====
+                -- pct > 0: favoravel (compras mais baratas e vendas melhores); pct < 0: o contrario. Tabela minha: critico 30, bom 20, sucesso 10, falha -10, falha critica -30.
+                function daemonBargDelta(root)
+                    if root == nil then return 0, 0 end
+                    local d0 = tonumber(root.barganhaDia)
+                    local pct = tonumber(root.barganhaPct)
+                    if d0 == nil or pct == nil then return 0, 0 end
+                    local rest = 7 - ((tonumber(root.mundoDia) or 1) - d0)
+                    if rest <= 0 then return 0, 0 end
+                    return pct, rest
+                end
+
+                -- preco (em PC) depois da barganha ativa
+                function daemonBargAplica(root, pc)
+                    if pc == nil then return nil end
+                    local pb = daemonBargDelta(root)
+                    if pb == 0 then return pc end
+                    return math.max(1, math.floor(pc * (100 - pb) / 100 + 0.5))
+                end
+
+                function daemonBargTxt(root)
+                    local pb, rest = daemonBargDelta(root)
+                    local d0 = tonumber(root.barganhaDia)
+                    if d0 == nil or tonumber(root.barganhaPct) == nil or rest == 0 then return "Sem barganha ativa: os preços são os da tabela." end
+                    local ate = d0 + 7
+                    if pb > 0 then
+                        return "Barganha ativa: compras " .. pb .. "% mais baratas e vendas " .. pb .. "% melhores, até o dia " .. ate .. " (faltam " .. rest .. " dia(s))."
+                    end
+                    return "Barganha deu errado: compras " .. math.abs(pb) .. "% mais caras e vendas " .. math.abs(pb) .. "% piores, até o dia " .. ate .. " (faltam " .. rest .. " dia(s))."
+                end
+
+                function daemonBarganhar(root, modo)
+                    if root == nil then return end
+                    local pb, rest = daemonBargDelta(root)
+                    if rest > 0 then
+                        showMessage("Você já barganhou. " .. daemonBargTxt(root) .. "\nUma nova tentativa só depois que passarem os 7 dias (o Mestre avança o relógio).")
+                        return
+                    end
+                    local alvo, rotulo = alvoTeste(root, modo)
+                    if alvo == nil then showMessage(rotulo) return end
+                    do
+                        local dd, suf = daemonCondDif(root, "normal")
+                        if dd == "dificil" then alvo = math.floor(alvo / 2) end
+                        rotulo = rotulo .. suf
+                    end
+                    -- teste resistido contra o comerciante: perícia dele cresce com o tamanho do mercado (valores meus: 20/40/60/80)
+                    local tam = math.max(1, math.min(4, math.floor(tonumber(root.localTam) or 3)))
+                    local defLoja = ({20, 40, 60, 80})[tam]
+                    local nomeLoja = ({"vilarejo", "pequena cidade", "cidade", "cidade grande"})[tam]
+                    -- o COMERCIANTE e sempre a fonte ativa: a chance e a dele (perícia dele + 50 - a sua); se ele passa, o preço piora para você; se falha, melhora
+                    local base = alvo
+                    alvo = defLoja + 50 - base
+                    local crit = math.max(math.ceil(alvo / 4), 5)
+                    local function resolve(r)
+                        local pct
+                        if r == nil then pct = 10
+                        elseif r >= 95 then pct = 30
+                        elseif r <= crit then pct = -30
+                        elseif r <= alvo then
+                            if r <= math.floor(alvo / 2) then pct = -20 else pct = -10 end
+                        else
+                            if r > alvo + math.floor((94 - alvo) / 2) then pct = 20 else pct = 10 end
+                        end
+                        local nomes = {[30] = "COMERCIANTE: FALHA CRÍTICA =D", [20] = "COMERCIANTE FALHOU FEIO =D", [10] = "COMERCIANTE FALHOU =)", [-10] = "COMERCIANTE PASSOU =/", [-20] = "COMERCIANTE FOI MUITO BEM =/", [-30] = "COMERCIANTE: SUCESSO CRÍTICO =("}
+                        avisaChat(root, nomes[pct])
+                        root.barganhaPct = pct
+                        root.barganhaDia = tonumber(root.mundoDia) or 1
+                        avisaChat(root, "💬 " .. tostring(root.nome or "") .. ": " .. daemonBargTxt(root))
+                    end
+                    local texto = "Comerciante de " .. nomeLoja .. " (ativo) contra " .. tostring(root.nome or "") .. " (" .. rotulo .. ") [" .. defLoja .. "+50-" .. base .. " = " .. alvo .. "%] (Crit " .. crit .. ")"
+                    if alvo <= 0 then
+                        avisaChat(root, texto .. " -> o comerciante não tem chance")
+                        resolve(nil)
+                        return
+                    end
+                    local mesa = nil
+                    pcall(function () mesa = Firecast.getMesaDe(root) end)
+                    if mesa == nil then resolve(math.random(1, 100))
+                    else mesa.activeChat:rolarDados("1d100", texto, function (rolado) resolve(rolado.resultado) end) end
                 end
 
                 -- modo: normal (50%), barganha, labia ou carisma
@@ -1503,6 +1610,7 @@
                             return
                         end
                         local alvo, rotulo = alvoTeste(root, modo)
+                        if alvo == nil then showMessage(rotulo) return end
                         do
                             local dd, suf = daemonCondDif(root, "normal")
                             if dd == "dificil" then alvo = math.floor(alvo / 2) end
@@ -1548,6 +1656,43 @@
                         segue(un)
                     end
                 end
+            end
+
+            -- ===== FALHA CRITICA: consequencia aleatoria (tabela minha, o Mestre pode ignorar/ajustar) =====
+            function daemonFalhaCritica(mesa, tipo)
+                local ataque = {
+                    "A arma escapa da mao e cai a alguns passos.",
+                    "Voce se desequilibra: perde a proxima acao de movimento.",
+                    "A arma fica presa/enroscada: gasta uma acao para soltar.",
+                    "Voce acerta um aliado proximo (o Mestre decide o dano).",
+                    "A arma racha: -10% nos ataques ate ser consertada.",
+                    "Voce se expoe: o alvo ganha um ataque imediato contra voce.",
+                    "Golpe tao desastrado que voce se fere de leve (1d3 de dano).",
+                    "O barulho atrai atencao: inimigos proximos notam voce.",
+                    "Voce tropeca e cai no chao (levantar custa uma acao).",
+                    "A arma quebra!"
+                }
+                local teste = {
+                    "O tempo se perde: leva o dobro do tempo e o resultado sai errado.",
+                    "Voce se machuca de leve (1d3 de dano).",
+                    "O barulho ou a confusao chama atencao indesejada.",
+                    "Um objeto util se perde ou quebra.",
+                    "Voce se convence de algo falso (o Mestre da uma informacao errada).",
+                    "Voce fica abalado: -10% no proximo teste.",
+                    "Um aliado e prejudicado pela sua trapalhada.",
+                    "Voce chama a atencao de alguem importante da pior forma.",
+                    "O resultado e o oposto do desejado.",
+                    "Tudo da errado ao mesmo tempo: o Mestre escolhe a pior consequencia."
+                }
+                local tab = ataque
+                if tipo ~= "ataque" then tab = teste end
+                mesa.activeChat:rolarDados("1d10", "Consequencia da falha critica",
+                    function (rolado)
+                        local n = math.floor(tonumber(rolado.resultado) or 1)
+                        if n < 1 then n = 1 end
+                        if n > #tab then n = #tab end
+                        mesa.activeChat:enviarMensagem("FALHA CRÍTICA (" .. n .. "): " .. tab[n])
+                    end)
             end
 
             -- ===== MISSOES (lado do jogador) =====
@@ -1605,7 +1750,7 @@
                     if root == nil then return "" end
                     local po, pp, pc = carteira(root)
                     local total = po * 100 + pp * 10 + pc
-                    return "Você tem " .. po .. " PO, " .. pp .. " PP e " .. pc .. " PC   =   " .. fmt(total / 10) .. " PP   =   " .. fmt(total) .. " PC"
+                    return "Você tem  " .. fmt(total / 10) .. " PP  no total   (" .. po .. " PO + " .. pp .. " PP + " .. pc .. " PC)"
                 end
 
                 -- troca de moedas (como no troco de uma loja): modo = po_pp, pp_po, pp_pc, pc_pp
@@ -4303,8 +4448,8 @@ Pontos de Fé: 3 + 1 por nível. Pontos Heróicos: 3 por nível (kit do livro).]
     <event name="onNodeReady">
         -- auto-update desativado (evita baixar a versao oficial do GitHub e conflitar com o build local)
         -- versao exibida na aba Creditos (estatica, sem fetch remoto)
-        sheet.versionInstalled = "Versão Instalada: 2.0"
-        sheet.versionDownloaded = "Versão Disponível: 2.0"
+        sheet.versionInstalled = "Versão Instalada: 2.2"
+        sheet.versionDownloaded = "Versão Disponível: 2.2"
         -- reaplica tema/cores salvos ao abrir a ficha (senao volta ao padrao do XML)
         if aplicarCoresDaemon ~= nil then
             aplicarCoresDaemon(self, sheet);

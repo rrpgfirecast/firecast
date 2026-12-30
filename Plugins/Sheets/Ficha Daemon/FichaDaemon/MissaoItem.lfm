@@ -4,6 +4,13 @@
 	<import file="styles.xml"/>
 	<script>
 		<![CDATA[
+		local function aceitaMissao()
+			if sheet == nil then return end
+			-- entra em andamento na hora; o Escudo do Mestre fica sabendo na próxima leitura das fichas (campo aceita)
+			sheet.aceita = "1"
+			sheet.status = "ativa"
+		end
+
 		local function pedeSaque()
 				if sheet == nil then return end
 				sheet.saquePedido = "1"
@@ -32,6 +39,9 @@
 		</layout>
 
 		<layout align="top" height="30" margins="{top=1,left=8,right=8}">
+			<layout align="right" width="160" margins="{top=3,bottom=3}">
+				<button name="btnAceita" align="client" text="Aceitar missão" visible="false" fontColor="#6FCF97" fontStyle="bold" onClick="aceitaMissao();" hint="Aceita esta missão: ela passa para Em andamento"/>
+			</layout>
 			<layout align="right" width="130" margins="{top=3,bottom=3}">
 				<button name="btnSaque" align="client" text="Saquear" visible="false" fontColor="#E2B04A" fontStyle="bold" onClick="pedeSaque();" hint="Todos os monstros desta missão morreram: pede ao Mestre para dividir o saque"/>
 			</layout>
@@ -42,10 +52,11 @@
 		</layout>
 	</rectangle>
 
-	<dataLink fields="{'status','prog','meta','nome','pago','recPO','recPP','recPC','dividir','saquePronto'}">
+	<dataLink fields="{'status','prog','meta','nome','pago','recPO','recPP','recPC','dividir','saquePronto','aceita'}">
 		<event name="onChange">
 			if sheet == nil then return end
 			self.btnSaque.visible = (tostring(sheet.saquePronto or "") == "1")
+			self.btnAceita.visible = ((sheet.status or "ativa") == "disponivel")
 			local st = sheet.status or "ativa"
 			local meta = tonumber(sheet.meta) or 0
 			local prog = tonumber(sheet.prog) or 0
