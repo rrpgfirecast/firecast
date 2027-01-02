@@ -474,24 +474,44 @@
             -- atributo padrao de cada pericia do catalogo: excecoes pelo nome (sem acento,
             -- minusculo) e, para o resto, o padrao do grupo. Qualquer um pode ser trocado na linha.
             local ATR_EXC = {
-                ["armadilhas"]="percepcao", ["arrombamento"]="destreza", ["barganha"]="carisma",
+                -- Atributo de cada pericia conferido contra o Daemon Medieval (cap. 2, as
+                -- listas de pericia dos Kits, que e onde o livro declara o atributo entre
+                -- colchetes). As linhas marcadas com "livro:" foram corrigidas em 02/01/2027.
+                ["armadilhas"]="inteligencia",        -- livro: "Armadilhas [INT] 20%" (Ranger, Monge)
+                ["arrombamento"]="destreza", ["barganha"]="carisma",
                 ["burocracia"]="inteligencia", ["caca"]="percepcao", ["camuflagem"]="percepcao",
-                ["concentracao"]="vontade", ["disfarce"]="carisma", ["empatia"]="percepcao",
-                ["escalada"]="forca", ["escapismo"]="destreza", ["escutar"]="percepcao",
+                ["concentracao"]="vontade",
+                ["disfarce"]="inteligencia",          -- livro: "Disfarce [INT] 10%" (Monge)
+                ["empatia"]="carisma",                -- livro: "Manipulacao (Empatia [CAR] 20%"
+                ["escalada"]="agilidade",             -- livro: "Esportes (Escalada [AGI] 20%"
+                ["escapismo"]="destreza",             -- sem declaracao no livro; mantido
+                ["escutar"]="percepcao",
                 ["esquiva"]="agilidade", ["etiqueta"]="carisma", ["falsificacao"]="destreza",
                 ["furtar"]="destreza", ["furtividade"]="agilidade", ["interrogatorio"]="carisma",
-                ["intimidacao"]="carisma", ["investigacao"]="percepcao",
+                ["intimidacao"]="vontade",            -- livro: "Manipulacao (Intimidacao [WILL] 20%"
+                ["investigacao"]="inteligencia",      -- livro: "Investigacao [INT] 10%" (Padre, Ladrao)
+                ["joalheria"]="destreza",             -- livro: "Artes (Joalheria [DEX] 10%" (Monge)
                 ["manobra de combate (luta as cegas)"]="destreza", ["montaria"]="agilidade",
-                ["rastreio"]="percepcao", ["subterfugio"]="inteligencia",
+                ["procura"]="agilidade",              -- livro: "Procura [AGI] 20%" (Monge)
+                ["rastreio"]="percepcao",
+                ["subterfugio"]="agilidade",          -- livro: "Subterfugio [AGI] 10% e 20%"
                 ["artes (desenho e pintura)"]="destreza", ["artes (instrumento musical)"]="destreza",
+                ["artes (joalheria)"]="destreza",
                 ["esportes (acrobacia)"]="agilidade", ["esportes (corrida)"]="constituicao",
-                ["esportes (escalada)"]="forca", ["esportes (natacao)"]="constituicao",
+                ["esportes (arremesso)"]="destreza",  -- livro: "Esportes (Arremesso [DEX] 10%"
+                ["esportes (escalada)"]="agilidade",  -- livro: "Esportes (Escalada [AGI] 20%"
+                ["esportes (natacao)"]="agilidade",   -- livro: "Natacao [AGI] 20%"
                 ["esportes (salto)"]="agilidade",
-                ["manipulacao (empatia)"]="percepcao", ["manipulacao (tortura)"]="vontade"
+                ["manipulacao (empatia)"]="carisma",       -- livro: [CAR]
+                ["manipulacao (intimidacao)"]="vontade",   -- livro: [WILL]
+                ["manipulacao (tortura)"]="vontade"        -- sem declaracao no livro; mantido
             }
             local ATR_GRUPO = {
                 ciencias="inteligencia", proibidas="inteligencia", idiomas="inteligencia",
-                manipulacao="carisma", artes="carisma", sobrevivencia="inteligencia"
+                manipulacao="carisma", artes="carisma",
+                sobrevivencia="percepcao",  -- livro: "Sobrevivencia [PER] 20%" (Guerreiro, Mercenario)
+                esportes="agilidade"        -- o grupo existia em daemonGrupoPericia mas faltava aqui,
+                                            -- entao todo Esporte sem excecao caia no fallback INT
             }
 
             function daemonAtributoPadrao(nome)
@@ -4388,7 +4408,10 @@
             if nd == nil then return end
             nd.kit = sel
             nd.nome = nome
-            nd.atributo = "none"
+            -- O livro declara o atributo DENTRO da lista de pericias de cada Kit
+            -- ("Armadilhas [INT] 20%", "Esquiva [AGI] 30%", Medieval cap. 2), entao a
+            -- pericia de kit tem que nascer com ele. Antes entrava sempre sem atributo.
+            nd.atributo = daemonAtributoPadrao(nome)
             nd.constituicao = _kitAtr(r,"constituicao"); nd.forca = _kitAtr(r,"forca"); nd.destreza = _kitAtr(r,"destreza")
             nd.agilidade = _kitAtr(r,"agilidade"); nd.inteligencia = _kitAtr(r,"inteligencia"); nd.vontade = _kitAtr(r,"vontade")
             nd.percepcao = _kitAtr(r,"percepcao"); nd.carisma = _kitAtr(r,"carisma")
