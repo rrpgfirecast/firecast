@@ -504,10 +504,29 @@
                 ["esportes (salto)"]="agilidade",
                 ["manipulacao (empatia)"]="carisma",       -- livro: [CAR]
                 ["manipulacao (intimidacao)"]="vontade",   -- livro: [WILL]
-                ["manipulacao (tortura)"]="vontade"        -- sem declaracao no livro; mantido
+                ["manipulacao (tortura)"]="vontade",       -- sem declaracao no livro; mantido
+
+                -- "[0]" do livro = pericia PURA, sem atributo somado. O Medieval marca [0] em
+                -- toda Ciencia e Ciencia Proibida (cap. 2, listas de pericia dos Kits; o trecho
+                -- "pelo menos 3 subgrupos [0]" confirma que vale para o grupo inteiro, nao so
+                -- para os subgrupos citados). Isso esta no ATR_GRUPO abaixo.
+                -- Os nomes aqui sao a MESMA pericia que o livro poe DENTRO de Ciencias, mas que
+                -- a ficha batizou solta. Sem esta lista "Ciencias (Herbalismo)" seria pura e
+                -- "Herbalismo" somaria INT -- a mesma pericia com duas contas.
+                ["herbalismo"]="none",                      -- livro: "Ciencias (Herbalismo [0]"
+                ["religiao"]="none",                        -- livro: "Ciencias (Religiao [0] 30%"
+                ["religiao (islamismo)"]="none",
+                ["conhecimentos"]="none",                   -- livro: "Conhecimentos [0]"
+                ["conhecimento (lendas)"]="none",           -- livro: "Conhecimento (Lendas [0] 30%"
+                ["conhecimento (area da divindade)"]="none",
+                ["doma"]="none",                            -- livro: "Doma [0] 20%" (grupo Animais)
+                ["venenos"]="none"                          -- livro: "Veneficio [0]"; "Venenos" e o nome da ficha
             }
             local ATR_GRUPO = {
-                ciencias="inteligencia", proibidas="inteligencia", idiomas="inteligencia",
+                -- Ciencias e Ciencias Proibidas sao "[0]" no livro: NAO somam atributo.
+                -- Atinge em cheio o mago (Alquimia, Ocultismo, Rituais, Teoria da Magia).
+                -- Decisao do usuario em 02/01/2027, depois de avisado do tamanho do nerf.
+                ciencias="none", proibidas="none", idiomas="inteligencia",
                 manipulacao="carisma", artes="carisma",
                 sobrevivencia="percepcao",  -- livro: "Sobrevivencia [PER] 20%" (Guerreiro, Mercenario)
                 esportes="agilidade"        -- o grupo existia em daemonGrupoPericia mas faltava aqui,
@@ -521,6 +540,38 @@
                 if a ~= nil then return a end
                 -- grupo "outras" sem excecao (Medicina, Pesquisa, Navegacao, Venenos...): conhecimento
                 return "inteligencia"
+            end
+
+            -- As pericias "[0]" do livro (toda Ciencia e Ciencia Proibida, mais Conhecimento,
+            -- Doma, Herbalismo, Religiao e Venenos) somavam INT na ficha. Corrigido em
+            -- 02/01/2027. O atributo fica gravado POR LINHA, entao ficha que ja existe nao
+            -- muda sozinha -- esta migracao passa uma vez e corrige as linhas antigas.
+            --
+            -- So troca onde ainda esta o padrao ANTIGO ("inteligencia"). Se o jogador escolheu
+            -- outro atributo na mao, aquilo foi decisao dele e fica como esta.
+            function daemonMigraCiencias0(root)
+                if root == nil then return end
+                if tostring(root.ciencias0Migrado or "") == "1" then return end
+                local mexeu = {}
+                pcall(function ()
+                    for _, pe in ipairs(NDB.getChildNodes(root.pericias)) do
+                        local nome = tostring(pe.nome or "")
+                        if nome ~= "" and tostring(pe.atributo or "") == "inteligencia"
+                           and daemonAtributoPadrao(nome) == "none" then
+                            pe.atributo = "none"
+                            mexeu[#mexeu + 1] = "  " .. nome
+                        end
+                    end
+                end)
+                root.ciencias0Migrado = "1"
+                if #mexeu > 0 then
+                    showMessage("Correcao de regra (acontece uma vez so):\n\n" ..
+                        "No Daemon Medieval as Ciencias e Ciencias Proibidas sao marcadas \"[0]\": " ..
+                        "sao pericias PURAS, nao somam atributo nenhum. A ficha estava somando INT.\n\n" ..
+                        "Estas " .. tostring(#mexeu) .. " linhas passaram para \"-\" e perderam o bonus de INT:\n" ..
+                        table.concat(mexeu, "\n") .. "\n\n" ..
+                        "Se alguma delas tinha um atributo escolhido na mao, ela NAO foi tocada.")
+                end
             end
 
             -- enche o combo do catalogo com as pericias do grupo escolhido
@@ -5320,6 +5371,12 @@ Pontos de Fé: 3 + 1 por nível. Pontos Heróicos: 3 por nível (kit do livro).]
         -- e tem que continuar valendo, senao a remocao de raca voltaria para Humano sozinha.
         if sheet.racaSel == nil or sheet.racaSel == "" then
             sheet.racaSel = "humano";
+        end;
+        -- Corrige as pericias "[0]" (Ciencias e cia.) que ficaram com INT gravado de quando
+        -- a ficha somava atributo nelas. Passa uma vez por ficha: a propria funcao sai na
+        -- primeira linha se a flag ciencias0Migrado ja estiver marcada.
+        if daemonMigraCiencias0 ~= nil then
+            pcall(function () daemonMigraCiencias0(sheet); end);
         end;
         -- reaplica tema/cores salvos ao abrir a ficha (senao volta ao padrao do XML)
         if aplicarCoresDaemon ~= nil then
