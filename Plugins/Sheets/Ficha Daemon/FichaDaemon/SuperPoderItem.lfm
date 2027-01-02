@@ -457,23 +457,27 @@
 
 			local mapa = P[tostring(sheet.poder or '')];
 			local total = 0;
+			-- Guarda de igualdade daqui para baixo: no NDB escrever o MESMO valor custa
+			-- igual a escrever um valor novo (ndb.lua:265, o RemoveChildNodes roda sempre)
+			-- e ainda acorda todo dataLink que vigia o campo.
 			for i = 1, #COLS, 1 do
 				local v = tonumber(sheet['v' .. SUFS[i]]);
 				total = total + (v or 0);
-				sheet['e' .. SUFS[i]] = efeitoDe(COLS[i], v, mapa);
+				local ef = efeitoDe(COLS[i], v, mapa);
+				if sheet['e' .. SUFS[i]] ~= ef then sheet['e' .. SUFS[i]] = ef; end;
 			end;
-			sheet.totalPoder = total;
+			if tonumber(sheet.totalPoder) ~= total then sheet.totalPoder = total; end;
 
+			local info = '';
 			if mapa ~= nil then
 				local cls = tostring(sheet.classe or '');
 				local cab = tostring(sheet.poder);
 				if (cls ~= '') and (cls ~= '-') then
 					cab = cab .. ' (' .. cls .. ')';
 				end;
-				sheet.poderInfo = cab .. ' — ' .. infoDe(tostring(sheet.poder), mapa);
-			else
-				sheet.poderInfo = '';
+				info = cab .. ' — ' .. infoDe(tostring(sheet.poder), mapa);
 			end;
+			if tostring(sheet.poderInfo or '') ~= info then sheet.poderInfo = info; end;
 
 			local root = NDB.getRoot(sheet);
 
@@ -481,12 +485,19 @@
 			local attrCampo = ATTR_MOD[tostring(sheet.poder or '')];
 			local anterior = tostring(sheet.attrSincronizado or '');
 			if anterior ~= '' and anterior ~= (attrCampo or '') then
-				root[anterior .. 'Mod'] = 0;
+				if (tonumber(root[anterior .. 'Mod']) or 0) ~= 0 then root[anterior .. 'Mod'] = 0; end;
 			end;
 			if attrCampo ~= nil then
-				root[attrCampo .. 'Mod'] = tonumber(sheet.vBonus) or 0;
-				sheet.attrSincronizado = attrCampo;
-			else
+				-- A linha mais cara da funcao: escrever <atributo>Mod acorda o dataLink de
+				-- AtributoTns (Principal.xml), que varre TODAS as pericias, as pericias de
+				-- arma e os ataques. Com 6 poderes na ficha eram 6 varreduras completas por
+				-- carregamento, todas chegando no mesmo valor.
+				local novoMod = tonumber(sheet.vBonus) or 0;
+				if (tonumber(root[attrCampo .. 'Mod']) or 0) ~= novoMod then
+					root[attrCampo .. 'Mod'] = novoMod;
+				end;
+				if anterior ~= attrCampo then sheet.attrSincronizado = attrCampo; end;
+			elseif anterior ~= '' then
 				sheet.attrSincronizado = '';
 			end;
 
@@ -495,7 +506,7 @@
 			for i = 1, #nodes, 1 do
 				pts = pts + (tonumber(nodes[i].totalPoder) or 0);
 			end;
-			root.ptsPoderes = pts;
+			if tonumber(root.ptsPoderes) ~= pts then root.ptsPoderes = pts; end;
 		end;
 
 		local function askForDelete()

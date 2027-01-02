@@ -178,16 +178,16 @@
 	     relativo, por isso alternamos visibilidade em vez de trocar a imagem. -->
 	<template name="SeloBanner">
 		<image name="selob$(field)" align="right" width="62" margins="{right=18, top=2, bottom=2}" style="autoFit"
-			   visible="false" src="images/tinta/sig_$(field).png" hint="Caminho principal: $(text)"/>
+			   opacity="0.6" visible="false" src="images/tinta/sig_$(field).png" hint="Caminho principal: $(text)"/>
 	</template>
 
 	<template name="SeloMarca">
 		<image name="selom$(field)" align="none" left="14" top="150" width="320" height="320" style="autoFit"
-			   opacity="0.1" hitTest="false" visible="false" src="images/tinta/sig_$(field).png"/>
+			   opacity="0.22" hitTest="false" visible="false" src="images/tinta/sig_$(field).png"/>
 	</template>
 
 	<template name="CaminhoHeader">
-		<layout align="left" width="111"/>
+		<layout align="left" width="$(pad or 111)"/>
 		<layout align="left" width="142">
 			<label align="left" width="36" text="Nv" class="colHeader"/>
 			<layout align="left" width="2"/>
@@ -199,10 +199,13 @@
 	</template>
 
 	<template name="Caminho">
-		<rectangle name="bg$(field)" align="left" width="253" color="#00000000" strokeSize="0">
-			<image name="sig$(field)" align="left" width="22" margins="{top=1, bottom=1}" style="autoFit" opacity="0.3"
+		<rectangle name="bg$(field)" align="left" width="275" color="#00000000" strokeSize="0">
+			<button name="mark$(field)" align="left" width="22" text="○" fontSize="12" fontColor="#8F98AA"
+					margins="{top=2, bottom=2}" hint="Clique para definir $(text) como caminho principal"
+					onClick="if sheet.caminhoPrincipal == '$(field)' then sheet.caminhoPrincipal = nil else sheet.caminhoPrincipal = '$(field)' end"/>
+			<image name="sig$(field)" align="left" width="26" margins="{top=1, bottom=1}" style="autoFit" opacity="0.78"
 				   src="images/tinta/sig_$(field).png" hint="Sigilo de $(text)"/>
-			<label name="nome$(field)" text="$(text)" align="left" width="84" fontSize="12" fontColor="#9AA2B2" vertTextAlign="center" margins="{left=5}"/>
+			<label name="nome$(field)" text="$(text)" align="left" width="80" fontSize="12" fontColor="#9AA2B2" vertTextAlign="center" margins="{left=5}"/>
 			<layout align="left" width="142">
 				<rectangle align="left" width="36" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=1, bottom=1}" hint="Nível do caminho">
 					<edit field="$(field)" align="client" class="transparente" horzTextAlign="center" vertTextAlign="center" fontSize="13"/>
@@ -222,18 +225,40 @@
 			</layout>
 			<layout align="client"/>
 		</rectangle>
-		<dataLink fields="{'$(field)','entender','controlar','criar'}">
+		<dataLink fields="{'$(field)','entender','controlar','criar','caminhoPrincipal'}">
 			<event name="onChange">
 				if sheet==nil then return end
 				local mod = (tonumber(sheet.$(field)) or 0)
+				local ehPrincipal = (sheet.caminhoPrincipal == "$(field)")
+
+				-- estado do marcador. Estes seis caminhos nao tem oposto, entao nao existe
+				-- o estado "bloqueado" que os elementais tem.
+				if ehPrincipal then
+					self.mark$(field).text = "◆"
+					self.mark$(field).fontColor = "$(cor or '#D8B35A')"
+					self.mark$(field).hint = "$(text) é o caminho principal. Clique para desmarcar."
+				else
+					self.mark$(field).text = "○"
+					self.mark$(field).fontColor = "#8F98AA"
+					self.mark$(field).hint = "Clique para definir $(text) como caminho principal"
+				end
+
+				if ehPrincipal then
+					self.nome$(field).fontColor = "$(cor or '#F0EBDD')"
+					self.bg$(field).color = "#232B3B"
+					self.sig$(field).opacity = 1
+					return
+				end
 
 				if mod==0 then
-					sheet.$(field)Entender = nil
-					sheet.$(field)Controlar = nil
-					sheet.$(field)Criar = nil
+					-- so grava quando muda: 24 dataLinks vigiam entender/controlar/criar e
+					-- no NDB escrever igual custa o mesmo que escrever diferente (ndb.lua:265)
+					if sheet.$(field)Entender ~= nil then sheet.$(field)Entender = nil end
+					if sheet.$(field)Controlar ~= nil then sheet.$(field)Controlar = nil end
+					if sheet.$(field)Criar ~= nil then sheet.$(field)Criar = nil end
 					self.nome$(field).fontColor = "#9AA2B2"
 					self.bg$(field).color = "#00000000"
-					self.sig$(field).opacity = 0.3
+					self.sig$(field).opacity = 0.78
 					return
 				end
 
@@ -241,12 +266,13 @@
 				local controlar = (tonumber(sheet.controlar) or 0)
 				local criar = (tonumber(sheet.criar) or 0)
 
-				sheet.$(field)Entender = entender + mod
-				sheet.$(field)Controlar = controlar + mod
-				sheet.$(field)Criar = criar + mod
+				local vE, vC, vR = entender + mod, controlar + mod, criar + mod
+				if tonumber(sheet.$(field)Entender) ~= vE then sheet.$(field)Entender = vE end
+				if tonumber(sheet.$(field)Controlar) ~= vC then sheet.$(field)Controlar = vC end
+				if tonumber(sheet.$(field)Criar) ~= vR then sheet.$(field)Criar = vR end
 				self.nome$(field).fontColor = "$(cor or '#D8B35A')"
 				self.bg$(field).color = "#1F2635"
-				self.sig$(field).opacity = 0.85
+				self.sig$(field).opacity = 0.9
 			</event>
 		</dataLink>
 	</template>
@@ -258,9 +284,9 @@
 			<button name="mark$(field)" align="left" width="22" text="○" fontSize="12" fontColor="#8F98AA"
 					margins="{top=2, bottom=2}" hint="Clique para definir $(text) como caminho principal"
 					onClick="if sheet.caminhoPrincipal == '$(field)' then sheet.caminhoPrincipal = nil else sheet.caminhoPrincipal = '$(field)' end"/>
-			<image name="sig$(field)" align="left" width="22" margins="{top=1, bottom=1}" style="autoFit" opacity="0.3"
+			<image name="sig$(field)" align="left" width="26" margins="{top=1, bottom=1}" style="autoFit" opacity="0.78"
 				   src="images/tinta/sig_$(field).png" hint="Sigilo de $(text)"/>
-			<label name="nome$(field)" text="$(text)" align="left" width="62" fontFamily="Georgia" fontSize="12" fontColor="#9AA2B2" vertTextAlign="center" margins="{left=5}"/>
+			<label name="nome$(field)" text="$(text)" align="left" width="58" fontFamily="Georgia" fontSize="12" fontColor="#9AA2B2" vertTextAlign="center" margins="{left=5}"/>
 			<layout align="left" width="142">
 				<rectangle align="left" width="36" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=1, bottom=1}" hint="Nível do caminho">
 					<edit field="$(field)" align="client" class="transparente" horzTextAlign="center" vertTextAlign="center" fontSize="13"/>
@@ -296,17 +322,20 @@
 				if bloqueado then mod = 0 end
 
 				if mod==0 then
-					sheet.$(field)Entender = nil
-					sheet.$(field)Controlar = nil
-					sheet.$(field)Criar = nil
+					-- so grava quando muda: 24 dataLinks vigiam entender/controlar/criar e
+					-- no NDB escrever igual custa o mesmo que escrever diferente (ndb.lua:265)
+					if sheet.$(field)Entender ~= nil then sheet.$(field)Entender = nil end
+					if sheet.$(field)Controlar ~= nil then sheet.$(field)Controlar = nil end
+					if sheet.$(field)Criar ~= nil then sheet.$(field)Criar = nil end
 				else
 					local entender = (tonumber(sheet.entender) or 0)
 					local controlar = (tonumber(sheet.controlar) or 0)
 					local criar = (tonumber(sheet.criar) or 0)
 
-					sheet.$(field)Entender = entender + mod
-					sheet.$(field)Controlar = controlar + mod
-					sheet.$(field)Criar = criar + mod
+					local vE, vC, vR = entender + mod, controlar + mod, criar + mod
+					if tonumber(sheet.$(field)Entender) ~= vE then sheet.$(field)Entender = vE end
+					if tonumber(sheet.$(field)Controlar) ~= vC then sheet.$(field)Controlar = vC end
+					if tonumber(sheet.$(field)Criar) ~= vR then sheet.$(field)Criar = vR end
 				end
 
 				if ehPrincipal then
@@ -326,11 +355,11 @@
 				if bloqueado and (bruto ~= 0) then
 					self.nome$(field).fontColor = "#D2554A"
 					self.bg$(field).color = "#2D1619"
-					self.sig$(field).opacity = 0.25
+					self.sig$(field).opacity = 0.45
 				elseif bloqueado then
 					self.nome$(field).fontColor = "#6F7788"
 					self.bg$(field).color = "#00000000"
-					self.sig$(field).opacity = 0.15
+					self.sig$(field).opacity = 0.28
 				elseif ehPrincipal then
 					self.nome$(field).fontColor = "$(cor or '#F0EBDD')"
 					self.bg$(field).color = "#232B3B"
@@ -338,11 +367,11 @@
 				elseif mod ~= 0 then
 					self.nome$(field).fontColor = "$(cor or '#D8B35A')"
 					self.bg$(field).color = "#1F2635"
-					self.sig$(field).opacity = 0.85
+					self.sig$(field).opacity = 0.9
 				else
 					self.nome$(field).fontColor = "#9AA2B2"
 					self.bg$(field).color = "#00000000"
-					self.sig$(field).opacity = 0.3
+					self.sig$(field).opacity = 0.78
 				end
 			</event>
 		</dataLink>
@@ -376,9 +405,11 @@
 
 				local mod = (tonumber(sheet.$(field)) or 0)
 				if mod==0 then
-					sheet.$(field)Entender = nil
-					sheet.$(field)Controlar = nil
-					sheet.$(field)Criar = nil
+					-- so grava quando muda: 24 dataLinks vigiam entender/controlar/criar e
+					-- no NDB escrever igual custa o mesmo que escrever diferente (ndb.lua:265)
+					if sheet.$(field)Entender ~= nil then sheet.$(field)Entender = nil end
+					if sheet.$(field)Controlar ~= nil then sheet.$(field)Controlar = nil end
+					if sheet.$(field)Criar ~= nil then sheet.$(field)Criar = nil end
 					return
 				end
 
@@ -386,9 +417,10 @@
 				local controlar = (tonumber(sheet.controlar) or 0)
 				local criar = (tonumber(sheet.criar) or 0)
 
-				sheet.$(field)Entender = entender + mod
-				sheet.$(field)Controlar = controlar + mod
-				sheet.$(field)Criar = criar + mod
+				local vE, vC, vR = entender + mod, controlar + mod, criar + mod
+				if tonumber(sheet.$(field)Entender) ~= vE then sheet.$(field)Entender = vE end
+				if tonumber(sheet.$(field)Controlar) ~= vC then sheet.$(field)Controlar = vC end
+				if tonumber(sheet.$(field)Criar) ~= vR then sheet.$(field)Criar = vR end
 			</event>
 		</dataLink>
 	</template>
@@ -427,7 +459,7 @@
 					horzAlign="leading" lineSpacing="0" maxControlsPerLine="1" name="fraMagiasLayout">
 
 			<!-- ===================== BANNER ===================== -->
-			<flowPart name="pnlBanner" class="bannerLargo" height="110" frameStyle="frames/banner/frame.xml">
+			<flowPart name="pnlBanner" class="bannerLargo" height="110" frameStyle="frames/banner/frame_base.xml">
 				<image align="left" width="78" margins="{left=2, top=2, bottom=2}" style="autoFit" src="frames/banner/magicGroupUpper.png"/>
 				<label align="left" width="190" text="GRIMÓRIO" fontFamily="Georgia" fontColor="#D8B35A" fontStyle="bold" fontSize="26" vertTextAlign="center" horzTextAlign="leading" margins="{left=10}"/>
 				<SeloBanner field="ar" text="Ar"/>
@@ -436,6 +468,12 @@
 				<SeloBanner field="fogo" text="Fogo"/>
 				<SeloBanner field="luz" text="Luz"/>
 				<SeloBanner field="trevas" text="Trevas"/>
+				<SeloBanner field="arkanum" text="Arkanum"/>
+				<SeloBanner field="spiritum" text="Spiritum"/>
+				<SeloBanner field="humanos" text="Humanos"/>
+				<SeloBanner field="plantas" text="Plantas"/>
+				<SeloBanner field="animais" text="Animais"/>
+				<SeloBanner field="metamagia" text="Metamagia"/>
 				<label name="lblCamBanner" align="right" width="150" text="" fontColor="#D8B35A" fontStyle="bold" fontSize="14"
 					   vertTextAlign="center" horzTextAlign="trailing" margins="{right=10}"/>
 				<label name="lblBanner" align="client" text="" class="hintText" vertTextAlign="center" horzTextAlign="trailing" margins="{right=10}"/>
@@ -455,6 +493,12 @@
 						<SeloMarca field="fogo"/>
 						<SeloMarca field="luz"/>
 						<SeloMarca field="trevas"/>
+						<SeloMarca field="arkanum"/>
+						<SeloMarca field="spiritum"/>
+						<SeloMarca field="humanos"/>
+						<SeloMarca field="plantas"/>
+						<SeloMarca field="animais"/>
+						<SeloMarca field="metamagia"/>
 
 						<layout align="top" height="24" margins="{left=10, right=10, top=6}">
 							<label align="client" text="ANOTAÇÕES DO GRIMÓRIO" class="panelTitle" fontColor="#9FB1CA"
@@ -473,7 +517,7 @@
 			<layout align="client">
 			
 			<!-- ===================== CAMINHOS ===================== -->
-			<layout name="pnlCaminhos" align="top" height="200" margins="{left=2, right=2, top=2, bottom=6}">
+			<layout name="pnlCaminhos" align="top" height="216" margins="{left=2, right=2, top=2, bottom=6}">
 				<rectangle align="client" color="#171C27" strokeColor="#3C4860" strokeSize="1">
 
 					<layout align="top" height="26" margins="{left=10, right=10, top=6}">
@@ -528,51 +572,58 @@ end
 					<layout align="top" height="16" margins="{left=10, right=10}">
 						<label align="left" width="525" text="ELEMENTOS" class="colHeader" horzTextAlign="leading" margins="{left=5}"/>
 						<label align="left" width="9" text=""/>
-						<label align="left" width="516" text="OUTROS CAMINHOS" class="colHeader" horzTextAlign="leading" margins="{left=5}"/>
+						<label align="left" width="560" text="OUTROS CAMINHOS" class="colHeader" horzTextAlign="leading" margins="{left=5}"/>
 					</layout>
 
 					<layout align="client" margins="{left=10, right=10, bottom=6}">
 						<layout align="left" width="258">
 							<layout align="top" height="16"><CaminhoHeader/></layout>
-							<layout align="top" height="26"><CaminhoElemental field="ar" cor="#8CC9EA" text="Ar" oposto="terra" opostoNome="Terra"/></layout>
-							<layout align="top" height="26"><CaminhoElemental field="terra" cor="#B89352" text="Terra" oposto="ar" opostoNome="Ar"/></layout>
-							<layout align="top" height="26"><CaminhoElemental field="agua" cor="#5A93EA" text="Água" oposto="fogo" opostoNome="Fogo"/></layout>
+							<layout align="top" height="30"><CaminhoElemental field="ar" cor="#8CC9EA" text="Ar" oposto="terra" opostoNome="Terra"/></layout>
+							<layout align="top" height="30"><CaminhoElemental field="terra" cor="#B89352" text="Terra" oposto="ar" opostoNome="Ar"/></layout>
+							<layout align="top" height="30"><CaminhoElemental field="agua" cor="#5A93EA" text="Água" oposto="fogo" opostoNome="Fogo"/></layout>
 						</layout>
 						<layout align="left" width="258">
 							<layout align="top" height="16"><CaminhoHeader/></layout>
-							<layout align="top" height="26"><CaminhoElemental field="fogo" cor="#E27A45" text="Fogo" oposto="agua" opostoNome="Água"/></layout>
-							<layout align="top" height="26"><CaminhoElemental field="luz" cor="#F2D86E" text="Luz" oposto="trevas" opostoNome="Trevas"/></layout>
-							<layout align="top" height="26"><CaminhoElemental field="trevas" cor="#9A82E0" text="Trevas" oposto="luz" opostoNome="Luz"/></layout>
+							<layout align="top" height="30"><CaminhoElemental field="fogo" cor="#E27A45" text="Fogo" oposto="agua" opostoNome="Água"/></layout>
+							<layout align="top" height="30"><CaminhoElemental field="luz" cor="#F2D86E" text="Luz" oposto="trevas" opostoNome="Trevas"/></layout>
+							<layout align="top" height="30"><CaminhoElemental field="trevas" cor="#9A82E0" text="Trevas" oposto="luz" opostoNome="Luz"/></layout>
 						</layout>
 						<rectangle align="left" width="1" color="#2B3547" strokeSize="0" margins="{left=4, right=4, top=2, bottom=2}"/>
-						<layout align="left" width="258">
-							<layout align="top" height="16"><CaminhoHeader/></layout>
-							<layout align="top" height="26"><Caminho field="arkanum" cor="#D1604F" text="Arkanum"/></layout>
-							<layout align="top" height="26"><Caminho field="spiritum" cor="#9FB1CA" text="Spiritum"/></layout>
-							<layout align="top" height="26"><Caminho field="humanos" cor="#E0B98F" text="Humanos"/></layout>
+						<layout align="left" width="280">
+							<layout align="top" height="16"><CaminhoHeader pad="133"/></layout>
+							<layout align="top" height="30"><Caminho field="arkanum" cor="#D1604F" text="Arkanum"/></layout>
+							<layout align="top" height="30"><Caminho field="spiritum" cor="#9FB1CA" text="Spiritum"/></layout>
+							<layout align="top" height="30"><Caminho field="humanos" cor="#E0B98F" text="Humanos"/></layout>
 						</layout>
-						<layout align="left" width="258">
-							<layout align="top" height="16"><CaminhoHeader/></layout>
-							<layout align="top" height="26"><Caminho field="plantas" cor="#6FCB9A" text="Plantas"/></layout>
-							<layout align="top" height="26"><Caminho field="animais" cor="#C89B6B" text="Animais"/></layout>
-							<layout align="top" height="26"><Caminho field="metamagia" cor="#B28DE0" text="Metamagia"/></layout>
+						<layout align="left" width="280">
+							<layout align="top" height="16"><CaminhoHeader pad="133"/></layout>
+							<layout align="top" height="30"><Caminho field="plantas" cor="#6FCB9A" text="Plantas"/></layout>
+							<layout align="top" height="30"><Caminho field="animais" cor="#C89B6B" text="Animais"/></layout>
+							<layout align="top" height="30"><Caminho field="metamagia" cor="#B28DE0" text="Metamagia"/></layout>
 						</layout>
 					</layout>
 
-					<dataLink fields="{'caminhoPrincipal','focusCamBonus','ar','terra','agua','fogo','luz','trevas'}">
+					<dataLink fields="{'caminhoPrincipal','focusCamBonus','ar','terra','agua','fogo','luz','trevas','arkanum','spiritum','humanos','plantas','animais','metamagia'}">
 						<event name="onChange">
 							if sheet==nil then return end
 
 							local p = sheet.caminhoPrincipal
-							local nomes = {ar="Ar", terra="Terra", agua="Água", fogo="Fogo", luz="Luz", trevas="Trevas"}
+							local nomes = {ar="Ar", terra="Terra", agua="Água", fogo="Fogo", luz="Luz", trevas="Trevas",
+								arkanum="Arkanum", spiritum="Spiritum", humanos="Humanos",
+								plantas="Plantas", animais="Animais", metamagia="Metamagia"}
+							-- so os seis elementais tem oposto; os outros seis nao bloqueiam nada
 							local opostos = {ar="Terra", terra="Ar", agua="Fogo", fogo="Água", luz="Trevas", trevas="Luz"}
 
 							if (p == nil) or (p == "") or (nomes[p] == nil) then
-								self.lblPrincipal.text = "escolha um dos seis elementos como caminho principal (clique no ○)"
+								self.lblPrincipal.text = "escolha um caminho principal (clique no ○)"
 								self.lblPrincipal.fontColor = "#D1604F"
 								p = nil
 							else
-								self.lblPrincipal.text = "caminho principal: " .. nomes[p] .. "   ·   oposto bloqueado: " .. opostos[p]
+								if opostos[p] ~= nil then
+									self.lblPrincipal.text = "caminho principal: " .. nomes[p] .. "   ·   oposto bloqueado: " .. opostos[p]
+								else
+									self.lblPrincipal.text = "caminho principal: " .. nomes[p] .. "   ·   sem oposto"
+								end
 								local fcb = tonumber(sheet.focusCamBonus) or 0
 								if fcb > 0 then
 									self.lblPrincipal.text = self.lblPrincipal.text .. "   ·   Focus efetivo " .. ((tonumber(sheet[p]) or 0) + fcb) .. " (" .. (sheet.focusCamNome or "") .. " +" .. fcb .. ")"
@@ -591,12 +642,28 @@ end
 
 							self.lblCamBanner.text = rotulo
 
+							-- A moldura do banner assume a cor do caminho principal (dourado = nenhum).
+							-- frameStyle e tipo="url": atribuir o caminho relativo em Lua NAO resolve,
+							-- entao deriva-se da url que o XML ja resolveu, trocando so o nome do
+							-- arquivo. Mesmo truque do .src em templates.xml:615.
+							local comCor = {ar=true, terra=true, agua=true, fogo=true, luz=true,
+								trevas=true, arkanum=true, spiritum=true, humanos=true,
+								plantas=true, animais=true, metamagia=true}
+							pcall(function ()
+								local alvo = (p ~= nil and comCor[p]) and ("frame_" .. p .. ".xml") or "frame_base.xml"
+								local atual = tostring(self.pnlBanner.frameStyle or "")
+								local nova, trocas = string.gsub(atual, "frame[_a-z]*%.xml", alvo)
+								if trocas == 0 then nova = "frames/banner/" .. alvo end
+								if atual ~= nova then self.pnlBanner.frameStyle = nova end
+							end)
+
 							pcall(function ()
 									self.lblCamNotas.text = rotuloNotas
 								  end)
 
 							-- acende o selo do escolhido: no banner e como marca d'agua
-							local elementos = {"ar","terra","agua","fogo","luz","trevas"}
+							local elementos = {"ar","terra","agua","fogo","luz","trevas",
+								"arkanum","spiritum","humanos","plantas","animais","metamagia"}
 
 							for i = 1, #elementos, 1 do
 								local f = elementos[i]
@@ -650,7 +717,12 @@ end
 									h = self.flwSec.height;
 								end;
 
-								self.pnlSecundarios.height = 28 + h + 10;
+								-- guarda corta o laco: flwSec.onResize chama _ajusta, que escrevia a altura,
+								-- que disparava onResize outra vez. Escrevendo so quando muda, para sozinho.
+								local novaH = 28 + h + 10;
+								if self.pnlSecundarios.height ~= novaH then
+									self.pnlSecundarios.height = novaH;
+								end;
 							end);
 					]]>
 				</script>
@@ -706,18 +778,31 @@ end
 					local luz = v("luz")
 					local trevas = v("trevas")
 
-					sheet.magma = math.min(terra,fogo)
-					sheet.cinzas = math.min(fogo,trevas)
-					sheet.cores = math.min(fogo,luz)
-					sheet.fumaca = math.min(fogo,ar)
-					sheet.relampagos = math.min(luz,ar)
-					sheet.gelo = math.min(agua,ar)
-					sheet.vapores = math.min(agua,luz)
-					sheet.cristais = math.min(terra,luz)
-					sheet.lama = math.min(terra,agua)
-					sheet.corrosao = math.min(terra,trevas)
-					sheet.vacuo = math.min(ar,trevas)
-					sheet.venenos = math.min(agua,trevas)
+					-- so escreve o que mudou: escrita igual tambem acorda os dataLinks
+					local _magma = math.min(terra,fogo)
+					if (tonumber(sheet.magma) or -1) ~= _magma then sheet.magma = _magma end
+					local _cinzas = math.min(fogo,trevas)
+					if (tonumber(sheet.cinzas) or -1) ~= _cinzas then sheet.cinzas = _cinzas end
+					local _cores = math.min(fogo,luz)
+					if (tonumber(sheet.cores) or -1) ~= _cores then sheet.cores = _cores end
+					local _fumaca = math.min(fogo,ar)
+					if (tonumber(sheet.fumaca) or -1) ~= _fumaca then sheet.fumaca = _fumaca end
+					local _relampagos = math.min(luz,ar)
+					if (tonumber(sheet.relampagos) or -1) ~= _relampagos then sheet.relampagos = _relampagos end
+					local _gelo = math.min(agua,ar)
+					if (tonumber(sheet.gelo) or -1) ~= _gelo then sheet.gelo = _gelo end
+					local _vapores = math.min(agua,luz)
+					if (tonumber(sheet.vapores) or -1) ~= _vapores then sheet.vapores = _vapores end
+					local _cristais = math.min(terra,luz)
+					if (tonumber(sheet.cristais) or -1) ~= _cristais then sheet.cristais = _cristais end
+					local _lama = math.min(terra,agua)
+					if (tonumber(sheet.lama) or -1) ~= _lama then sheet.lama = _lama end
+					local _corrosao = math.min(terra,trevas)
+					if (tonumber(sheet.corrosao) or -1) ~= _corrosao then sheet.corrosao = _corrosao end
+					local _vacuo = math.min(ar,trevas)
+					if (tonumber(sheet.vacuo) or -1) ~= _vacuo then sheet.vacuo = _vacuo end
+					local _venenos = math.min(agua,trevas)
+					if (tonumber(sheet.venenos) or -1) ~= _venenos then sheet.venenos = _venenos end
 
 					local ativos = 0
 
@@ -759,80 +844,134 @@ end
 					<![CDATA[
 						rawset(self.pnlMagias, "_atualiza",
 							function ()
-								local alturaTotal = self.barraAdd.height + self.barraCatalogo.height + 8;
-								local totalMagias = 0;
+								local p = self.pnlMagias;
 
-								for i = 1, 9, 1 do
-									local blk = self["blk" .. i];
-									local rcl = self["rcl" .. i];
-									local lbl = self["lblQt" .. i];
-									local n = 0;
+								-- Trava de reentrancia. Escrever altura dispara onResize do recordList,
+								-- que chama _atualiza de novo: sao 36 handlers ligados nesta funcao
+								-- (9 recordList x 4 eventos + 9 botoes + 2 chamadas) e nenhuma trava.
+								-- Chamada de dentro da propria passada: anota e volta.
+								if rawget(p, "_rodando") then
+									rawset(p, "_sujo", true);
+									return;
+								end;
 
+								rawset(p, "_rodando", true);
+								rawset(p, "_sujo", false);
+
+								local okA, errA = pcall(function ()
+									local alturaTotal = self.barraAdd.height + self.barraCatalogo.height + 8;
+									local totalMagias = 0;
+
+									-- a cadeia sheet.magias.magias custa 2 leituras NDB (4 nativas) e nao
+									-- muda: sai de dentro do laco de 9
+									local raiz = nil;
 									if sheet ~= nil then
-										local ok, lst = pcall(function () return sheet.magias.magias["nivel" .. i]; end);
+										pcall(function () raiz = sheet.magias.magias; end);
+									end;
 
-										if ok and (lst ~= nil) then
-											local nodes = NDB.getChildNodes(lst);
+									for i = 1, 9, 1 do
+										local blk = self["blk" .. i];
+										local rcl = self["rcl" .. i];
+										local lbl = self["lblQt" .. i];
+										local n = 0;
 
-											if nodes ~= nil then
-												n = #nodes;
+										if raiz ~= nil then
+											local ok, lst = pcall(function () return raiz["nivel" .. i]; end);
+
+											if ok and (lst ~= nil) then
+												local nodes = NDB.getChildNodes(lst);
+
+												if nodes ~= nil then
+													n = #nodes;
+												end;
 											end;
 										end;
+
+										-- escrita de propriedade de layout tambem custa: so mexe no que mudou
+										if n == 0 then
+											if blk.visible then blk.visible = false; end;
+											if blk.height ~= 0 then blk.height = 0; end;
+										else
+											local alturaLista = rcl.height or 0;
+
+											if alturaLista < 20 then
+												alturaLista = 56;
+											end;
+
+											local t = (n == 1) and "1 magia" or (n .. " magias");
+											if lbl.text ~= t then lbl.text = t; end;
+
+											local h = 28 + alturaLista + 6;
+											if blk.height ~= h then blk.height = h; end;
+											if not blk.visible then blk.visible = true; end;
+
+											alturaTotal = alturaTotal + h;
+											totalMagias = totalMagias + n;
+										end;
 									end;
 
-									if n == 0 then
-										blk.visible = false;
-										blk.height = 0;
+									local vazio = (totalMagias == 0);
+									if self.blkVazio.visible ~= vazio then self.blkVazio.visible = vazio; end;
+
+									local txt;
+									if vazio then
+										txt = "";
+										alturaTotal = alturaTotal + self.blkVazio.height;
+									elseif totalMagias == 1 then
+										txt = "1 magia transcrita";
 									else
-										local alturaLista = rcl.height or 0;
-
-										if alturaLista < 20 then
-											alturaLista = 56;
-										end;
-
-										lbl.text = (n == 1) and "1 magia" or (n .. " magias");
-										blk.height = 28 + alturaLista + 6;
-										blk.visible = true;
-
-										alturaTotal = alturaTotal + blk.height;
-										totalMagias = totalMagias + n;
+										txt = totalMagias .. " magias transcritas";
 									end;
+									if self.lblTotal.text ~= txt then self.lblTotal.text = txt; end;
+
+									local tb = vazio and "fólio em branco" or txt;
+									if self.lblBanner.text ~= tb then self.lblBanner.text = tb; end;
+
+									local hp = alturaTotal + 8;
+									if p.height ~= hp then p.height = hp; end;
+
+									-- a coluna de anotacoes acompanha a altura de tudo que
+									-- esta a esquerda. pcall porque este _atualiza roda uma
+									-- vez durante a construcao, antes de colunaNotas existir
+									pcall(function ()
+											local h = self.pnlCaminhos.height + p.height + 24;
+
+											if self.pnlSecundarios.visible then
+												h = h + self.pnlSecundarios.height + 6;
+											end;
+
+											if h < 420 then h = 420; end;
+
+											if self.linhaMeio.height ~= h then
+												self.linhaMeio.height = h;
+											end;
+										  end);
+								end);
+
+								rawset(p, "_rodando", false);
+								-- sem isto o erro sumia calado e o painel ficava com a altura errada
+								-- sem nenhum sinal. Guarda o ultimo para poder investigar.
+								if not okA then daemonGrimErr = tostring(errA); end;
+
+								-- houve pedido durante a passada: o recordList com autoHeight so termina
+								-- de medir DEPOIS de lermos rcl.height, entao engolir essa chamada deixaria
+								-- a altura errada. Roda mais uma vez, fora da pilha do layout, e so uma.
+								-- O intervalo e 1, NAO 0: com intervalo <= 0 este SDK chama o callback na
+								-- hora, no mesmo stack (rrpgUtil.lua:164). Com 0 nao adiava nada e a
+								-- re-passada caia dentro do proprio callback de layout, que e justamente
+								-- o que a trava existe para evitar.
+								if rawget(p, "_sujo") then
+									rawset(p, "_sujo", false);
+									setTimeout(function ()
+											-- timer de verdade pode disparar com a ficha ja fechada
+											pcall(function ()
+													local f = rawget(p, "_atualiza");
+													if f ~= nil then f(); end;
+												  end);
+										  end, 1);
 								end;
-
-								self.blkVazio.visible = (totalMagias == 0);
-
-								if totalMagias == 0 then
-									self.lblTotal.text = "";
-									self.lblBanner.text = "fólio em branco";
-									alturaTotal = alturaTotal + self.blkVazio.height;
-								elseif totalMagias == 1 then
-									self.lblTotal.text = "1 magia transcrita";
-									self.lblBanner.text = "1 magia transcrita";
-								else
-									self.lblTotal.text = totalMagias .. " magias transcritas";
-									self.lblBanner.text = totalMagias .. " magias transcritas";
-								end;
-
-								self.pnlMagias.height = alturaTotal + 8;
-
-								-- a coluna de anotacoes acompanha a altura de tudo que
-								-- esta a esquerda. pcall porque este _atualiza roda uma
-								-- vez durante a construcao, antes de colunaNotas existir
-								pcall(function ()
-										local h = self.pnlCaminhos.height + self.pnlMagias.height + 24;
-
-										if self.pnlSecundarios.visible then
-											h = h + self.pnlSecundarios.height + 6;
-										end;
-
-										if h < 420 then h = 420; end;
-
-										if self.linhaMeio.height ~= h then
-											self.linhaMeio.height = h;
-										end;
-									  end);
 							end);
-					]]>
+						]]>
 				</script>
 
 				<rectangle align="client" color="#171C27" strokeColor="#3C4860" strokeSize="1">

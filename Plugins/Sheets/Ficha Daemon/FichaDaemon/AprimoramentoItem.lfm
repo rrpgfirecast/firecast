@@ -15,9 +15,8 @@
 										local nodes = NDB.getChildNodes(root.aprimoramentos);
 										local pts = 0;
 										for i=1, #nodes, 1 do
-											if nodes[i].kit == nil or nodes[i].kit == "" then
-												pts = pts + (tonumber(nodes[i].custo) or 0);
-											end;
+											-- aprimoramento do kit entra com custo 0; se o jogador subiu, o custo conta
+											pts = pts + (tonumber(nodes[i].custo) or 0);
 										end;
 										root.ptsAprimoramentos = pts;
 										daemonAprimEfeitos(root);
@@ -54,18 +53,18 @@
 			local nodes = NDB.getChildNodes(node.aprimoramentos)
 			local pts = 0
 			for i=1, #nodes, 1 do
-				if nodes[i].kit == nil or nodes[i].kit == "" then
-					pts = pts + (tonumber(nodes[i].custo) or 0)
-				end
+				-- aprimoramento do kit entra com custo 0; se o jogador subiu, o custo conta
+				pts = pts + (tonumber(nodes[i].custo) or 0)
 			end
-			node.ptsAprimoramentos = pts
+			-- so escreve se mudou: cada escrita dispara daemonAprimEfeitos, que varre tudo de novo
+			if (tonumber(node.ptsAprimoramentos) or -1) ~= pts then node.ptsAprimoramentos = pts end
 
 			nodes = NDB.getChildNodes(node.poderes)
 			pts = 0
 			for i=1, #nodes, 1 do
 				pts = pts + (tonumber(nodes[i].totalPoder) or 0)
 			end
-			node.ptsPoderes = pts
+			if (tonumber(node.ptsPoderes) or -1) ~= pts then node.ptsPoderes = pts end
 
 		</event>
 	</dataLink>
@@ -73,6 +72,11 @@
 	<dataLink fields="{'nome','aprNivel','aprAlvo'}">
 		<event name="onChange">
 			if sheet==nil then return end
+			-- ficha antiga: linha criada pelo kit antes do custoBase existir, sem os botoes de
+			-- nivel. Liga ao catalogo uma vez so (a funcao sai fora sozinha se ja tiver aprIdx).
+			if sheet.aprIdx == nil and sheet.kit ~= nil and sheet.kit ~= "" then
+				pcall(daemonAprimLigaCatalogo, sheet)
+			end
 			daemonAprimEfeitos(NDB.getRoot(sheet))
 		</event>
 	</dataLink>

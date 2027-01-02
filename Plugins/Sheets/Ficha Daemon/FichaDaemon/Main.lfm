@@ -88,14 +88,18 @@
             local mesa = rrpg.getMesaDe(sheet);        
             mesa.activeChat:rolarDados("1d100", rollText,
                 function (rolado)
-                    if rolado.resultado <= rollCrit then
+                    -- 95 ou mais vem ANTES do critico: "qualquer resultado acima de 95% sera
+                    -- SEMPRE uma falha" (Medieval cap. 7). Quando a pericia e alta o indice
+                    -- critico passa de 95 (pericia 380 ja da critico 95) e o ramo do critico
+                    -- engolia a falha: um 95 saia como SUCESSO CRITICO.
+                    if rolado.resultado >= 95 then
+                        mesa.activeChat:enviarMensagem("FALHA CRÍTICA =(");
+                        daemonFalhaCritica(mesa, "teste");
+                    elseif rolado.resultado <= rollCrit then
                         mesa.activeChat:enviarMensagem("SUCESSO CRÍTICO =D");
                         if sheet.rollDamage then 
                             DoRollDamage(true)
                         end
-                    elseif rolado.resultado >= 95 then
-                        mesa.activeChat:enviarMensagem("FALHA CRÍTICA =(");
-                        daemonFalhaCritica(mesa, "teste");
                     elseif rolado.resultado <= rollTarget then
                         mesa.activeChat:enviarMensagem("SUCESSO =)");
                         if sheet.rollDamage then 
@@ -116,7 +120,11 @@
             roll[2] = (value)
             roll[3] = math.floor(value/2)
 
-            local crit = math.max(math.ceil(value/4),5)
+            -- sem piso: "o valor da Pericia com arma em ataque dividido por 4,
+            -- arredondado para cima" (Medieval cap. 10). AskToRoll e o caminho
+            -- exclusivo do botao "R" das pericias de arma; com o piso aqui, a mesma
+            -- espada 12% dava critico 5 nesta tela e 3 no bloco de Ataque.
+            local crit = math.ceil(value/4)
 
             local options = {}
             options[1] = "Fácil: " .. roll[1]
@@ -298,6 +306,11 @@
                                 local n = nodes[i]
                                 if n.kit == nil or n.kit == "" then
                                     pts = pts + (tonumber(n.gasto) or 0)
+                                else
+                                    -- pericia do kit: o que passa do valor dado pelo kit conta como gasto do jogador
+                                    local g = tonumber(n.gasto) or 0
+                                    if n.kitGasto == nil then n.kitGasto = g end
+                                    pts = pts + math.max(0, g - (tonumber(n.kitGasto) or 0))
                                 end
                             end
                             if r.ptsPericias ~= pts then r.ptsPericias = pts end
@@ -309,6 +322,20 @@
                                 local n = nodes[i]
                                 if n.kit == nil or n.kit == "" then
                                     pts = pts + (tonumber(n.gastoAtk) or 0) + (tonumber(n.gastoDef) or 0)
+                                end
+                            end
+                            -- as armas que aparecem na ficha ficam em equipamentos.ataques (periciaArma = ataque, periciaDefesa = defesa)
+                            local atq = NDB.getChildNodes(r.equipamentos.ataques)
+                            for i=1, #atq, 1 do
+                                local n = atq[i]
+                                if n.kit == nil or n.kit == "" then
+                                    pts = pts + (tonumber(n.periciaArma) or 0) + (tonumber(n.periciaDefesa) or 0)
+                                else
+                                    -- arma do kit: so o que passa do valor dado pelo kit
+                                    local a, d = tonumber(n.periciaArma) or 0, tonumber(n.periciaDefesa) or 0
+                                    if n.kitAtk == nil then n.kitAtk = a end
+                                    if n.kitDef == nil then n.kitDef = d end
+                                    pts = pts + math.max(0, a - (tonumber(n.kitAtk) or 0)) + math.max(0, d - (tonumber(n.kitDef) or 0))
                                 end
                             end
                             if r.ptsPericiasArmas ~= pts then r.ptsPericiasArmas = pts end
@@ -328,12 +355,19 @@
                 {"Ó","o"},{"Ô","o"},{"Õ","o"},{"Ú","u"},{"Ü","u"},{"Ç","c"}
             }
 
+            -- mapa e cache montados uma vez; antes eram 24 gsub por nome, e isto roda
+            -- por linha de pericia a cada filtro e a cada tecla digitada no nome
+            daemonAcentoMapa = {}
+            for i=1, #ACENTOS do daemonAcentoMapa[ACENTOS[i][1]] = ACENTOS[i][2] end
+            daemonNormCache = {}
             function daemonNormaliza(s)
                 s = tostring(s or "")
-                for i=1, #ACENTOS do
-                    s = (string.gsub(s, ACENTOS[i][1], ACENTOS[i][2]))
+                local v = daemonNormCache[s]
+                if v == nil then
+                    v = string.lower((string.gsub(s, "[\194\195][\128-\191]", daemonAcentoMapa)))
+                    daemonNormCache[s] = v
                 end
-                return string.lower(s)
+                return v
             end
 
             local function comeca(base, lista)
@@ -470,16 +504,24 @@
             end
 
             -- enche o combo do catalogo com as pericias do grupo escolhido
+            -- a lista de cada grupo e sempre a mesma: calcula na primeira vez e guarda
+            -- (antes: 90 classificacoes + table.sort com utils.compareStringPtBr a cada abertura do combo)
+            daemonCatCache = {}
             function daemonCarregaCatalogo(combo, grupo)
                 if combo == nil then return end
-                local itens = {}
-                for i=1, #CATALOGO do
-                    local n = CATALOGO[i]
-                    if grupo == nil or grupo == "" or grupo == "todos" or daemonGrupoPericia(n) == grupo then
-                        itens[#itens + 1] = n
+                local g = (grupo == nil or grupo == "") and "todos" or tostring(grupo)
+                local itens = daemonCatCache[g]
+                if itens == nil then
+                    itens = {}
+                    for i=1, #CATALOGO do
+                        local n = CATALOGO[i]
+                        if g == "todos" or daemonGrupoPericia(n) == g then
+                            itens[#itens + 1] = n
+                        end
                     end
+                    table.sort(itens, function (a, b) return utils.compareStringPtBr(a, b) < 0 end)
+                    daemonCatCache[g] = itens
                 end
-                table.sort(itens, function (a, b) return utils.compareStringPtBr(a, b) < 0 end)
                 combo.items = itens
                 combo.values = itens
             end
@@ -975,12 +1017,18 @@
 
                 local iniciado = setmetatable({}, {__mode = "k"})
 
-                local function semAcento(s)
-                    s = string.lower(tostring(s or ""))
+                -- mapa montado UMA vez: antes eram 2 tabelas novas + 34 gsub por chamada,
+                -- e esta funcao roda para cada um dos ~487 itens do mercado a cada tecla digitada
+                if daemonSemAcMapa == nil then
+                    daemonSemAcMapa = {}
                     local de = {"Á","É","Í","Ó","Ú","Ç","Ã","Õ","Â","Ê","Ô","á","à","â","ã","ä","é","è","ê","ë","í","ì","î","ï","ó","ò","ô","õ","ö","ú","ù","û","ü","ç"}
                     local para = {"a","e","i","o","u","c","a","o","a","e","o","a","a","a","a","a","e","e","e","e","i","i","i","i","o","o","o","o","o","u","u","u","u","c"}
-                    for i = 1, #de do s = string.gsub(s, de[i], para[i]) end
-                    return s
+                    for i = 1, #de do daemonSemAcMapa[de[i]] = para[i] end
+                end
+                local function semAcento(s)
+                    s = string.lower(tostring(s or ""))
+                    -- 1 passada: troca so as sequencias UTF-8 de 2 bytes que estao no mapa (as demais ficam iguais)
+                    return (string.gsub(s, "[\194\195][\128-\191]", daemonSemAcMapa))
                 end
 
                 local function milhar(n)
@@ -1069,26 +1117,74 @@
                     daemonMercadoLista(cmbItem, "todas", "")
                 end
 
+                -- Fotografia dos campos da raiz que a lista le item a item. Nenhum deles
+                -- muda durante a montagem, e cada leitura de campo NDB custa DUAS chamadas
+                -- nativas (ndb.lua:283 tenta findChild, falha, e so entao getAttribute).
+                -- Relidos nas 487 voltas do laco davam ~8.500 das ~9.000 chamadas da lista.
+                function daemonMercadoCtx(root)
+                    if root == nil then return nil end
+                    return {
+                        estoqueEra = root.estoqueEra, mercadoOvr = root.mercadoOvr,
+                        estoqueVendas = root.estoqueVendas, localTam = root.localTam,
+                        eventoMercDelta = root.eventoMercDelta, eventoMercEstq = root.eventoMercEstq,
+                        eventoCats = root.eventoCats, barganhaDia = root.barganhaDia,
+                        barganhaPct = root.barganhaPct, mundoDia = root.mundoDia
+                    }
+                end
+
+                -- Debounce da lista. Os dois dataLinks do Mercado (Pericias.xml) vigiam 9
+                -- campos somados e o onChange dispara POR CAMPO (rrpgGUI.lua:1174), entao
+                -- abrir a aba remontava os 487 itens ate 9 vezes para chegar no mesmo
+                -- resultado; e a caixa de busca remontava a cada TECLA. Guarda so o ultimo
+                -- pedido e monta uma vez. Mesmo padrao de daemonAgendaRecalc, aqui em cima.
+                if daemonAgendaMercado == nil then
+                    -- Indexado pelo combo, um por ficha aberta. Com slot unico, duas fichas
+                    -- na mesma mesa se atropelavam: o Escudo muda estoqueEra e isso chega
+                    -- nas duas ao mesmo tempo pela rede, uma sobrescrevia a outra e so a
+                    -- ultima remontava a lista. daemonAgendaRecalc, aqui em cima, ja
+                    -- indexava pelo handle do no exatamente por isso.
+                    local pendM = {}
+                    function daemonAgendaMercado(cmbItem, cat, busca, root)
+                        if cmbItem == nil then return end
+                        local jaAgendado = (pendM[cmbItem] ~= nil)
+                        pendM[cmbItem] = {cmbItem, cat, busca, root}
+                        if jaAgendado then return end
+                        setTimeout(function ()
+                            local p = pendM[cmbItem]
+                            pendM[cmbItem] = nil
+                            if p ~= nil then
+                                pcall(function () daemonMercadoLista(p[1], p[2], p[3], p[4]) end)
+                            end
+                        end, 40)
+                    end
+                end
+
                 function daemonMercadoLista(cmbItem, cat, busca, root)
                     if cmbItem == nil or not carrega() then return end
                     local q = semAcento(busca or "")
+                    -- daemonEstDisponivel, daemonEstoqueRestante e daemonBargAplica so LEEM,
+                    -- e leem exatamente estes nomes: recebem a tabela no lugar do no e nao
+                    -- precisaram de nenhuma alteracao.
+                    local ctx = daemonMercadoCtx(root)
                     local itens, valores = {}, {}
                     for i = 1, #daemonMercadoDados do
                         local it = daemonMercadoDados[i]
+                        -- it.sa e calculado uma vez por item e fica guardado no catalogo (ele nunca muda)
+                        if it.sa == nil then it.sa = semAcento(it.n) end
                         if (cat == nil or cat == "" or cat == "todas" or it.c == cat) and
-                           (q == "" or string.find(semAcento(it.n), q, 1, true) ~= nil) then
+                           (q == "" or string.find(it.sa, q, 1, true) ~= nil) then
                             local est = ""
                             local some = false
-                            if root ~= nil and daemonEstoqueRestante ~= nil then
-                                if daemonEstDisponivel ~= nil and not daemonEstDisponivel(root, it) then
+                            if ctx ~= nil and daemonEstoqueRestante ~= nil then
+                                if daemonEstDisponivel ~= nil and not daemonEstDisponivel(ctx, it) then
                                     some = true
                                 else
-                                    local resta = daemonEstoqueRestante(root, it)
+                                    local resta = daemonEstoqueRestante(ctx, it)
                                     if resta ~= nil then est = (resta > 0) and ("  ·  restam " .. resta) or "  ·  ESGOTADO" end
                                 end
                             end
                             if not some then
-                                itens[#itens + 1] = it.n .. "  -  " .. fmtPreco(daemonBargAplica(root, it.p)) .. est
+                                itens[#itens + 1] = it.n .. "  -  " .. fmtPreco(daemonBargAplica(ctx, it.p)) .. est
                                 valores[#valores + 1] = tostring(i)
                             end
                         end
@@ -1167,9 +1263,317 @@
                     nd.nome = it.n
                     nd.dano = it.dano
                     nd.periciaArma = 0
+                    -- O livro chama essa coluna de "Penalidade na Iniciativa" (cap. 8): ela desconta
+                    -- da INICIATIVA quando a arma esta em punho, nao do ataque. O bonus fica livre
+                    -- para o encantamento magico.
+                    nd.penIni = math.floor(tonumber(it.pen) or 0)
                     nd.bonus = 0
                     nd.tipoAtaque = (it.c == "armd") and "arco" or "arma"
                     pcall(function () daemonRecalculaAtaques(root) end)
+                end
+
+                -- Ate a 2.2 a penalidade da arma era somada ao ATAQUE. O livro manda descontar da
+                -- INICIATIVA. Esta correcao roda UMA vez por ficha, no primeiro clique em empunhar:
+                -- tira a penalidade do bonus de ataque e poe na coluna INI.
+                function daemonMigraPenIni(root)
+                    if root == nil then return end
+                    if tostring(root.penIniMigrado or "") == "1" then return end
+                    if not carrega() then return end
+                    local porNome = {}
+                    for i = 1, #daemonMercadoDados do
+                        local it = daemonMercadoDados[i]
+                        if ((it.c == "armc") or (it.c == "armd")) and (it.pen ~= nil) then
+                            local p = math.floor(tonumber(it.pen) or 0)
+                            if p ~= 0 then porNome[tostring(it.n)] = p end
+                        end
+                    end
+                    local mexeu = {}
+                    pcall(function ()
+                        for _, a in ipairs(NDB.getChildNodes(root.equipamentos.ataques)) do
+                            if tostring(a.penIni or "") == "" then
+                                local p = porNome[tostring(a.nome or "")]
+                                if p ~= nil then
+                                    a.penIni = p
+                                    local b = math.floor(tonumber(a.bonus) or 0)
+                                    -- so tira do ataque se o bonus ainda carrega a penalidade
+                                    if (b == p) or (b < 0) then a.bonus = b - p end
+                                    mexeu[#mexeu + 1] = "  " .. tostring(a.nome) .. ":  " .. p .. " na iniciativa"
+                                end
+                            end
+                        end
+                    end)
+                    root.penIniMigrado = "1"
+                    if #mexeu > 0 then
+                        pcall(function () daemonRecalculaAtaques(root) end)
+                        showMessage("Correcao de regra (acontece uma vez so):\n\n" ..
+                            "A penalidade da arma saiu do BONUS de ataque e foi para a coluna INI, " ..
+                            "que desconta da iniciativa. E o que o livro manda (cap. 8, \"Penalidade na Iniciativa\").\n\n" ..
+                            table.concat(mexeu, "\n") ..
+                            "\n\nSeu ataque com essas armas subiu: a penalidade nao era dali.")
+                    end
+                end
+
+                -- Preenche o INI de UMA arma pelo catalogo, quando o campo esta vazio. Ao contrario
+                -- da migracao, NAO mexe no bonus de ataque: serve para arma digitada na mao ou
+                -- comprada antes desta versao. Devolve a penalidade achada, ou nil.
+                function daemonPreenchePenIni(root, nome)
+                    if root == nil then return nil end
+                    nome = tostring(nome or "")
+                    if nome == "" or not carrega() then return nil end
+                    local achado = nil
+                    for i = 1, #daemonMercadoDados do
+                        local it = daemonMercadoDados[i]
+                        if ((it.c == "armc") or (it.c == "armd")) and (tostring(it.n) == nome) then
+                            local p = math.floor(tonumber(it.pen) or 0)
+                            if p ~= 0 then achado = p end
+                            break
+                        end
+                    end
+                    if achado == nil then return nil end
+                    local posto = nil
+                    pcall(function ()
+                        for _, a in ipairs(NDB.getChildNodes(root.equipamentos.ataques)) do
+                            if tostring(a.nome or "") == nome and tostring(a.penIni or "") == "" then
+                                a.penIni = achado
+                                posto = achado
+                            end
+                        end
+                    end)
+                    return posto
+                end
+
+
+                -- XP acumulado por nivel: a tabela do livro (0/5/15/30/50/80/120/180/250/400/550/800/
+                -- 1100/1600/2200) multiplicada por 10, para o XP de missao nao virar fracao. Mesma curva.
+                -- Humano para no 15; acima disso o livro exige pacto ou Idade Avancada.
+                daemonXpNivel = {0, 50, 150, 300, 500, 800, 1200, 1800, 2500, 4000, 5500, 8000, 11000, 16000, 22000}
+
+                -- maior nivel que o XP ja paga
+                function daemonNivelPorXp(xp)
+                	xp = tonumber(xp) or 0
+                	local nv = 1
+                	for i = 1, #daemonXpNivel do
+                		if xp >= daemonXpNivel[i] then nv = i else break end
+                	end
+                	return nv
+                end
+
+                -- quanto falta para o proximo nivel; nil se ja esta no teto da tabela
+                function daemonXpFalta(xp)
+                	local nv = daemonNivelPorXp(xp)
+                	if nv >= #daemonXpNivel then return nil, nv end
+                	return daemonXpNivel[nv + 1] - (tonumber(xp) or 0), nv
+                end
+
+                -- ===== IP NATURAL (vem da CON) =====
+                -- Tabela de Atributos do livro: CON 15-18 -> 1, 19-22 -> 2, 23-26 -> 3, 27+ -> 4.
+                -- "quanto mais alta a CON, mais PVs e IP natural o Personagem tera".
+                -- Soma por cima da armadura, igual ao IP magico: o livro trata os dois como "outras fontes"
+                -- (um corselete de tecido IP 1 com +2 magico fica IP 3).
+                function daemonIpNatural(con)
+                    local v = math.floor(((tonumber(con) or 0) - 11) / 4)
+                    if v < 0 then v = 0 end
+                    return v
+                end
+
+                -- entra no IP por delta, como todo o resto, para nao comer buff nem valor digitado
+                function daemonIpNatAplica(root)
+                    if root == nil then return end
+                    local con = (tonumber(root.constituicaoBase) or 0) + (tonumber(root.constituicaoMod) or 0) +
+                        (tonumber(root.constituicaoOut) or 0)
+                    local novo = daemonIpNatural(con)
+                    local ant = tonumber(root.ipNatAplicado) or 0
+                    if novo ~= ant then root.ip = (tonumber(root.ip) or 0) - ant + novo end
+                    root.ipNatAplicado = novo
+                end
+
+                -- ===== PROTECAO VESTIDA (IP) =====
+                -- Regra do livro (Medieval, cap. combate): o IP e subtraido direto do dano, com minimo de 1
+                -- ponto por impacto. Com 12 a 16 PV iniciais e dano medio de 5 a 8, IP 4 ja corta metade do
+                -- golpe e a melhor armadura do livro e IP 5. Por isso o IP das pecas NAO se soma:
+                --     IP da ficha = so a armadura de corpo.
+                -- Elmo e escudo NAO entram: cada um protege uma parte so, e o Daemon nao tem localizacao de
+                -- acerto. O IP proprio deles aparece no rotulo para o Mestre aplicar quando o golpe foi na
+                -- cabeca ou quando o escudo aparou. O escudo ja vale muito por substituir a Defesa da arma
+                -- pela pericia Escudo (faz o golpe errar).
+                -- IP de outras fontes (magico, natural, aprimoramento) continua somando por cima: o livro
+                -- diz que um corselete de tecido (IP 1) +2 fica IP 3.
+                -- As penalidades de DEX/AGI, essas sim, somam: sao do catalogo, peca por peca.
+                -- Tres espacos: "armadura" (c=arm), "elmo" e "escudo" (ambos c=esc, separados pelo nome).
+                -- O IP e um campo so, que os aprimoramentos ja mexem por delta (ver aplicaAtrib), entao a
+                -- protecao tambem entra por delta: nunca sobrescreve buff nem o que o jogador digitou.
+                function daemonProtIpDe(it)
+                    if it == nil then return 0 end
+                    local v = tonumber(it.ip)          -- "Obra-Prima" traz ip = "-", que nao e numero
+                    if v == nil or v <= 0 then return 0 end
+                    return math.floor(v)
+                end
+
+                -- "-1/-2" = penalidade de DEX / AGI. Ha "+1/+1", "0/0" e um "veja descricao" que nao da para ler.
+                function daemonProtPen(pen)
+                    local d, a = string.match(tostring(pen or ""), "^%s*([+%-]?%d+)%s*/%s*([+%-]?%d+)%s*$")
+                    if d == nil then return 0, 0, false end
+                    return (tonumber(d) or 0), (tonumber(a) or 0), true
+                end
+
+                -- c=esc junta escudo e elmo; o nome separa os dois (no catalogo todo escudo comeca com "Escudo")
+                function daemonProtSlotDe(cat, nome)
+                    cat = tostring(cat or "")
+                    if cat == "arm" then return "armadura" end
+                    if cat == "esc" then
+                        if string.sub(tostring(nome or ""), 1, 6) == "Escudo" then return "escudo" end
+                        return "elmo"
+                    end
+                    return nil
+                end
+
+                daemonProtSlots = {"armadura", "elmo", "escudo"}
+
+                function daemonProtRotulo(slot)
+                    if slot == "escudo" then return "o escudo" end
+                    if slot == "elmo" then return "o elmo" end
+                    return "a armadura"
+                end
+
+                -- So a armadura de corpo entra no IP da ficha. Elmo e escudo protegem uma parte so:
+                -- o IP deles fica a vista no rotulo, e o Mestre aplica quando o golpe foi na cabeca
+                -- ou quando o escudo aparou (no Daemon o escudo vale por substituir a Defesa da arma).
+                function daemonProtIpTotal(root)
+                    if root == nil then return 0 end
+                    return tonumber(root.armaduraIp) or 0
+                end
+
+                -- recalcula a parte do IP que vem da protecao, sempre por diferenca
+                function daemonProtAplica(root)
+                    if root == nil then return end
+                    if root.protIpAplicado == nil then
+                        -- a primeira versao somava armadura + escudo; isso desfaz a soma antiga sem apagar buff
+                        root.protIpAplicado = (tonumber(root.armaduraIp) or 0) + (tonumber(root.escudoIp) or 0)
+                        -- e um elmo que tenha ficado guardado no espaco do escudo volta para o espaco certo
+                        local e = tostring(root.escudoNome or "")
+                        if e ~= "" and string.sub(e, 1, 6) ~= "Escudo" then
+                            root.elmoNome, root.elmoIp = e, tonumber(root.escudoIp) or 0
+                            root.elmoPenDex, root.elmoPenAgi = tonumber(root.escudoPenDex) or 0, tonumber(root.escudoPenAgi) or 0
+                            root.escudoNome, root.escudoIp = "", 0
+                            root.escudoPenDex, root.escudoPenAgi = 0, 0
+                        end
+                    end
+                    local novo = daemonProtIpTotal(root)
+                    local ant = tonumber(root.protIpAplicado) or 0
+                    if novo ~= ant then root.ip = (tonumber(root.ip) or 0) - ant + novo end
+                    root.protIpAplicado = novo
+                end
+
+                -- troca o que esta vestido num espaco. nome = "" tira a peca.
+                function daemonVesteProt(root, slot, nome, ipNovo, pen)
+                    if root == nil or slot == nil then return end
+                    daemonProtAplica(root)   -- garante que protIpAplicado existe antes de mexer
+                    local campoN, campoI = slot .. "Nome", slot .. "Ip"
+                    local campoD, campoA = slot .. "PenDex", slot .. "PenAgi"
+                    -- DEX e AGI entram por delta, na coluna OUT, do mesmo jeito que os aprimoramentos. Essas somam.
+                    local pdAnt, paAnt = tonumber(root[campoD]) or 0, tonumber(root[campoA]) or 0
+                    local pd, pa = 0, 0
+                    if tostring(nome or "") ~= "" then pd, pa = daemonProtPen(pen) end
+                    if pd ~= pdAnt then root.destrezaOut = (tonumber(root.destrezaOut) or 0) - pdAnt + pd end
+                    if pa ~= paAnt then root.agilidadeOut = (tonumber(root.agilidadeOut) or 0) - paAnt + pa end
+                    root[campoD], root[campoA] = pd, pa
+                    root[campoN] = tostring(nome or "")
+                    root[campoI] = math.floor(tonumber(ipNovo) or 0)
+                    daemonProtAplica(root)
+                    local nm = tostring(root[campoN])
+                    local pt = ""
+                    if pd ~= 0 or pa ~= 0 then pt = " DEX " .. ((pd >= 0) and "+" or "") .. pd .. ", AGI " .. ((pa >= 0) and "+" or "") .. pa .. "." end
+                    if nm == "" then
+                        root.mercadoMsg = "Tirou " .. daemonProtRotulo(slot) .. ". IP agora " .. (tonumber(root.ip) or 0) .. "." ..
+                            ((pdAnt ~= 0 or paAnt ~= 0) and " Penalidade devolvida." or "")
+                    elseif slot == "escudo" then
+                        root.mercadoMsg = "Empunhou " .. nm .. ". Nao muda o IP da ficha: o IP " .. (tonumber(root[campoI]) or 0) ..
+                            " dele vale no golpe que ele aparar, e a pericia Escudo substitui a Defesa da arma." .. pt
+                    elseif slot == "elmo" then
+                        root.mercadoMsg = "Vestiu " .. nm .. ". Nao muda o IP da ficha: o IP " .. (tonumber(root[campoI]) or 0) ..
+                            " dele vale nos golpes na cabeca." .. pt
+                    else
+                        root.mercadoMsg = "Vestiu " .. nm .. " (IP " .. (tonumber(root[campoI]) or 0) .. "). IP agora " ..
+                            (tonumber(root.ip) or 0) .. "." .. pt
+                    end
+                end
+
+                -- texto do rotulo ao lado do IP
+                function daemonProtResumo(root)
+                    if root == nil then return "" end
+                    local p = {}
+                    for _, slot in ipairs(daemonProtSlots) do
+                        local nm = tostring(root[slot .. "Nome"] or "")
+                        if nm ~= "" then p[#p + 1] = nm .. " (" .. (tonumber(root[slot .. "Ip"]) or 0) .. ")" end
+                    end
+                    local nat = tonumber(root.ipNatAplicado) or 0
+                    if #p == 0 then
+                        return (nat > 0) and ("Nada vestido  ·  IP natural " .. nat .. " (CON)") or "Nada vestido"
+                    end
+                    local t = table.concat(p, "  ·  ")
+                    local pd, pa = 0, 0
+                    for _, slot in ipairs(daemonProtSlots) do
+                        pd = pd + (tonumber(root[slot .. "PenDex"]) or 0)
+                        pa = pa + (tonumber(root[slot .. "PenAgi"]) or 0)
+                    end
+                    if pd ~= 0 or pa ~= 0 then t = t .. "  ·  DEX " .. ((pd >= 0) and "+" or "") .. pd .. " AGI " .. ((pa >= 0) and "+" or "") .. pa end
+                    local extra = {}
+                    if tostring(root.elmoNome or "") ~= "" then extra[#extra + 1] = "elmo " .. (tonumber(root.elmoIp) or 0) .. " na cabeça" end
+                    if tostring(root.escudoNome or "") ~= "" then extra[#extra + 1] = "escudo " .. (tonumber(root.escudoIp) or 0) .. " ao aparar" end
+                    if nat > 0 then t = t .. "  ·  + IP natural " .. nat .. " (CON)" end
+                    if #extra > 0 then t = t .. "  ·  só o Mestre aplica: " .. table.concat(extra, ", ") end
+                    return t
+                end
+
+                -- menu: veste o que estiver na bolsa, ou tira o que esta vestido
+                function daemonProtMenu(root)
+                    if root == nil or not carrega() then return end
+                    daemonProtAplica(root)
+                    local porNome = {}
+                    for i = 1, #daemonMercadoDados do
+                        local it = daemonMercadoDados[i]
+                        if daemonProtIpDe(it) > 0 then porNome[it.n] = it end
+                    end
+                    local itens, acoes, vestido = {}, {}, {}
+                    for _, slot in ipairs(daemonProtSlots) do
+                        local nm = tostring(root[slot .. "Nome"] or "")
+                        if nm ~= "" then
+                            vestido[nm] = true
+                            itens[#itens + 1] = "Tirar " .. daemonProtRotulo(slot) .. " (" .. nm .. ")"
+                            acoes[#acoes + 1] = {slot, "", 0, ""}
+                        end
+                    end
+                    pcall(function ()
+                        for _, nd in ipairs(NDB.getChildNodes(root.equipamento.bag)) do
+                            local nome = tostring(nd.nome or "")
+                            local it = porNome[nome]
+                            if it ~= nil and not vestido[nome] then
+                                local slot = daemonProtSlotDe(it.c, nome)
+                                if slot ~= nil then
+                                    local ip = daemonProtIpDe(it)
+                                    local pd, pa, lido = daemonProtPen(it.pen)
+                                    local pt
+                                    if lido then
+                                        pt = (pd ~= 0 or pa ~= 0) and ("  (DEX " .. ((pd >= 0) and "+" or "") .. pd .. ", AGI " .. ((pa >= 0) and "+" or "") .. pa .. ")") or "  (sem penalidade)"
+                                    else
+                                        pt = (it.pen ~= nil) and ("  (penalidade: " .. tostring(it.pen) .. ")") or ""
+                                    end
+                                    itens[#itens + 1] = ((slot == "escudo") and "Empunhar " or "Vestir ") .. nome ..
+                                        " — IP " .. ip .. ((slot ~= "armadura") and " (não entra no IP da ficha)" or "") .. pt
+                                    acoes[#acoes + 1] = {slot, nome, ip, it.pen}
+                                end
+                            end
+                        end
+                    end)
+                    if #itens == 0 then
+                        showMessage("Voce nao tem nenhuma armadura, escudo ou elmo na bolsa. Compre no Mercado.")
+                        return
+                    end
+                    Dialogs.choose("Protecao vestida (o IP da ficha vem so da armadura)", itens, function (ok, idx)
+                        if not ok or idx == nil then return end
+                        local ac = acoes[idx]
+                        if ac ~= nil then daemonVesteProt(root, ac[1], ac[2], ac[3], ac[4]) end
+                    end)
                 end
 
                 -- ===== ESTOQUE LIMITADO (o Mestre liga no Escudo; "era" muda a cada 7 dias de campanha) =====
@@ -1339,8 +1743,29 @@
                         if not gratis and pb ~= 0 then msg = msg .. " (barganha: preço " .. ((pb > 0) and "-" or "+") .. math.abs(pb) .. "%)" end
                         root.mercadoMsg = msg
                         if it.dano ~= nil and (it.c == "armc" or it.c == "armd") then
-                            Dialogs.confirmYesNo("Adicionar \"" .. it.n .. "\" também à lista de ataques da ficha?",
+                            local pa = math.floor(tonumber(it.pen) or 0)
+                            Dialogs.confirmYesNo("Adicionar \"" .. it.n .. "\" também à lista de ataques da ficha?" ..
+                                ((pa ~= 0) and ("\nJá entra com a penalidade da arma (" .. pa .. ") no bônus.") or ""),
                                 function (ok) if ok then poeNosAtaques(root, it) end end)
+                        elseif daemonProtIpDe(it) > 0 and daemonProtSlotDe(it.c, it.n) ~= nil then
+                            local slot, ip = daemonProtSlotDe(it.c, it.n), daemonProtIpDe(it)
+                            local pd, pa, lido = daemonProtPen(it.pen)
+                            local pen = ""
+                            if lido and (pd ~= 0 or pa ~= 0) then
+                                pen = "\nAplica tambem DEX " .. ((pd >= 0) and "+" or "") .. pd .. " e AGI " .. ((pa >= 0) and "+" or "") .. pa .. " na coluna OUT."
+                            elseif not lido and it.pen ~= nil then
+                                pen = "\nPenalidade \"" .. tostring(it.pen) .. "\": veja a descricao, essa o sistema nao aplica sozinho."
+                            end
+                            local efeito
+                            if slot == "escudo" then
+                                efeito = "Nao muda o IP da ficha: o IP " .. ip .. " dele vale no golpe que ele aparar."
+                            elseif slot == "elmo" then
+                                efeito = "Nao muda o IP da ficha: o IP " .. ip .. " dele vale nos golpes na cabeca."
+                            else
+                                efeito = "O IP da ficha passa a ser " .. ip .. "."
+                            end
+                            Dialogs.confirmYesNo(((slot == "escudo") and "Empunhar \"" or "Vestir \"") .. it.n .. "\" agora? " .. efeito .. pen,
+                                function (ok) if ok then daemonVesteProt(root, slot, it.n, ip, it.pen) end end)
                         end
                     end
 
@@ -1794,7 +2219,7 @@
             end
 
             -- ===== total do ataque (o mesmo calculo da rolagem): pericia + bonus racial por prefixo (elfo +10 espada/arco)
-            -- + bonus manual + bonus dos aprimoramentos; arco = metade; arma soma DEX; desarmado soma AGI =====
+            -- + bonus manual + bonus dos aprimoramentos; arco = metade + DEX; arma soma DEX; desarmado soma AGI =====
             function daemonBonusRacialArma(root, nomeArma)
                 local bVal = tonumber(root.racaBonusArmaValor) or 0
                 local bPref = root.racaBonusArmaPrefixos or ""
@@ -1807,16 +2232,227 @@
                 return 0
             end
 
-            function daemonTotalAtaque(root, node)
-                local v = (tonumber(node.periciaArma) or 0) + daemonBonusRacialArma(root, node.nome) +
-                    (tonumber(node.bonus) or 0) + (tonumber(node.aprBonus) or 0)
-                local tp = string.lower(tostring(node.tipoAtaque or "arma"))
-                if tp == "desarmado" then
-                    return v + (tonumber(root.agilidadeBase) or 0) + (tonumber(root.agilidadeMod) or 0)
-                elseif tp == "arco" then
-                    return math.floor(v / 2)
+            -- Largura aproximada de um texto, em pixels, para dimensionar rotulo na mao.
+            -- O autoSize do label existe no SDK (rrpgGUI.lua:710) mas NAO funciona no Firecast:
+            -- testado em 01/01/2027, o rotulo continuou com a largura declarada. Mudar .width em
+            -- tempo de execucao funciona (templates.xml:562 ja faz isso num align="right").
+            -- Medidas tiradas da fonte padrao a 13px.
+            function daemonLarguraTexto(txt, tamanho, negrito)
+                txt = tostring(txt or "")
+                local estreitos = "iljft.,:;'!|()[]I "
+                local w = 0
+                for i = 1, #txt do
+                    local b = string.byte(txt, i)
+                    local c = string.sub(txt, i, i)
+                    if b >= 128 then
+                        w = w + 7.0          -- meio caractere acentuado (2 bytes = 14px)
+                    elseif c == "W" or c == "M" then
+                        w = w + 10.0
+                    elseif string.find(estreitos, c, 1, true) ~= nil then
+                        w = w + 3.6
+                    elseif (b >= 65 and b <= 90) or (b >= 48 and b <= 57) then
+                        w = w + 8.0
+                    else
+                        w = w + 6.6
+                    end
                 end
-                return v + (tonumber(root.destrezaBase) or 0) + (tonumber(root.destrezaMod) or 0)
+                w = w * ((tonumber(tamanho) or 13) / 13)
+                if negrito then w = w * 1.08 end
+                return math.ceil(w)
+            end
+
+            -- ===== ARMA EM PUNHO e PENALIDADE DE INICIATIVA (Daemon Medieval, cap. 8) =====
+            -- "Penalidade na Iniciativa": armas pesadas demoram a ser preparadas depois do golpe.
+            -- Vale so para a arma empunhada, e so se ela estiver no Inventario (ter a pericia nao basta).
+            -- Arma magica devolve o encantamento (espada -5 magica +2 fica -3): ajuste na mao no campo INI.
+
+            -- a arma precisa estar no Inventario (bolsa). Compara o nome sem acento/maiuscula.
+            function daemonArmaNaBolsa(root, nome)
+                local function norm(t)
+                    t = string.lower(tostring(t or ""))
+                    for de, para in pairs({["á"]="a",["à"]="a",["â"]="a",["ã"]="a",["é"]="e",["ê"]="e",["í"]="i",["ó"]="o",["ô"]="o",["õ"]="o",["ú"]="u",["ç"]="c"}) do
+                        t = string.gsub(t, de, para)
+                    end
+                    return (string.gsub(t, "^%s*(.-)%s*$", "%1"))
+                end
+                local alvo = norm(nome)
+                if alvo == "" then return false end
+                local achou = false
+                pcall(function ()
+                    for _, it in ipairs(NDB.getChildNodes(root.equipamento.bag)) do
+                        local n = norm(it.nome)
+                        local q = tonumber(it.quantidade)
+                        if n ~= "" and (q == nil or q > 0) and (string.find(n, alvo, 1, true) ~= nil or string.find(alvo, n, 1, true) ~= nil) then
+                            achou = true
+                            break
+                        end
+                    end
+                end)
+                return achou
+            end
+
+            -- Com duas armas em punho vale a PIOR penalidade, nao a soma. O livro nunca decide o
+            -- caso (conferido em 01/01/2027 no Medieval, no Sistema Daemon 3.0 e no Manobras de
+            -- Combate), mas tres coisas apontam para a pior:
+            --   1. a Espada Borboleta, que o livro descreve como "um par de espadas pequenas" que
+            --      da dois ataques por turno, custa -3: o mesmo que UMA lamina pequena sozinha.
+            --      Se fosse para somar ela seria -6. Mesmo padrao na Espada de duas laminas (-5).
+            --   2. em "Multiplos Ataques", o unico trecho que junta Luta com Duas Armas e
+            --      iniciativa, o livro diz que "nao ha nenhuma complicacao" e manda usar UMA
+            --      iniciativa por personagem.
+            --   3. somar jogaria o guerreiro na iniciativa negativa, que so deixa agir a cada 2
+            --      rodadas -- o oposto do que uma manobra de 50 pontos deveria dar.
+            -- Arma que saiu da bolsa nao conta: ter a pericia nao basta.
+            function daemonPenIniArma(root)
+                if root == nil then return 0 end
+                local pen, achou = 0, false
+                pcall(function ()
+                    for _, a in ipairs(NDB.getChildNodes(root.equipamentos.ataques)) do
+                        if tostring(a.emPunho or "") == "1" then
+                            local n = tostring(a.nome or "")
+                            if n ~= "" and daemonArmaNaBolsa(root, n) then
+                                -- menor valor = pior. Arma magica pode deixar o numero positivo
+                                -- (espada -5 encantada +6), por isso nao da para partir de zero.
+                                local p = math.floor(tonumber(a.penIni) or 0)
+                                if (not achou) or (p < pen) then
+                                    pen = p
+                                    achou = true
+                                end
+                            end
+                        end
+                    end
+                end)
+                return pen
+            end
+
+            -- O personagem tem este aprimoramento? Compara pela chave normalizada ("ambidestria").
+            -- coletaAprim faz isso melhor, mas e local do bloco dos aprimoramentos: esta aqui so
+            -- repete o suficiente, inclusive o fallback de linha antiga que so tem o nome digitado.
+            function daemonTemAprim(root, chave)
+                if root == nil then return false end
+                local achou = false
+                pcall(function ()
+                    for _, nd in ipairs(NDB.getChildNodes(root.aprimoramentos)) do
+                        local k = tostring(nd.aprChave or "")
+                        if k == "" then
+                            local nome = (string.gsub(tostring(nd.nome or ""), "%s+%d+%s*$", ""))
+                            if daemonNormaliza ~= nil then
+                                k = daemonNormaliza(nome)
+                            else
+                                k = string.lower(nome)
+                            end
+                        end
+                        if k == chave then achou = true end
+                    end
+                end)
+                return achou
+            end
+
+            -- quantas armas estao em punho agora
+            function daemonQtdPunho(root)
+                local n = 0
+                pcall(function ()
+                    for _, a in ipairs(NDB.getChildNodes(root.equipamentos.ataques)) do
+                        if tostring(a.emPunho or "") == "1" then n = n + 1 end
+                    end
+                end)
+                return n
+            end
+
+            -- refaz root.armaPunho ("Adaga + Espada Curta") a partir dos losangos marcados
+            function daemonAtualizaPunho(root)
+                if root == nil then return end
+                local nomes = {}
+                pcall(function ()
+                    for _, a in ipairs(NDB.getChildNodes(root.equipamentos.ataques)) do
+                        if tostring(a.emPunho or "") == "1" then
+                            local n = tostring(a.nome or "")
+                            if n ~= "" then nomes[#nomes + 1] = n end
+                        end
+                    end
+                end)
+                local txt = table.concat(nomes, " + ")
+                if tostring(root.armaPunho or "") ~= txt then root.armaPunho = txt end
+                daemonRecalcIniciativa(root)
+            end
+
+            function daemonRecalcIniciativa(root)
+                if root == nil then return end
+                local pen = daemonPenIniArma(root)
+                local novo = (tonumber(root.iniAprim) or 0) + (tonumber(root.iniciativaBonus) or 0) +
+                    (tonumber(root.agilidadeBase) or 0) + (tonumber(root.agilidadeMod) or 0) +
+                    (tonumber(root.agilidadeOut) or 0) + pen
+                if (tonumber(root.iniPenArma) or 0) ~= pen then root.iniPenArma = pen end
+                if (tonumber(root.iniciativa) or 0) ~= novo then root.iniciativa = novo end
+            end
+
+            -- clique no losango da linha do ataque: poe ou guarda a arma. So uma por vez.
+            function daemonArmaPunho(root, nome)
+                if root == nil then return end
+                nome = tostring(nome or "")
+                if nome == "" then
+                    showMessage("De um nome a arma antes de empunha-la.")
+                    return
+                end
+                if not daemonArmaNaBolsa(root, nome) then
+                    showMessage("Voce nao tem \"" .. nome .. "\" no Inventario.\n\nTer a pericia nao basta: compre no Mercado ou ponha a arma na bolsa.")
+                    return
+                end
+                if daemonMigraPenIni ~= nil then pcall(function () daemonMigraPenIni(root) end) end
+                -- arma digitada na mao, ou comprada antes desta versao: busca o INI no catalogo
+                if daemonPreenchePenIni ~= nil then pcall(function () daemonPreenchePenIni(root, nome) end) end
+
+                -- esta saindo da mao? sempre pode
+                local ligando = true
+                pcall(function ()
+                    for _, a in ipairs(NDB.getChildNodes(root.equipamentos.ataques)) do
+                        if tostring(a.nome or "") == nome and tostring(a.emPunho or "") == "1" then
+                            ligando = false
+                        end
+                    end
+                end)
+                -- duas maos, duas armas: o livro nao conhece uma terceira
+                if ligando and daemonQtdPunho(root) >= 2 then
+                    showMessage("Voce ja esta com duas armas em punho.\n\nGuarde uma antes de empunhar esta: o personagem so tem duas maos.")
+                    return
+                end
+                -- empunhar a segunda arma exige o aprimoramento Ambidestria
+                if ligando and daemonQtdPunho(root) >= 1 and not daemonTemAprim(root, "ambidestria") then
+                    showMessage("Para lutar com duas armas o personagem precisa do aprimoramento Ambidestria.\n\n" ..
+                        "Guarde a arma que esta na mao antes de empunhar esta.")
+                    return
+                end
+
+                pcall(function ()
+                    for _, a in ipairs(NDB.getChildNodes(root.equipamentos.ataques)) do
+                        if tostring(a.nome or "") == nome then
+                            a.emPunho = ligando and "1" or ""
+                        end
+                    end
+                end)
+                -- Sem popup de regra aqui: empunhar e gesto de todo turno, e um aviso que volta
+                -- toda vez vira ruido. A regra de duas armas mora no hint do botao.
+                daemonAtualizaPunho(root)
+            end
+
+            function daemonTotalAtaque(root, node)
+                local pts = tonumber(node.periciaArma) or 0
+                -- extras NAO entram na metade do arco: o custo em dobro do livro e dos
+                -- PONTOS DE PERICIA gastos, nao do bonus racial/manual/aprimoramento
+                local extras = daemonBonusRacialArma(root, node.nome) +
+                    (tonumber(node.bonus) or 0) + (tonumber(node.aprBonus) or 0)
+                local v = pts + extras
+                local tp = string.lower(tostring(node.tipoAtaque or "arma"))
+                -- mesma conta de AtaquePrincipal.lfm (rolarAtaque): Out entra, e arco
+                -- divide so os pontos gastos e continua somando a DEX. As duas telas
+                -- da ficha discordavam entre si e esta era a que desobedecia o livro.
+                local dex = (tonumber(root.destrezaBase) or 0) + (tonumber(root.destrezaMod) or 0) + (tonumber(root.destrezaOut) or 0)
+                if tp == "desarmado" then
+                    return v + (tonumber(root.agilidadeBase) or 0) + (tonumber(root.agilidadeMod) or 0) + (tonumber(root.agilidadeOut) or 0)
+                elseif tp == "arco" then
+                    return math.floor(pts / 2) + extras + dex
+                end
+                return v + dex
             end
 
             function daemonRecalculaAtaques(root)
@@ -3406,8 +4042,14 @@
 
                     local atual = tonumber(node.aprNivel) or 1
                     local novo = atual + delta
-                    if novo < 1 then
-                        showMessage("\"" .. e.n .. "\" já está no nível 1. Para remover, use o X.")
+                    local piso = math.max(1, tonumber(node.aprNivelBase) or 1)
+                    if novo < piso then
+                        if piso > 1 then
+                            showMessage("\"" .. e.n .. "\" veio do kit no nível " .. tostring(piso) ..
+                                ". Não dá para descer abaixo disso sem tirar o kit.")
+                        else
+                            showMessage("\"" .. e.n .. "\" já está no nível 1. Para remover, use o X.")
+                        end
                         return
                     end
                     if novo > #e.ti then
@@ -3422,7 +4064,7 @@
                     local function aplica()
                         node.aprNivel = novo
                         node.descricao = descricaoDe(e, novo)
-                        node.custo = custoNovo
+                        node.custo = custoNovo - (tonumber(node.custoBase) or 0)
                         daemonAprimEfeitos(root)
                     end
 
@@ -3438,13 +4080,46 @@
                         end
                     end
 
+                    local base = tonumber(node.custoBase) or 0
                     local resumo = "\"" .. e.n .. "\": nível " .. tostring(atual) .. " → " .. tostring(novo) ..
-                        "  (custo " .. tostring(custoAtual) .. " → " .. tostring(custoNovo) .. ")"
+                        "  (custo " .. tostring(custoAtual - base) .. " → " .. tostring(custoNovo - base) .. ")"
+                    if base > 0 then resumo = resumo .. "\n" .. tostring(base) .. " já vem pago no kit." end
                     if aviso == nil then
                         aplica()
                     else
                         Dialogs.confirmYesNo(resumo .. "\n" .. aviso .. "\n\nMudar mesmo assim?",
                             function (ok) if ok then aplica() end end)
+                    end
+                end
+
+                -- Liga ao catalogo uma linha que nao veio dele (as que o kit cria). O nivel vem do
+                -- numero no fim do nome ("Poderes Magicos 2"), e custoBase guarda o que o kit JA pagou
+                -- dentro do preco dele. Sem isso a linha nao ganha os botoes ▲/▼ e, se o jogador
+                -- digitasse o custo do livro, pagava de novo um nivel que o kit ja tinha comprado.
+                function daemonAprimLigaCatalogo(nd)
+                    if nd == nil or tonumber(nd.aprIdx) ~= nil then return end
+                    if not carregaAprim() then return end
+                    local nome = tostring(nd.nome or "")
+                    if nome == "" then return end
+                    local nivel = tonumber(string.match(nome, "(%d+)%s*$")) or 1
+                    local alvo = daemonNormaliza((string.gsub(nome, "%s+%d+%s*$", "")))
+                    for i = 1, #daemonAprimDados do
+                        local e = daemonAprimDados[i]
+                        if daemonNormaliza(e.n) == alvo then
+                            if nivel > #e.ti then nivel = #e.ti end
+                            if nivel < 1 then nivel = 1 end
+                            -- aprIdx PRIMEIRO: escrever aprNivel dispara o dataLink da linha, que
+                            -- chama esta funcao de novo. Com o aprIdx ja gravado ela sai na guarda
+                            -- da primeira linha, em vez de recursar.
+                            nd.aprIdx = i
+                            nd.aprChave = alvo
+                            nd.aprNivelBase = nivel
+                            nd.custoBase = e.ti[nivel][1]
+                            nd.aprMax = #e.ti
+                            nd.aprNivel = nivel
+                            nd.descricao = descricaoDe(e, nivel)
+                            return
+                        end
                     end
                 end
 
@@ -3703,6 +4378,8 @@
             nd.nome = nome
             nd.periciaArma = atk
             nd.periciaDefesa = def
+            nd.kitAtk = atk
+            nd.kitDef = def
             nd.dano = DANO[nome] or ""
         end
 
@@ -3716,6 +4393,7 @@
             nd.agilidade = _kitAtr(r,"agilidade"); nd.inteligencia = _kitAtr(r,"inteligencia"); nd.vontade = _kitAtr(r,"vontade")
             nd.percepcao = _kitAtr(r,"percepcao"); nd.carisma = _kitAtr(r,"carisma")
             nd.gasto = valor
+            nd.kitGasto = valor
         end
 
         local DESC = {
@@ -3846,8 +4524,11 @@ Pontos de Fé: 3 + 1 por nível. Pontos Heróicos: 3 por nível (kit do livro).]
             if nd == nil then return end
             nd.kit = sel
             nd.nome = nome
-            nd.custo = 0
+            nd.custo = 0          -- o preco deste nivel ja esta dentro do preco do kit (ptsKitAprim)
             nd.descricao = DESC[_apBase(nome)] or ""
+            -- liga ao catalogo: destrava os botoes ▲/▼ e grava o custoBase, para subir de
+            -- nivel cobrar so a diferenca em vez do valor cheio do livro.
+            pcall(daemonAprimLigaCatalogo, nd)
         end
 
         -- catalogo de aprimoramentos: adiciona sem duplicar (compara o nome sem o nivel e sem
@@ -3919,6 +4600,15 @@ Pontos de Fé: 3 + 1 por nível. Pontos Heróicos: 3 por nível (kit do livro).]
             nd.gasto = valor
         end
 
+        -- refaz o total gasto da lista. O _kitLimpar apaga linhas direto pelo NDB, e o
+        -- dataLink que soma os custos so dispara quando um custo MUDA, nunca quando a linha some.
+        function daemonRecontaAprim(r)
+            local nodes = NDB.getChildNodes(r.aprimoramentos)
+            local pts = 0
+            for i=1, #nodes do pts = pts + (tonumber(nodes[i].custo) or 0) end
+            if (tonumber(r.ptsAprimoramentos) or -1) ~= pts then r.ptsAprimoramentos = pts end
+        end
+
         local function _kitLimpar(r)
             _kitLimpaLista(r.pericias)
             _kitLimpaLista(r.periciasArmas)
@@ -3985,7 +4675,27 @@ Pontos de Fé: 3 + 1 por nível. Pontos Heróicos: 3 por nível (kit do livro).]
             local r = NDB.getRoot(sheet)
             local sel = r.kitSel
             if sel == nil or sel == "none" then
-                showMessage("Selecione um kit primeiro.")
+                -- "-" com um kit aplicado REMOVE o kit. Antes so mostrava a mensagem e nada
+                -- acontecia: o ptsKitPericia / ptsKitAprim ficavam cobrando para sempre, porque
+                -- eles so sao zerados ao TROCAR por outro kit.
+                if r.kitAplicado == nil or r.kitAplicado == "" then
+                    showMessage("Selecione um kit primeiro.")
+                    return
+                end
+                local nomeKit = tostring(r.kitAplicado)
+                Dialogs.confirmYesNo("Remover o kit \"" .. nomeKit .. "\"?\n\n" ..
+                    "As pericias, armas e aprimoramentos que vieram com ele serao apagados " ..
+                    "e os pontos devolvidos.",
+                    function (okRem)
+                        if not okRem then return end
+                        _kitLimpar(r)
+                        r.kitAplicado = nil
+                        r.kitAplicadoTxt = ""
+                        daemonRecontaAprim(r)
+                        daemonRecalculaAtaques(r)
+                        daemonAprimEfeitos(r)
+                        showMessage("Kit \"" .. nomeKit .. "\" removido.")
+                    end)
                 return
             end
             if r.kitAplicado == sel then
@@ -4317,33 +5027,140 @@ Pontos de Fé: 3 + 1 por nível. Pontos Heróicos: 3 por nível (kit do livro).]
 
 
         local RACAS = {
-            ["humano"] = { nome="Humano", custo=0, atr={},
+            ["humano"] = { idade_base=16, idade_dados=1, nome="Humano", custo=0, atr={},
                 idioma="Idioma Comum", idioma_valor=30,
                 info="Idioma Comum 30%. +5 pontos de pericia no 1o nivel e a cada novo nivel." },
-            ["anao"] = { nome="Anao", custo=1, atr={constituicao=2, forca=1, agilidade=-1, carisma=-2},
+            ["anao"] = { idade_base=21, idade_dados=2, nome="Anao", custo=1, atr={constituicao=2, forca=1, agilidade=-1, carisma=-2},
                 idioma="Idioma Anao", idioma_valor=30,
                 info="Enxerga no escuro. +10% testes com pedras/metais/cavernas/montanhas. +5% resist. veneno. +15% resist. magia. +5% ataque vs orcs/goblinoides. +5% oficios com pedra/metal. DESV: -15% ao usar item magico; nao pode Poderes Magicos." },
-            ["elfo"] = { nome="Elfo", custo=1, atr={agilidade=2, constituicao=-2, carisma=2},
+            ["elfo"] = { idade_base=16, idade_dados=3, nome="Elfo", custo=1, atr={agilidade=2, constituicao=-2, carisma=2},
                 idioma="Idioma Elfico", idioma_valor=30,
                 bonus_ataque={ valor=10, prefixos="espada,arco" },
                 info="Imune a sono e magias similares. Enxerga 2x na penumbra (cores/detalhes). +10% ataque com Arco e Espada Longa." },
-            ["gnomo"] = { nome="Gnomo", custo=2, atr={constituicao=2, forca=-2},
+            ["gnomo"] = { idade_base=25, idade_dados=2, nome="Gnomo", custo=2, atr={constituicao=2, forca=-2},
                 idioma="Idioma Gnomo", idioma_valor=30,
                 bonus_pericias={{"Alquimia",10}},
                 info="Enxerga 2x na penumbra. +10% resist. ilusoes. +5% ataque vs orcs/goblinoides/kobolds. +10% Alquimia. Ilusionista gasta -1 PM em magias de Luz. DESV: so usa equipamentos de criaturas pequenas." },
-            ["meioelfo"] = { nome="Meio-Elfo", custo=1, atr={agilidade=1, constituicao=-1},
+            ["meioelfo"] = { idade_base=16, idade_dados=2, nome="Meio-Elfo", custo=1, atr={agilidade=1, constituicao=-1},
                 idioma="Idioma Elfico ou Comum", idioma_valor=30,
                 info="Escolha Idioma Elfico ou Comum (30%). Enxerga 2x na penumbra (cores/detalhes)." },
-            ["halfling"] = { nome="Halfling", custo=1, atr={agilidade=3, destreza=3, forca=-4, constituicao=-2},
+            ["halfling"] = { idade_base=16, idade_dados=1, nome="Halfling", custo=1, atr={agilidade=3, destreza=3, forca=-4, constituicao=-2},
                 idioma="Idioma Halfling", idioma_valor=30,
                 bonus_pericias={{"Furtividade",10}, {"Esportes (Escalada)",10}, {"Arremesso",5}},
                 info="Idioma Halfling 30%. +10% Furtividade e Esportes (Escalada). +5% Arremesso (e ataque com armas de arremesso). DESV: so usa equipamentos de criaturas pequenas." },
         }
 
+        -- Idade Inicial por raca (Daemon Medieval, cap. 4 - Racas):
+        -- humano/halfling 16+1d6, meio-elfo 16+2d6, elfo 16+3d6, anao 21+2d6, gnomo 25+2d6.
+        -- Rola no chat da mesa, como o dinheiro inicial, para a rolagem ficar a vista de todos.
+        -- Fora de mesa (previa/solo) nao existe chat: cai no sorteio local.
+        local function _idadeSorteioLocal(base, nd)
+            -- ninguem chama math.randomseed no projeto nem no SDK, e o Lua 5.1 sem semente
+            -- devolve SEMPRE a mesma sequencia. Semeia uma vez e descarta os primeiros valores.
+            if not daemonSeedFeita then
+                math.randomseed(os.time() + math.floor(os.clock() * 1000))
+                math.random(); math.random(); math.random()
+                daemonSeedFeita = true
+            end
+            local soma = 0
+            for i = 1, nd do soma = soma + math.random(1, 6) end
+            return base + soma
+        end
+
+        -- qual raca vale para a idade: a aplicada, senao a escolhida no combo, senao Humano (o padrao)
+        function daemonRacaParaIdade(r)
+            local chave = r.racaAplicada
+            if chave == nil or RACAS[chave] == nil then chave = r.racaSel end
+            if chave == nil or RACAS[chave] == nil then chave = "humano" end
+            return RACAS[chave]
+        end
+
+        -- rola e grava. A marca vale desde o clique, nao espera o dado voltar (evita duplo clique).
+        function daemonRolaIdadeAgora(r, raca)
+            local base = raca.idade_base or 16
+            local nd = raca.idade_dados or 1
+            local expr = tostring(nd) .. "d6"
+            r.idadeRolada = true
+            local mesa = nil
+            pcall(function () mesa = rrpg.getMesaDe(r) end)
+            if mesa == nil or mesa.activeChat == nil then
+                r.idade = _idadeSorteioLocal(base, nd)
+                return
+            end
+            mesa.activeChat:rolarDados(expr,
+                "Idade inicial - " .. (raca.nome or "?") .. " (" .. tostring(base) .. "+" .. expr .. ")",
+                function (rolado)
+                    r.idade = base + (tonumber(rolado.resultado) or 0)
+                end)
+        end
+
+        -- Botao do dado ao lado do campo IDADE. Sem raca aplicada usa Humano, que e o padrao.
+        -- O JOGADOR rola uma vez so (marca idadeRolada). O MESTRE rola sempre que quiser.
+        function daemonRolaIdade(node)
+            local r = NDB.getRoot(node)
+            local raca = daemonRacaParaIdade(r)
+            local base = raca.idade_base or 16
+            local nd = raca.idade_dados or 1
+            local conta = (raca.nome or "?") .. ": " .. tostring(base) .. "+" .. tostring(nd) .. "d6"
+
+            if r.idadeRolada == true and not daemonEhMestre(node) then
+                showMessage("A idade inicial ja foi rolada (" .. tostring(tonumber(r.idade) or 0) ..
+                    " anos). Para o jogador a rolagem e uma vez so.\n\n" ..
+                    "So o Mestre pode rolar de novo.")
+                return
+            end
+
+            local atual = tonumber(r.idade) or 0
+            if atual == 0 then
+                daemonRolaIdadeAgora(r, raca)
+                return
+            end
+            local aviso = "Rolar " .. conta .. " e trocar a idade atual (" .. tostring(atual) .. " anos)?"
+            if r.idadeRolada == true then aviso = aviso .. "\n\nJa foi rolada antes: voce esta refazendo como Mestre." end
+            Dialogs.confirmYesNo(aviso, function (okId)
+                if okId then daemonRolaIdadeAgora(r, raca) end
+            end)
+        end
+
         local function aplicarRaca()
             local r = NDB.getRoot(sheet)
             local sel = r.racaSel
-            if sel == nil or sel == "none" or sel == "" then showMessage("Selecione uma raca primeiro."); return end
+            if sel == nil or sel == "none" or sel == "" then
+                -- mesma historia do kit: sem isto o racaCusto nunca voltava a zero.
+                if r.racaAplicada == nil or r.racaAplicada == "" then
+                    showMessage("Selecione uma raca primeiro.")
+                    return
+                end
+                local velha = RACAS[r.racaAplicada]
+                local nomeRaca = (velha ~= nil) and velha.nome or tostring(r.racaAplicada)
+                Dialogs.confirmYesNo("Remover a raca \"" .. nomeRaca .. "\"?\n\n" ..
+                    "Os bonus de atributo, as pericias e as armas raciais serao desfeitos " ..
+                    "e o ponto de aprimoramento devolvido.",
+                    function (okRem)
+                        if not okRem then return end
+                        _racaLimpar(r)
+                        if velha ~= nil and velha.atr ~= nil then
+                            local lst = {"constituicao","forca","destreza","agilidade","inteligencia","vontade","carisma","percepcao"}
+                            for i=1,#lst do
+                                local n = lst[i]
+                                local v = velha.atr[n]
+                                if v ~= nil then r[n.."Mod"] = (tonumber(r[n.."Mod"]) or 0) - v end
+                            end
+                        end
+                        r.racaBonusArmaValor = 0
+                        r.racaBonusArmaPrefixos = ""
+                        -- so limpa a anotacao se ela ainda for a que a raca escreveu
+                        local an = tostring(r.anotacoes1 or "")
+                        if string.sub(an, 1, string.len(nomeRaca)) == nomeRaca then r.anotacoes1 = "" end
+                        r.raca = ""
+                        r.racaCusto = 0
+                        r.racaAplicada = nil
+                        r.idadeRolada = nil   -- destranca o dado da idade para a proxima raca
+                        daemonRecalculaAtaques(r)
+                        showMessage("Raca \"" .. nomeRaca .. "\" removida.")
+                    end)
+                return
+            end
             local nova = RACAS[sel]
             if nova == nil then showMessage("Raca nao encontrada."); return end
             if r.racaAplicada == sel then showMessage("Essa raca ja esta aplicada."); return end
@@ -4383,11 +5200,27 @@ Pontos de Fé: 3 + 1 por nível. Pontos Heróicos: 3 por nível (kit do livro).]
             -- vantagens/desvantagens vao para a aba Historia/Anotacoes (1o quadro)
             r.anotacoes1 = (nova.nome or "") .. " - Vantagens / Desvantagens\n" .. (nova.info or "")
 
+            -- Idade Inicial da raca (Daemon Medieval, cap. 4): humano e halfling 16+1d6,
+            -- meio-elfo 16+2d6, elfo 16+3d6, anao 21+2d6, gnomo 25+2d6. Vale pontos de
+            -- pericia: o teto e 10 x idade + 5 x INT, entao idade em branco zera a parcela.
+            local txtIdade = ""
+            if nova.idade_base ~= nil then
+                if r.idadeRolada == true then
+                    txtIdade = "Idade mantida em " .. tostring(tonumber(r.idade) or 0) ..
+                        " anos: a rolagem e uma vez so. Use o dado ao lado do campo IDADE para refazer.\n\n"
+                else
+                    daemonRolaIdadeAgora(r, nova)
+                    txtIdade = "Idade inicial: rolando " .. tostring(nova.idade_base) .. "+" ..
+                        tostring(nova.idade_dados) .. "d6 no chat da mesa.\n\n"
+                end
+            end
+
             local custoTotal = nova.custo + (tonumber(r.ptsKitAprim) or 0)
             local paDisponivelEstimado = 5 - custoTotal
             showMessage("Raca: " .. nova.nome .. " (" .. nova.custo .. " PA)\n" ..
                 "Custo total: " .. nova.custo .. " PA (raca) + " .. (tonumber(r.ptsKitAprim) or 0) .. " PA (kit) = " .. custoTotal .. " PA\n" ..
                 "Pontos de Aprimoramento disponivel estimado: " .. paDisponivelEstimado .. " PA\n\n" ..
+                txtIdade ..
                 "Vantagens/Desvantagens anotadas na aba Historia / Anotacoes.")
         end
 
@@ -4448,8 +5281,20 @@ Pontos de Fé: 3 + 1 por nível. Pontos Heróicos: 3 por nível (kit do livro).]
     <event name="onNodeReady">
         -- auto-update desativado (evita baixar a versao oficial do GitHub e conflitar com o build local)
         -- versao exibida na aba Creditos (estatica, sem fetch remoto)
-        sheet.versionInstalled = "Versão Instalada: 2.2"
-        sheet.versionDownloaded = "Versão Disponível: 2.2"
+        sheet.versionInstalled = "Versão Instalada: 2.3"
+        sheet.versionDownloaded = "Versão Disponível: 2.3"
+        -- Todo personagem comeca no nivel 1. O dataLink de "level" (Principal.xml) ja tem
+        -- essa guarda, mas em ficha nova o campo nasce nulo e o onChange dele nao chega a
+        -- disparar, entao o nivel ficava vazio e as formulas liam 0 em vez de 1.
+        if (tonumber(sheet.level) or 0) == 0 then
+            sheet.level = 1;
+        end;
+        -- Humano e a raca padrao (custo 0 PA). Ficha nova abria com o combo de Raca VAZIO.
+        -- So preenche quando nunca foi escolhido nada: "none" (o "-") e escolha do jogador
+        -- e tem que continuar valendo, senao a remocao de raca voltaria para Humano sozinha.
+        if sheet.racaSel == nil or sheet.racaSel == "" then
+            sheet.racaSel = "humano";
+        end;
         -- reaplica tema/cores salvos ao abrir a ficha (senao volta ao padrao do XML)
         if aplicarCoresDaemon ~= nil then
             aplicarCoresDaemon(self, sheet);

@@ -61,7 +61,11 @@
 				alvoBase = value; sufixo = "Normal";
 			end;
 
-			local crit = math.max(math.ceil(value / 4), 5);
+			-- Sem piso: "O indice critico de um Personagem e o valor da Pericia com arma
+			-- em ataque dividido por 4, arredondado para cima" (Medieval cap. 10 / SD 3.0
+			-- p.66). Procurado nos tres livros: nao existe minimo de 5. O piso antigo dava
+			-- 5% de critico a quem tem pericia 8, igualando aprendiz e treinado.
+			local crit = math.ceil(value / 4);
 			local rollText = nome .. " " .. sufixo .. condSuf;
 
 			local resOn = sheet.periciaResistido;
@@ -88,11 +92,15 @@
 			mesa.activeChat:rolarDados("1d100", rt,
 				function (rolado)
 					local r = rolado.resultado;
-					if r <= crit then
-						mesa.activeChat:enviarMensagem("SUCESSO CRITICO =D");
-					elseif r >= 95 then
+					-- 95 ou mais vem ANTES do critico: "qualquer resultado acima de 95% sera
+					-- SEMPRE uma falha" (Medieval cap. 7). Quando a pericia e alta o indice
+					-- critico passa de 95 (pericia 380 ja da critico 95) e o ramo do critico
+					-- engolia a falha: um 95 saia como SUCESSO CRITICO.
+					if r >= 95 then
 						mesa.activeChat:enviarMensagem("FALHA CRITICA =(");
 						daemonFalhaCritica(mesa, "teste");
+					elseif r <= crit then
+						mesa.activeChat:enviarMensagem("SUCESSO CRITICO =D");
 					elseif r <= alvo then
 						mesa.activeChat:enviarMensagem("SUCESSO =)");
 					else

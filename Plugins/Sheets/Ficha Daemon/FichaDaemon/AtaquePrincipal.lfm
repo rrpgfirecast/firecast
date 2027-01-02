@@ -9,7 +9,9 @@
 			Dialogs.confirmYesNo("Deseja realmente apagar esse ataque?",
 								 function (confirmado)
 									if confirmado then
+										local raizAtq = NDB.getRoot(self.sheet)
 										NDB.deleteNode(self.sheet);
+										pcall(function () daemonAgendaRecalc(raizAtq, "armas") end)
 									end;
 								 end);
 		end;
@@ -17,30 +19,7 @@
 		-- magia ativada nesta arma (botao A no Grimorio): devolve {adj=, dano=} ou nil.
 		-- O dano e lido da propria magia na hora, entao acompanha o Nivel do personagem.
 		-- Se a magia foi apagada, o buff e desfeito sozinho.
-		-- a arma precisa estar no Inventario (bolsa): ter a pericia nao basta. Compara o nome sem acento/maiuscula.
-		function daemonArmaNaBolsa(root, nome)
-			local function norm(t)
-				t = string.lower(tostring(t or ""))
-				for de, para in pairs({["á"]="a",["à"]="a",["â"]="a",["ã"]="a",["é"]="e",["ê"]="e",["í"]="i",["ó"]="o",["ô"]="o",["õ"]="o",["ú"]="u",["ç"]="c"}) do
-					t = string.gsub(t, de, para)
-				end
-				return (string.gsub(t, "^%s*(.-)%s*$", "%1"))
-			end
-			local alvo = norm(nome)
-			if alvo == "" then return false end
-			local achou = false
-			pcall(function ()
-				for _, it in ipairs(NDB.getChildNodes(root.equipamento.bag)) do
-					local n = norm(it.nome)
-					local q = tonumber(it.quantidade)
-					if n ~= "" and (q == nil or q > 0) and (string.find(n, alvo, 1, true) ~= nil or string.find(alvo, n, 1, true) ~= nil) then
-						achou = true
-						break
-					end
-				end
-			end)
-			return achou
-		end
+		-- daemonArmaNaBolsa mora no Main.lfm: a iniciativa tambem precisa dela.
 
 		local function buffDaArma()
 			local mg = sheet.buffMagia or "";
@@ -87,7 +66,7 @@
 		end;
 
 		-- anota o dano na fila da ficha: o Mestre (Escudo, aba Combate) le e desconta do PV do monstro
-		local function enfileira(root, alvo, nomeArma, critico, total)
+		local function enfileira(root, alvo, nomeArma, critico, total, bforca)
 			pcall(function ()
 				local lista = root.combFila;
 				if lista == nil then lista = NDB.createChildNode(root, "combFila"); end;
@@ -98,6 +77,8 @@
 				nd.arma = nomeArma;
 				nd.dano = total;
 				nd.critico = critico and "1" or "0";
+				-- bonus de FR que entrou nesta rolagem: a armadura do alvo nao para essa parte
+				nd.bforca = math.floor(tonumber(bforca) or 0);
 				nd.quem = tostring(root.nome or "");
 			end);
 		end;
@@ -108,17 +89,23 @@
 			local dano = sheet.dano or "";
 			local buff = buffDaArma();
 
-			-- o dano do buff soma ao da arma (e dobra no critico, como o resto dos dados)
+			-- Medieval cap. 10: "bonus magicos ou de Forca NAO sao somados duas vezes".
+			-- So o dano da ARMA dobra no critico ("o dano e rolado duas vezes"). O dano
+			-- do buff de magia e o +floor(nivel/2) da Especializacao em Arma sao bonus:
+			-- entram UMA vez so, e por isso ficam separados em "umaVez".
+			local umaVez = "";
 			if (buff ~= nil) and (buff.dano ~= "") then
 				if dano == "" then
+					-- arma sem dano proprio: o buff e o unico dado em jogo, entao faz as
+					-- vezes do dano da arma -- senao um critico nao somaria nada.
 					dano = buff.dano;
 				else
-					dano = dano .. " + " .. buff.dano;
+					umaVez = umaVez .. " + " .. buff.dano;
 				end;
 			end;
 			if dano == "" then return; end;
 			local aprDano = tonumber(sheet.aprDano) or 0;
-			if aprDano ~= 0 then dano = dano .. " + " .. aprDano; end;
+			if aprDano ~= 0 then umaVez = umaVez .. " + " .. aprDano; end;
 
 			local rotulo = nome;
 			if (buff ~= nil) and (buff.adj ~= "") then
@@ -127,10 +114,13 @@
 
 			local expr, lbl;
 			if critico then
-				expr = dano .. " + " .. dano .. " + " .. (bforca * 2);
+				-- Medieval cap. 10, Acerto Critico: "o dano e rolado duas vezes e somado.
+				-- Note que bonus magicos ou de Forca NAO sao somados duas vezes!". O exemplo
+				-- do livro (machado 1d10, FR +2) fecha em 2d10+2, com o +2 uma vez so.
+				expr = dano .. " + " .. dano .. " + " .. bforca .. umaVez;
 				lbl = "Dano CRITICO - " .. rotulo;
 			else
-				expr = dano .. " + " .. bforca;
+				expr = dano .. " + " .. bforca .. umaVez;
 				lbl = "Dano - " .. rotulo;
 			end;
 
@@ -140,7 +130,7 @@
 					if alvo ~= nil then
 						mesa.activeChat:rolarDados(rd, lbl .. " contra " .. alvo.nome,
 							function (rolado)
-								enfileira(root, alvo, nome, critico, tonumber(rolado.resultado) or 0);
+								enfileira(root, alvo, nome, critico, tonumber(rolado.resultado) or 0, bforca);
 							end);
 					else
 						mesa.activeChat:rolarDados(rd, lbl);
@@ -152,7 +142,14 @@
 			mesa.activeChat:rolarDados("1d100", rollText,
 				function (rolado)
 					local r = rolado.resultado;
-					if r <= rollCrit then
+					-- 95 ou mais vem ANTES do critico: "qualquer resultado acima de 95% sera
+					-- SEMPRE uma falha" (Medieval cap. 7). Quando a pericia e alta o indice
+					-- critico passa de 95 (pericia 380 ja da critico 95) e o ramo do critico
+					-- engolia a falha: um 95 saia como SUCESSO CRITICO.
+					if r >= 95 then
+						mesa.activeChat:enviarMensagem("FALHA CRITICA =(");
+							daemonFalhaCritica(mesa, "ataque");
+					elseif r <= rollCrit then
 						mesa.activeChat:enviarMensagem("SUCESSO CRITICO =D");
 						-- efeito de acerto decisivo da magia ativa na arma (ex.: Ataque Vorpal, rolagem menor que 05)
 						local bfc = buffDaArma();
@@ -160,9 +157,6 @@
 							mesa.activeChat:enviarMensagem(bfc.crit);
 						end;
 						rolarDano(mesa, nome, true);
-					elseif r >= 95 then
-						mesa.activeChat:enviarMensagem("FALHA CRITICA =(");
-							daemonFalhaCritica(mesa, "ataque");
 					elseif r <= rollTarget then
 						mesa.activeChat:enviarMensagem("SUCESSO =)");
 						rolarDano(mesa, nome, false);
@@ -219,22 +213,41 @@
 					end;
 				end;
 			end;
-			value = value + bonusRacial + (tonumber(sheet.bonus) or 0) + (tonumber(sheet.aprBonus) or 0);
+			-- O "custo em dobro" do arco incide SO sobre os pontos de pericia gastos:
+			-- "Cada dois pontos de Pericia gastos valem apenas o adicional de 1% no valor
+			-- de Ataque" (Medieval, Ataques a Distancia). Bonus racial, bonus manual e
+			-- bonus de aprimoramento nao sao pontos gastos e entram inteiros. Somando
+			-- tudo antes de dividir, o elfo recebia +5% com arco onde o livro promete
+			-- +10%, e Foco em Arma nivel 3 virava +7% em vez de +15%.
+			local extras = bonusRacial + (tonumber(sheet.bonus) or 0) + (tonumber(sheet.aprBonus) or 0);
 
-			-- tipo de ataque: arma (+DEX), desarmado (+AGI), arco (metade da pericia, sem atributo)
+			-- tipo de ataque: arma (+DEX), desarmado (+AGI), arco (metade dos pontos + DEX)
 			local tipoAtk = string.lower(tostring(sheet.tipoAtaque or "arma"));
 			if tipoAtk ~= "desarmado" and not daemonArmaNaBolsa(root, sheet.nome) then
 				showMessage("Você não tem \"" .. tostring(sheet.nome or "esta arma") .. "\" no Inventário. Ter a perícia não basta: compre no Mercado ou coloque a arma na bolsa para atacar com ela.");
 				return;
 			end;
-			local destreza = (tonumber(root.destrezaBase) or 0) + (tonumber(root.destrezaMod) or 0);
-			local agilidade = (tonumber(root.agilidadeBase) or 0) + (tonumber(root.agilidadeMod) or 0);
+			-- so ataca com a arma que esta na mao: e o losango que diz qual e
+			if tipoAtk ~= "desarmado" and tostring(sheet.emPunho or "") ~= "1" then
+				showMessage("Você não está empunhando \"" .. tostring(sheet.nome or "esta arma") .. "\".\n\nClique no círculo ao lado do nome dela para pôr a arma na mão. É ele que diz qual arma você usa e qual penalidade de iniciativa conta.");
+				return;
+			end;
+			-- Out entra aqui: e onde mora a penalidade de DEX/AGI da armadura
+			-- ("esta coluna indica as penalidades alocadas a AGI/DEX", Medieval cap. 8),
+			-- o Ponto Heroico de atributo e o efeito de magia. Iniciativa, PV e
+			-- movimentacao ja somavam Out; o ataque era o unico fora do padrao.
+			local destreza = (tonumber(root.destrezaBase) or 0) + (tonumber(root.destrezaMod) or 0) + (tonumber(root.destrezaOut) or 0);
+			local agilidade = (tonumber(root.agilidadeBase) or 0) + (tonumber(root.agilidadeMod) or 0) + (tonumber(root.agilidadeOut) or 0);
 			if tipoAtk == "desarmado" then
-				value = value + agilidade;
+				value = value + extras + agilidade;
 			elseif tipoAtk == "arco" then
-				value = math.floor(value / 2);
+				-- Arma Branca de Longo Alcance e (DEX/0): a DEX e o valor inicial, como em
+				-- toda arma. O "custo em dobro" do livro e na COMPRA ("para ter 1% no Ataque
+				-- ... deve gastar 2 pontos de Pericia"), nao um redutor no teste. Dividir o
+				-- total E tirar a DEX punia duas vezes. PericiaArmaItem.lfm:64 ja fazia assim.
+				value = math.floor(value / 2) + extras + destreza;
 			else
-				value = value + destreza;
+				value = value + extras + destreza;
 			end;
 
 			local valorAntesAmb = value;
@@ -259,7 +272,11 @@
 			end;
 
 			if tostring(root.combOculto or "") == "1" and sufixo == "Facil" then sufixo = "(oculto)"; end;
-			local crit = math.max(math.ceil(value / 4), 5);
+			-- Sem piso: "O indice critico de um Personagem e o valor da Pericia com arma
+			-- em ataque dividido por 4, arredondado para cima" (Medieval cap. 10 / SD 3.0
+			-- p.66). Procurado nos tres livros: nao existe minimo de 5. O piso antigo dava
+			-- 5% de critico a quem tem pericia 8, igualando aprendiz e treinado.
+			local crit = math.ceil(value / 4);
 			-- magia ativada na arma: "Ataque com Espada congelada ..." em vez de "Ataque - Espada ..."
 			local buffAt = buffDaArma();
 			local prefixo = "Ataque - ";
@@ -269,11 +286,12 @@
 				nomeAt = nome .. " " .. buffAt.adj;
 			end;
 			local detalhe = "pericia " .. (tonumber(sheet.periciaArma) or 0);
+			-- a metade do arco fecha AQUI, antes dos bonus, porque e so nela que incide
+			if tipoAtk == "arco" then detalhe = "(" .. detalhe .. ") / 2"; end;
 			if bonusRacial > 0 then detalhe = detalhe .. " + " .. bonusRacial .. " racial"; end;
 			if (tonumber(sheet.bonus) or 0) ~= 0 then detalhe = detalhe .. " + " .. (tonumber(sheet.bonus) or 0) .. " bonus"; end;
 			if (tonumber(sheet.aprBonus) or 0) ~= 0 then detalhe = detalhe .. " + " .. (tonumber(sheet.aprBonus) or 0) .. " aprim."; end;
 			if tipoAtk == "desarmado" then detalhe = detalhe .. " + " .. agilidade .. " AGI";
-			elseif tipoAtk == "arco" then detalhe = "(" .. detalhe .. ") / 2";
 			else detalhe = detalhe .. " + " .. destreza .. " DEX"; end;
 			if valorAntesAmb ~= value then detalhe = detalhe .. " | ambiente " .. (value - valorAntesAmb > 0 and "+" or "") .. (value - valorAntesAmb); end;
 			local rollText = prefixo .. nomeAt .. " (" .. detalhe .. ") " .. sufixo .. condSuf;
@@ -332,24 +350,28 @@
 		]]>
 	</script>
 
-	<button align="left" width="35" fontColor="#E8E3D4" onClick="escolheEAtaca();" hint="Rolar ataque. Em combate, pergunta quem você ataca">
+	<button align="left" width="35" fontColor="#E8E3D4" onClick="escolheEAtaca();" hint="Rolar ataque com esta arma. Ela precisa estar em punho: clique no círculo ao lado do nome. Em combate, pergunta quem você ataca">
 		<image align="client" height="20" width="20" style="autoFit" src="images/ic_dadod20.png"/>
 	</button>
-	<layout align="right" width="368">
+	<button name="btnPunho" align="left" width="22" text="○" fontStyle="bold" fontColor="#6E7686" margins="{left=1}"
+			onClick="daemonArmaPunho(NDB.getRoot(sheet), sheet.nome);"
+			hint="Arma em punho. A penalidade da coluna INI desconta da sua iniciativa enquanto esta arma estiver empunhada. So da para atacar com a arma que estiver em punho. A segunda arma exige o aprimoramento Ambidestria, e ai vale a pior das duas penalidades, nao a soma. A arma precisa estar no Inventario. Clique de novo para guardar. Pelo livro, lutar com duas armas exige a Manobra de Combate Luta com Duas Armas, as duas de uma mao so e uma menor que a outra (Ambidestria dispensa a diferenca de tamanho); cada arma faz o proprio teste de ataque e a mao inabil sofre Mao Oposta."/>
+	<layout align="right" width="396">
 		<rectangle align="left" width="50" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
 			<edit align="client" class="transparente" field="periciaArma" type="number" vertTextAlign="center" horzTextAlign="center"/>
 		</rectangle>
 		<rectangle align="left" width="60" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}"><comboBox class="transparente" align="client" field="tipoAtaque" items="{'Dex','Agi','Dis'}" values="{'arma','desarmado','arco'}" fontColor="#E8E3D4"/></rectangle>
-		<rectangle align="left" width="45" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}"><edit align="client" class="transparente" field="bonus" type="number" vertTextAlign="center" horzTextAlign="center"/></rectangle>
+		<rectangle align="left" width="45" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}"><edit align="client" class="transparente" field="bonus" type="number" vertTextAlign="center" horzTextAlign="center" hint="Modificador somado ao ataque. Ao comprar a arma no Mercado ele já nasce com a penalidade dela; some aqui os bônus mágicos."/></rectangle>
 		<rectangle align="left" width="55" color="#171C27" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
 			<label align="client" field="periciaArmaTotal" fontColor="#F0EBDD" horzTextAlign="center" vertTextAlign="center"/>
 		</rectangle>
 		<rectangle align="left" width="50" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
 			<edit align="client" class="transparente" field="periciaDefesa" type="number" vertTextAlign="center" horzTextAlign="center"/>
 		</rectangle>
-		<rectangle align="left" width="80" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
+		<rectangle align="left" width="72" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
 			<edit align="client" class="transparente" field="dano" vertTextAlign="center" horzTextAlign="leading" margins="{left=4,right=4}"/>
 		</rectangle>
+		<rectangle align="left" width="36" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}"><edit align="client" class="transparente" field="penIni" type="number" vertTextAlign="center" horzTextAlign="center" hint="Penalidade de Iniciativa da arma (cap. 8). So conta quando a arma esta em punho. Arma magica devolve o encantamento: uma espada -5 magica +2 fica -3, entao digite -3 aqui."/></rectangle>
 		<button align="left" width="28" text="X" onClick="askForDelete();" fontColor="#E6140F" fontStyle="bold" hint="Excluir"/>
 	</layout>
 	<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3,left=2,right=2}">
@@ -364,7 +386,7 @@
 					end)
 			</event>
 		</button>
-		<label name="lblBuff" align="right" width="200" text="" fontSize="10" fontColor="#D8B35A" fontStyle="bold"
+		<label name="lblBuff" align="right" width="130" text="" fontSize="10" fontColor="#D8B35A" fontStyle="bold"
 			   horzTextAlign="trailing" vertTextAlign="center" margins="{right=4}" visible="false"
 			   hint="Magia ativada nesta arma (botão A no Grimório). O ataque sai com este efeito e soma o dano da magia."/>
 		<edit align="client" class="transparente" field="nome" vertTextAlign="center" horzTextAlign="leading" margins="{left=4,right=4}"/>
@@ -380,7 +402,13 @@
 			else
 				local adj = sheet.buffAdj or ""
 				local orig = sheet.buffOrigem or ""
-				self.lblBuff.text = ((adj ~= "") and adj or mg) .. (((sheet.buffRest or "") ~= "") and ("  ·  " .. sheet.buffRest .. " rod.") or "")
+				local t = ((adj ~= "") and adj or mg) .. (((sheet.buffRest or "") ~= "") and ("  ·  " .. sheet.buffRest .. " rod.") or "")
+				self.lblBuff.text = t
+				-- o rotulo encolhe ate o tamanho do texto: o que sobra vira campo de nome,
+				-- e o "x" de tirar o buff fica colado nele. autoSize do label nao funciona.
+				local lw = 130
+				pcall(function () lw = math.max(30, math.min(150, daemonLarguraTexto(t, 10, true) + 8)) end)
+				self.lblBuff.width = lw
 				self.lblBuff.hint = "Magia ativada: " .. mg .. ((orig ~= "") and (" (de " .. orig .. ")") or "") .. (((sheet.buffDesc or "") ~= "") and ("\n" .. sheet.buffDesc) or "")
 				self.lblBuff.visible = true
 				self.btnTiraBuff.visible = true
@@ -391,6 +419,31 @@
 		<event name="onChange">
 			if sheet==nil then return end
 			daemonAprimEfeitos(NDB.getRoot(sheet))
+		</event>
+	</dataLink>
+	<dataLink fields="{'periciaArma','periciaDefesa'}">
+		<event name="onChange">
+			if sheet==nil then return end
+			pcall(function () daemonAgendaRecalc(NDB.getRoot(sheet), "armas") end)
+		</event>
+	</dataLink>
+	<dataLink field="emPunho">
+		<event name="onChange">
+			if sheet==nil then return end
+			local on = (tostring(sheet.emPunho or "") == "1")
+			if on then
+				self.btnPunho.text = "◆"
+				self.btnPunho.fontColor = "#E2B04A"
+			else
+				self.btnPunho.text = "○"
+				self.btnPunho.fontColor = "#6E7686"
+			end
+		</event>
+	</dataLink>
+	<dataLink fields="{'penIni','nome'}">
+		<event name="onChange">
+			if sheet==nil then return end
+			pcall(function () daemonRecalcIniciativa(NDB.getRoot(sheet)) end)
 		</event>
 	</dataLink>
 	<dataLink fields="{'periciaArma','tipoAtaque','destreza','agilidade','bonus','aprBonus','nome'}">

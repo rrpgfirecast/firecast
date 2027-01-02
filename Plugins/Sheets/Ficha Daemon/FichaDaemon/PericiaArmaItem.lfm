@@ -64,7 +64,9 @@
 			if sheet.tipo == "Dist" then
 				gasto = math.floor(gasto/2)
 			end
-			sheet.totalAtk = gasto + (tonumber(sheet[atr]) or 0)
+			-- escrita em no de ficha vai para a rede: so grava quando o valor muda
+			local tAtk = gasto + (tonumber(sheet[atr]) or 0)
+			if tonumber(sheet.totalAtk) ~= tAtk then sheet.totalAtk = tAtk end
 		</event>
 	</dataLink>
 
@@ -76,7 +78,8 @@
 			if sheet.tipo == "Dist" then
 				gasto = math.floor(gasto/2)
 			end
-			sheet.totalDef = gasto + (tonumber(sheet[atr]) or 0)
+			local tDef = gasto + (tonumber(sheet[atr]) or 0)
+			if tonumber(sheet.totalDef) ~= tDef then sheet.totalDef = tDef end
 		</event>
 	</dataLink>
 
