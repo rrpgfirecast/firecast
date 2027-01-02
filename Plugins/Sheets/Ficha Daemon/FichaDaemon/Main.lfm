@@ -4372,26 +4372,11 @@
             return (tonumber(r[n.."Base"]) or 0) + (tonumber(r[n.."Mod"]) or 0)
         end
 
-        -- a arma do kit tambem entra na bolsa (o ataque exige a arma no Inventario)
-        local function _kitBolsa(r, nome)
-            if string.find(tostring(nome), "Escolha", 1, true) ~= nil then return end
-            pcall(function ()
-                local eq = r.equipamento
-                if eq == nil then eq = NDB.createChildNode(r, "equipamento") end
-                local bag = eq.bag
-                if bag == nil then bag = NDB.createChildNode(eq, "bag") end
-                for _, it in ipairs(NDB.getChildNodes(bag)) do
-                    if it.nome == nome then return end
-                end
-                local nb = NDB.createChildNode(bag, "kb" .. tostring(os.time()) .. "_" .. tostring(math.random(1000, 9999)))
-                if nb == nil then return end
-                nb.nome = nome
-                nb.quantidade = 1
-            end)
-        end
-
+        -- O Kit NAO poe a arma no Inventario. No Daemon o Kit da a PERICIA com a arma;
+        -- a arma em si sai do dinheiro inicial, comprada no Mercado. A linha de ataque
+        -- nasce aqui, mas so da para empunhar depois de comprar: daemonArmaPunho checa
+        -- daemonArmaNaBolsa e avisa "ter a pericia nao basta".
         local function _kitArma(r, sel, nome, atk, def, tipo)
-            _kitBolsa(r, nome)
             local nd = NDB.createChildNode(r.equipamentos.ataques, _kitNome())
             if nd == nil then return end
             nd.kit = sel
@@ -4632,7 +4617,25 @@ Pontos de Fé: 3 + 1 por nível. Pontos Heróicos: 3 por nível (kit do livro).]
             if (tonumber(r.ptsAprimoramentos) or -1) ~= pts then r.ptsAprimoramentos = pts end
         end
 
+        -- Fichas feitas antes de 02/01/2027 ganharam as armas do Kit dentro da bolsa.
+        -- O Mercado cria item com id "mc...", o Inventario na mao cria id automatico; so o
+        -- Kit usava "kb...". Entao da para tirar as herdadas sem encostar no que foi comprado.
+        local function _kitLimpaBolsa(r)
+            pcall(function ()
+                local bag = r.equipamento.bag
+                if bag == nil then return end
+                local nodes = NDB.getChildNodes(bag)
+                local apagar = {}
+                for i=1, #nodes do
+                    local id = tostring(NDB.getNodeName(nodes[i]) or "")
+                    if string.sub(id, 1, 2) == "kb" then apagar[#apagar+1] = nodes[i] end
+                end
+                for i=1, #apagar do NDB.deleteNode(apagar[i]) end
+            end)
+        end
+
         local function _kitLimpar(r)
+            _kitLimpaBolsa(r)
             _kitLimpaLista(r.pericias)
             _kitLimpaLista(r.periciasArmas)
             _kitLimpaLista(r.equipamentos.ataques)
