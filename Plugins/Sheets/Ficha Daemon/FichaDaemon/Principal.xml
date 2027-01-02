@@ -19,9 +19,9 @@
 		<rectangle align="right" width="50" color="#171C27" strokeColor="#3C4860" strokeSize="1"><label field="$(field)" align="client" horzTextAlign="center" fontColor="#F0EBDD"/></rectangle>
 	</template>
 	<template name="Title5b">
-		<label text="$(text)" align="left" width="140" fontColor="#C8C3B4"/>
-		<rectangle align="left" width="50" margins="{left=8}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><label field="$(gasto)" align="client" horzTextAlign="center"/></rectangle>
-		<rectangle align="left" width="50" margins="{left=8}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><label field="$(disp)" align="client" horzTextAlign="center"/></rectangle>
+		<label name="lbl$(nome)T" text="$(text)" align="left" width="140" fontColor="#C8C3B4"/>
+		<rectangle align="left" width="50" margins="{left=8}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><label name="lbl$(nome)G" field="$(gasto)" align="client" horzTextAlign="center"/></rectangle>
+		<rectangle align="left" width="50" margins="{left=8}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><label name="lbl$(nome)D" field="$(disp)" align="client" horzTextAlign="center"/></rectangle>
 	</template>
 	<template name="Barra">
 		<rectangle align="top" height="24" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=4,bottom=3}"><rectangle align="left" width="3" color="$(cor or '#D8B35A')" strokeSize="0"/><label align="client" class="rubrica" text="$(text)" horzTextAlign="leading" vertTextAlign="center" margins="{left=8}"/></rectangle>
@@ -148,7 +148,7 @@
 							<layout align="top" height="26" margins="{top=1,left=6,right=6}">
 								<label align="left" width="25" text="Kit" fontColor="#C8C3B4"/>
 								<button align="right" width="55" text="Aplicar" fontColor="#E8E3D4" onClick="aplicarKit()" hint="Aplica o kit selecionado"/>
-								<rectangle align="right" width="30" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}"><edit align="client" class="transparente" field="level" horzTextAlign="center"/></rectangle>
+								<rectangle align="right" width="30" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}"><edit name="edtLevel" align="client" class="transparente" field="level" horzTextAlign="center" readOnly="true" hint="Todo personagem começa no nível 1. O nível sobe sozinho quando o XP chega; só o Mestre pode digitar aqui."/></rectangle>
 								<label align="right" width="32" text="Nível" fontColor="#C8C3B4"/>
 								<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2,right=4}"><comboBox align="client" class="transparente" field="kitSel" fontColor="#E8E3D4" items="{'-','Alquimista','Arqueiro','Assassino','Bárbaro','Bardo','Brujas','Caçador de Recompensas','Casa de Chronos','Cavaleiro','Cavaleiro do Graal','Clérigo','Contrabandista','Druida','Druida (Medieval)','Escola de Luft','Escola de Pyros','Escola de Tenebras','Escola de Yamesh','Espião','Feiticeiro','Guarda-Costas','Guerreiro','Herbalista','Jogador','Ladrão','Ladrão de Tumbas','Mago','Magos Aquos','Magos Atlantes','Magos Corrosivos','Magos da Tempestade','Magos das Sombras','Magos do Vácuo','Magos Petros','Magos Vermelhos','Menestrel','Menestrel Sombrio','Mercador','Mercenário','Monge','Ordem de Salomão (Guerreiro)','Ordem de Salomão (Mago)','Ordem do Dragão','Ordem Mármore','Padre','Paladino','Paladinos do Graal','Ranger','Sociedade de Hassan','Templo de Ísis e Osíris'}" values="{'none','alquimista','arqueiro','assassino','barbaro','bardo','brujas','cacadorrecompensas','chronos','cavaleiro','cavaleirograal','clerigo','contrabandista','druida','druidamedieval','luft','pyros','tenebras','yamesh','espiao','feiticeiro','guardacostas','guerreiro','herbalista','jogador','ladrao','ladraotumbas','mago','magosaquos','magosatlantes','corrosivos','tempestade','sombras','vacuo','petros','magosvermelhos','menestrel','menestrelsombrio','mercador','mercenario','monge','salomaoguerreiro','salomaomago','dragao','marmore','padre','paladino','paladinograal','ranger','hassan','isisosiris'}"/></rectangle>
 							</layout>
@@ -159,7 +159,14 @@
 					<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="PESO" field="peso" width="60"/></layout>
 					<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="IDIOMAS" field="idiomas" width="60"/></layout>
 					<layout align="left" width="182">
-						<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="IDADE" field="idade" width="60"/></layout>
+						<layout align="top" height="25" margins="{top=1,left=5,right=5}">
+							<label text="IDADE" align="left" width="60" fontSize="13" fontColor="#C8C3B4" vertTextAlign="center"/>
+							<button name="btnRolaIdade" align="right" width="26" margins="{left=3,top=1,bottom=1}" hint="Rolar a Idade Inicial da raça (Daemon Medieval, cap. 4): Humano e Halfling 16+1d6, Meio-Elfo 16+2d6, Elfo 16+3d6, Anão 21+2d6, Gnomo 25+2d6. Sem raça aplicada usa Humano. Rola no chat da mesa, uma vez só — só o Mestre pode rolar de novo.">
+								<image align="client" height="18" width="18" style="autoFit" src="images/ic_dadod20.png"/>
+								<event name="onClick">daemonRolaIdade(sheet)</event>
+							</button>
+							<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=2,bottom=2}"><edit field="idade" align="client" class="transparente" fontSize="13" vertTextAlign="center" margins="{left=4,right=4}"/></rectangle>
+						</layout>
 						<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="GÊNERO" field="genero" width="60"/></layout>
 						<layout align="top" height="25" margins="{top=1,left=5,right=5}"><Title text="OUTROS" field="aparenciaOutros" width="60"/></layout>
 					</layout>
@@ -311,13 +318,15 @@
 					<Barra text="PERÍCIAS COM ARMAS (DEX)" cor="#9FB1CA"/>
 					<layout align="top" height="16" margins="{top=2,left=5,right=5}">
 						<button text="+" align="left" width="35" onClick="self.ataquesPrincipal:append();" hint="Adicionar arma"/>
-						<layout align="right" width="368">
+						<label align="left" width="23" text=""/>
+						<layout align="right" width="396">
 							<label align="left" width="50" text="GASTO" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
 							<label align="left" width="60" text="ATRIB" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
 							<label align="left" width="45" text="BONUS" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
 							<label align="left" width="55" text="TOTAL" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
 							<label align="left" width="50" text="DEF" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
-							<label align="left" width="80" text="DANO" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+							<label align="left" width="72" text="DANO" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center"/>
+							<label align="left" width="36" text="INI" fontColor="#E8E3D4" fontSize="10" horzTextAlign="center" hint="Penalidade de Iniciativa da arma (cap. 8). Desconta da iniciativa so quando a arma esta em punho."/>
 							<label align="left" width="28" text=""/>
 						</layout>
 						<label align="client" text="NOME" fontColor="#E8E3D4" fontSize="10" margins="{left=4}"/>
@@ -372,13 +381,57 @@
 								if sheet == nil then return end
 								local ped = tostring(sheet.defPedido or "")
 								if ped == "" then return end
-								local id, quem, def = string.match(ped, "^([^|]*)|([^|]*)|(.*)$")
+								local id, quem, def, rod = string.match(ped, "^([^|]*)|([^|]*)|([^|]*)|?(.*)$")
 								if id == nil then return end
 								local resp = tostring(sheet.defResposta or "")
 								if string.sub(resp, 1, #id + 1) == id .. "|" then return end
-								Dialogs.confirmYesNo(quem .. " ataca você! Você vai defender? (Defesa " .. def .. ")",
-									function (ok)
-										sheet.defResposta = id .. "|" .. (ok and "s" or "n")
+								-- 1 defesa por rodada (2 com Ataque/Defesa Multiplo); a Esquiva e separada: da para esquivar E defender na rodada
+								local rodada = tonumber(rod) or 0
+								if (tonumber(sheet.defRodada) or -1) ~= rodada then
+									sheet.defRodada = rodada
+									sheet.defUsadas = 0
+									sheet.esqUsadas = 0
+								end
+								local limite = 1
+								for _, a in ipairs(NDB.getChildNodes(sheet.aprimoramentos)) do
+									if string.find(daemonNormaliza(tostring(a.nome or "")), "multiplo", 1, true) then limite = 2 end
+								end
+								local esqVal = nil
+								for _, p in ipairs(NDB.getChildNodes(sheet.pericias)) do
+									if daemonNormaliza(tostring(p.nome or "")) == "esquiva" then esqVal = math.floor(tonumber(p.total) or 0) end
+								end
+								local usadas = math.floor(tonumber(sheet.defUsadas) or 0)
+								local esqUsadas = math.floor(tonumber(sheet.esqUsadas) or 0)
+								local itens, acoes = {}, {}
+								if usadas >= limite then
+									itens[#itens + 1] = "Defender: sem defesa sobrando nesta rodada (" .. usadas .. "/" .. limite .. ")"
+									acoes[#acoes + 1] = "x"
+								else
+									itens[#itens + 1] = "Defender (Defesa " .. def .. "%)  -  defesas na rodada: " .. usadas .. "/" .. limite
+									acoes[#acoes + 1] = "s"
+								end
+								if esqVal ~= nil and esqVal > 0 then
+									if esqUsadas >= 1 then
+										itens[#itens + 1] = "Esquivar: já esquivou nesta rodada"
+										acoes[#acoes + 1] = "x"
+									else
+										itens[#itens + 1] = "Esquivar (Esquiva " .. esqVal .. "%)  -  não gasta a defesa"
+										acoes[#acoes + 1] = "e"
+									end
+								end
+								itens[#itens + 1] = "Não reagir (sem defesa)"
+								acoes[#acoes + 1] = "n"
+								Dialogs.choose(quem .. " ataca você! Como reage?", itens,
+									function (ok, idx)
+										local a = (ok and acoes[idx]) or "n"
+										if a == "x" then a = "n" end
+										if a == "s" then sheet.defUsadas = usadas + 1
+										elseif a == "e" then sheet.esqUsadas = esqUsadas + 1 end
+										if a == "e" then
+											sheet.defResposta = id .. "|e|" .. tostring(esqVal)
+										else
+											sheet.defResposta = id .. "|" .. a
+										end
 									end)
 							</event>
 						</dataLink>
@@ -408,31 +461,63 @@
 						<label align="left" width="50" margins="{left=8}" text="Gasto" fontColor="#E8E3D4" horzTextAlign="center" fontSize="11"/>
 						<label align="left" width="50" margins="{left=8}" text="Disp." fontColor="#E8E3D4" horzTextAlign="center" fontSize="11"/>
 					</layout>
-					<layout align="top" height="25" margins="{top=4,left=5,right=5}"><Title5b text="Atributos" gasto="ptsAtributos" disp="ptsAtribDisp"/></layout>
-					<layout align="top" height="25" margins="{top=4,left=5,right=5}"><Title5b text="Perícias" gasto="ptsPericiasTotais" disp="ptsPericiaDisp"/></layout>
-					<layout align="top" height="25" margins="{top=4,left=5,right=5}"><Title5b text="Aprimoramentos" gasto="ptsAprimGasto" disp="ptsAprimDisp"/></layout>
-					<layout align="top" height="25" margins="{top=4,left=5,right=5}"><Title5b text="Poderes" gasto="ptsPoderes" disp="poderesDispVazio"/></layout>
+					<layout align="top" height="25" margins="{top=4,left=5,right=5}"><Title5b nome="Atrib" text="Atributos" gasto="ptsAtributos" disp="ptsAtribDisp"/></layout>
+					<layout align="top" height="25" margins="{top=4,left=5,right=5}"><Title5b nome="Per" text="Perícias" gasto="ptsPericiasTotais" disp="ptsPericiaDisp"/></layout>
+					<layout align="top" height="25" margins="{top=4,left=5,right=5}"><Title5b nome="Aprim" text="Aprimoramentos" gasto="ptsAprimGasto" disp="ptsAprimDisp"/></layout>
+					<layout align="top" height="25" margins="{top=4,left=5,right=5}"><Title5b nome="Pod" text="Poderes" gasto="ptsPoderes" disp="poderesDispVazio"/></layout>
 					<layout align="top" height="25" margins="{top=4,left=5,right=5}">
 						<image align="left" width="22" margins="{right=5, top=1, bottom=1}" style="autoFit" src="images/ic_iniciativa.png"/>
-							<button text="Iniciativa" align="left" width="113" hint="Rolar 1d10 + Iniciativa">
-							<event name="onClick">
-			                    local mesa = rrpg.getMesaDe(sheet);
-			                    mesa.activeChat:rolarDados("1d10+"..(tonumber(sheet.iniciativa) or 0), "Iniciativa")
-							</event>
-						</button>
+						<label name="lblIniRot" align="left" width="113" text="Iniciativa" fontColor="#C8C3B4" vertTextAlign="center" hint="1d10 + AGI + o que você somar na caixa ao lado. Quem rola a iniciativa é o Escudo do Mestre, na aba Combate."/>
 						<rectangle align="left" width="50" margins="{left=8}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><edit field="iniciativaBonus" align="client" class="transparente" horzTextAlign="center"/></rectangle>
 						<rectangle align="left" width="50" margins="{left=8}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><label field="iniciativa" align="client" horzTextAlign="center"/></rectangle>
-						<dataLink fields="{'iniciativaBonus','agilidadeBase','agilidadeMod','agilidadeOut','iniAprim'}">
+						<dataLink fields="{'iniciativaBonus','agilidadeBase','agilidadeMod','agilidadeOut','iniAprim','armaPunho'}">
 							<event name="onChange">
 								if sheet==nil then return end
-								sheet.iniciativa = ((tonumber(sheet.iniAprim) or 0) + (tonumber(sheet.iniciativaBonus) or 0) + (tonumber(sheet.agilidadeBase) or 0) + (tonumber(sheet.agilidadeMod) or 0) + (tonumber(sheet.agilidadeOut) or 0))
+								daemonRecalcIniciativa(sheet)
+							</event>
+						</dataLink>
+						<dataLink fields="{'iniPenArma','armaPunho'}">
+							<event name="onChange">
+								if sheet==nil then return end
+								local p = tonumber(sheet.iniPenArma) or 0
+								local arma = tostring(sheet.armaPunho or "")
+								if p ~= 0 and arma ~= "" then
+									self.lblIniRot.text = "Iniciativa " .. p
+									self.lblIniRot.fontColor = "#E2B04A"
+									self.lblIniRot.hint = "Você está empunhando " .. arma .. ": " .. p .. " de penalidade na iniciativa (cap. 8, Penalidade na Iniciativa). Clique no losango dourado, na lista de armas, para guardar a arma."
+								else
+									self.lblIniRot.text = "Iniciativa"
+									self.lblIniRot.fontColor = "#C8C3B4"
+									self.lblIniRot.hint = "1d10 + AGI + o que você somar na caixa ao lado. A penalidade de AGI da armadura já entra sozinha ao vestir. Para contar a penalidade da arma, empunhe-a no círculo ao lado do nome dela, na lista de cima."
+								end
 							</event>
 						</dataLink>
 					</layout>
 					<layout align="top" height="25" margins="{top=4,left=5,right=5}">
 						<image align="left" width="22" margins="{right=5, top=1, bottom=1}" style="autoFit" src="images/tinta/ic_bforca.png"/>
-						<label align="left" width="171" text="IP — Índice de Proteção" fontColor="#C8C3B4"/>
+						<label align="left" width="171" text="IP — Índice de Proteção" fontColor="#C8C3B4" hint="Entram sozinhos: a armadura de corpo e o IP natural da CON. Elmo e escudo não entram — protegem uma parte só. Bônus mágico você soma aqui na mão."/>
 						<rectangle align="left" width="50" margins="{left=8}" color="#0A0D13" strokeColor="#3C4860" strokeSize="1"><edit field="ip" align="client" class="transparente" horzTextAlign="center" type="number"/></rectangle>
+					</layout>
+					<layout align="top" height="25" margins="{top=2,left=5,right=5}">
+						<button align="left" width="80" text="Vestir..." fontColor="#E8E3D4" hint="Veste ou tira armadura, escudo e elmo que estejam na bolsa. O IP se ajusta sozinho.">
+							<event name="onClick">
+								daemonProtMenu(sheet)
+							</event>
+						</button>
+						<label name="lblProt" align="client" text="Nada vestido" fontSize="11" fontColor="#C8C3B4" vertTextAlign="center"
+							   wordWrap="false" margins="{left=6}" hint="Peças vestidas e quanto cada uma soma no IP"/>
+						<dataLink fields="{'armaduraNome','elmoNome','escudoNome','armaduraIp','elmoIp','escudoIp','constituicaoBase','constituicaoMod','constituicaoOut'}">
+							<event name="onChange">
+								if sheet==nil then return end
+								-- idempotente: tambem acerta sozinho uma ficha vestida numa regra antiga
+								if daemonIpNatAplica ~= nil then pcall(daemonIpNatAplica, sheet) end
+								if daemonProtAplica ~= nil then pcall(daemonProtAplica, sheet) end
+								if daemonProtResumo ~= nil then
+									local t = daemonProtResumo(sheet)
+									if self.lblProt.text ~= t then self.lblProt.text = t end
+								end
+							</event>
+						</dataLink>
 					</layout>
 				</rectangle>
 			</layout>
@@ -552,31 +637,82 @@
 				if sheet==nil then return end
 				sheet.ptsAtribDisp = (100 + (tonumber(sheet.level) or 0)) - (tonumber(sheet.ptsAtributos) or 0)
 		</event></dataLink>
-		<dataLink fields="{'ptsPericiasArmas','ptsPericias'}"><event name="onChange">
+		<dataLink fields="{'ptsPericiasArmas','ptsPericias','ptsKitPericia'}"><event name="onChange">
 				if sheet==nil then return end
-				sheet.ptsPericiasTotais = (tonumber(sheet.ptsPericiasArmas) or 0) + (tonumber(sheet.ptsPericias) or 0)
+				-- o kit entra no Gasto: sem ele a linha mostrava "Gasto 0 / Disp -100" junto,
+				-- porque o ptsPericiaDisp sempre contou o ptsKitPericia e esta soma nao.
+				sheet.ptsPericiasTotais = (tonumber(sheet.ptsPericiasArmas) or 0) + (tonumber(sheet.ptsPericias) or 0) + (tonumber(sheet.ptsKitPericia) or 0)
 		</event></dataLink>
 		<dataLink fields="{'idade','inteligenciaBase','inteligenciaMod','inteligenciaOut','level','ptsPericias','ptsPericiasArmas','ptsKitPericia'}"><event name="onChange">
 				if sheet==nil then return end
 				local int = (tonumber(sheet.inteligenciaBase) or 0) + (tonumber(sheet.inteligenciaMod) or 0) + (tonumber(sheet.inteligenciaOut) or 0)
 				local teto = 10 * (tonumber(sheet.idade) or 0) + 5 * int
 				if teto > 500 then teto = 500 end
-				teto = teto + 25 * (tonumber(sheet.level) or 0)
+				-- Tabela de Avanco de Nivel (Sistema Daemon 3.0 p.74 / Arkanun p.106): o
+				-- nivel 1 e "inicial", sem bonus; o +25 comeca no nivel 2 e vai a +350 no 15.
+				-- Com "25 * level" o personagem ganhava 25 pontos a mais a vida inteira.
+				teto = teto + 25 * math.max(0, (tonumber(sheet.level) or 1) - 1)
 				local gasto = (tonumber(sheet.ptsPericias) or 0) + (tonumber(sheet.ptsPericiasArmas) or 0) + (tonumber(sheet.ptsKitPericia) or 0)
 				sheet.ptsPericiaDisp = teto - gasto
+				-- quebra no hint: o teto despenca quando a IDADE esta em branco, e o kit
+				-- gasta fora da lista. Sem isso o numero negativo nao se explica.
+				local t = "Gasto " .. tostring(gasto) .. " = " .. tostring(tonumber(sheet.ptsPericias) or 0) .. " em pericias + " ..
+					tostring(tonumber(sheet.ptsPericiasArmas) or 0) .. " em armas"
+				if (tonumber(sheet.ptsKitPericia) or 0) ~= 0 then
+					t = t .. " + " .. tostring(tonumber(sheet.ptsKitPericia) or 0) .. " do kit (" .. tostring(sheet.kitAplicado or "?") .. ")"
+				end
+				t = t .. "\nTem " .. tostring(teto) .. " = 10 x idade " .. tostring(tonumber(sheet.idade) or 0) ..
+					" + 5 x INT " .. tostring(int) .. " + 25 por nivel acima do 1" ..
+					"\nSobra " .. tostring(teto - gasto)
+				if (tonumber(sheet.idade) or 0) == 0 then t = t .. "\n\nATENCAO: IDADE em branco derruba o teto em 10 pontos por ano." end
+				self.lblPerT.hint = t
+				self.lblPerG.hint = t
+				self.lblPerD.hint = t
 		</event></dataLink>
 		<dataLink field="level"><event name="onChange">
 				if sheet==nil then return end
+				-- Todo personagem comeca no nivel 1.
+				if (tonumber(sheet.level) or 0) &lt; 1 then sheet.level = 1 end
+				-- So o Mestre digita o nivel; o do jogador sobe pelo XP (aba Missoes).
+				-- Fora de mesa nao da para saber quem e, entao deixa editavel.
+				local mestre, semMesa = false, true
+				pcall(function ()
+					local mesa = Firecast.getMesaDe(sheet)
+					if mesa ~= nil then
+						semMesa = false
+						mestre = (mesa.meuJogador ~= nil) and (mesa.meuJogador.isMestre == true)
+					end
+				end)
+				pcall(function () self.edtLevel.readOnly = not (mestre or semMesa) end)
 				daemonAtualizaEscalas(sheet)
 				daemonAprimEfeitos(sheet)
 		</event></dataLink>
-		<dataLink fields="{'ptsAprimoramentos','ptsKitAprim','level'}"><event name="onChange">
+		<dataLink fields="{'ptsAprimoramentos','ptsKitAprim','level','racaCusto'}"><event name="onChange">
 				if sheet==nil then return end
 				local lv = tonumber(sheet.level) or 0
-				local bonus = 0
-				if lv >= 3 then bonus = math.floor((lv - 1) / 2) end
-				sheet.ptsAprimDisp = (5 + bonus) - (tonumber(sheet.ptsKitAprim) or 0) - (tonumber(sheet.ptsAprimoramentos) or 0)
-				sheet.ptsAprimGasto = (tonumber(sheet.ptsAprimoramentos) or 0) + (tonumber(sheet.ptsKitAprim) or 0)
+				-- "1 ponto de Aprimoramento a cada tres niveis" (SD 3.0 p.74 / Arkanun p.106).
+				-- floor((lv+1)/3) reproduz a coluna da tabela nos 15 niveis: +1 no 2, +2 no 5,
+				-- +3 no 8, +4 no 11, +5 no 14. A conta antiga subia a cada DOIS niveis e
+				-- chegava a 12 pontos no nivel 15, onde o livro da 10.
+				local bonus = math.floor((lv + 1) / 3)
+				-- A raca sai do mesmo bolso: "Se parte deles foi gasto em Algum Kit ou Raca,
+				-- apenas o restante podera ser utilizado" (Medieval cap. 2, passo 6). racaCusto
+				-- gravado em Main.lfm (aplicarRaca) e nao era lido em lugar nenhum.
+				local rc = tonumber(sheet.racaCusto) or 0
+				sheet.ptsAprimDisp = (5 + bonus) - (tonumber(sheet.ptsKitAprim) or 0) - rc - (tonumber(sheet.ptsAprimoramentos) or 0)
+				sheet.ptsAprimGasto = (tonumber(sheet.ptsAprimoramentos) or 0) + (tonumber(sheet.ptsKitAprim) or 0) + rc
+				-- quebra do Gasto no hint: sem isso nao da para saber de onde sai o numero,
+				-- porque o kit e a raca cobram fora da lista de aprimoramentos.
+				local kt = tonumber(sheet.ptsKitAprim) or 0
+				local txt = tostring(tonumber(sheet.ptsAprimoramentos) or 0) .. " da lista"
+				if kt ~= 0 then txt = txt .. " + " .. tostring(kt) .. " do kit (" .. tostring(sheet.kitAplicado or "?") .. ")" end
+				if rc ~= 0 then txt = txt .. " + " .. tostring(rc) .. " da raca (" .. tostring(sheet.raca or "?") .. ")" end
+				txt = "Gasto " .. tostring(sheet.ptsAprimGasto) .. " = " .. txt ..
+					"\nTem " .. tostring(5 + bonus) .. " (5 do inicio + " .. tostring(bonus) .. " por nivel " .. tostring(lv) .. ")" ..
+					"\nSobra " .. tostring(sheet.ptsAprimDisp)
+				self.lblAprimT.hint = txt
+				self.lblAprimG.hint = txt
+				self.lblAprimD.hint = txt
 				daemonAprimEfeitos(sheet)
 		</event></dataLink>
 		<dataLink fields="{'constituicaoBase','constituicaoMod','constituicaoOut','forcaBase','forcaMod','forcaOut','level','pvAprim'}"><event name="onChange">

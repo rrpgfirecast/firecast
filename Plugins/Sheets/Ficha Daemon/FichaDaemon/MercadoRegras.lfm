@@ -5,6 +5,34 @@
 	<script>
 		<![CDATA[
 -- chance (%) de alguem vender a categoria: {vilarejo, pequena cidade, cidade, cidade grande} (calibragem minha)
+-- Equipamento de aventureiro: caro, mas quem vende equipamento sempre tem.
+-- Estes NAO sofrem a reducao de disponibilidade por preco (ver daemonMercChance).
+daemonMercComum = {
+	["Kit de Primeiros Socorros"] = true,
+	["Kit de escalada"] = true,
+	["Kit de disfarces"] = true,
+	["Ferramentas de Ladrão"] = true,
+	["Frasco de água benta"] = true,
+	["Símbolo Sagrado de prata"] = true,
+	["Grimório de mago (em branco)"] = true,
+	["Lanterna furta-fogo"] = true,
+	["Corda, fio de seda, 15m"] = true,
+	["Espelho"] = true,
+	["Ampulheta"] = true,
+	["Algemas"] = true,
+	["Cadeado razoável"] = true,
+	["Cadeado Bom"] = true,
+	["Fechadura, qualidade comum"] = true,
+	["Fechadura, boa qualidade"] = true,
+	["Corrente, leve, o metro"] = true,
+	["Tenda, pavilhão"] = true,
+	["Curandeiro, por dia"] = true,
+	["Provisões desidratadas, semana"] = true,
+	["Sal, 500g"] = true,
+	["Colete de Couro"] = true,
+	["Luvas de Couro"] = true,
+}
+
 daemonMercCH = {
 	com = {100, 100, 100, 100}, beb = {100, 100, 100, 100}, est = {60, 100, 100, 100}, obj = {40, 80, 100, 100},
 	rou = {50, 80, 100, 100}, ani = {50, 80, 95, 100}, arr = {20, 50, 80, 100}, ser = {30, 60, 90, 100},
@@ -32,7 +60,13 @@ function daemonMercChance(it, tam, evDelta, evCats)
 	local t = daemonMercCH[it.c]
 	local ch = t and t[tam] or 100
 	local p = it.p or 0
-	if p >= 5000 then ch = ch * 0.25 elseif p >= 1000 then ch = ch * 0.5 elseif p >= 300 then ch = ch * 0.75 end
+	-- item comum de aventureiro nao fica raro so por ser caro, e de cidade pequena
+	-- para cima quem vende equipamento praticamente sempre tem (piso de 85%)
+	if daemonMercComum[it.n] then
+		if tam >= 2 and ch < 85 then ch = 85 end
+	else
+		if p >= 5000 then ch = ch * 0.25 elseif p >= 1000 then ch = ch * 0.5 elseif p >= 300 then ch = ch * 0.75 end
+	end
 	evDelta = tonumber(evDelta) or 0
 	if evDelta ~= 0 and daemonMercCatCasa(evCats, it) then ch = ch + evDelta end
 	if ch < 0 then ch = 0 elseif ch > 100 then ch = 100 end

@@ -82,8 +82,63 @@
 			local xp = tonumber(sheet.xp) or 0
 			self.lblXp.text = tostring(math.floor(xp))
 			self.lblGratis.text = string.format("%.2f", tonumber(sheet.ptsGratis) or 0)
-			local sug = math.floor(xp / 100)
-			self.lblNivelSug.text = "Nível sugerido pelo XP: " .. sug .. "  (100 XP por nível; o nível continua sendo definido pelo Mestre)"
+			local sug, falta = 0, nil
+			if daemonNivelPorXp ~= nil then
+				sug = daemonNivelPorXp(xp)
+				falta = daemonXpFalta(xp)
+			end
+			-- SOBE SOZINHO. Todo ganho de nível do Daemon nesta ficha é fórmula em cima
+			-- de level (pontos de perícia +25 a partir do nível 2, de atributo +1, de
+			-- aprimoramento a cada TRÊS níveis, PV +1, e PH/PF/PM/Focus de quem tem o
+			-- aprimoramento correspondente). Então não há
+			-- nada a "liberar": escrever level já solta tudo pelos dataLinks da Principal.
+			-- Só SOBE, nunca desce: baixar tiraria pontos que o jogador já gastou.
+			-- level está nos campos deste dataLink, então a escrita o dispara outra vez;
+			-- na segunda passada sug == nv e para.
+			local nv = math.floor(tonumber(sheet.level) or 0)
+			local subiu = nil
+			if sug > nv and sug > 0 then
+				sheet.level = sug
+				subiu = sug
+				-- Avisa a mesa UMA vez por nível. Sem a marca nivelAvisado o anúncio
+				-- sairia de novo a cada vez que a ficha fosse aberta, porque este
+				-- dataLink também dispara no carregamento.
+				if tostring(sheet.nivelAvisado or "") ~= tostring(sug) then
+					sheet.nivelAvisado = tostring(sug)
+					local n = sug - nv
+					-- Ponto de aprimoramento NAO vem todo nivel: "a cada tres niveis"
+					-- (SD 3.0 p.74). Tem de ser a MESMA conta do dataLink da Principal,
+					-- senao o chat anuncia um ganho que a ficha nao da.
+					local function apr(l)
+						return 5 + math.floor((l + 1) / 3)
+					end
+					local dAp = apr(sug) - apr(nv)
+					local ganhos = (25 * n) .. " pontos de perícia, " .. n .. " de atributo e " .. n .. " PV"
+					if dAp > 0 then
+						ganhos = ganhos .. ", e " .. dAp .. " ponto" .. ((dAp > 1) and "s" or "") .. " de aprimoramento"
+					end
+					pcall(function ()
+						local mesa = Firecast.getMesaDe(sheet)
+						if mesa == nil then return end
+						mesa.activeChat:enviarMensagem("⭐ " .. tostring(sheet.nome or "O personagem") ..
+							" subiu para o nível " .. sug .. "! Ganhou " .. ganhos ..
+							". Quem tem Poderes Mágicos ganha PM e Focus junto. Gaste na aba Principal.")
+					end)
+				end
+			end
+			local t = "Nível pelo XP: " .. sug
+			if falta ~= nil then
+				t = t .. "  ·  faltam " .. math.ceil(falta) .. " XP para o nível " .. (sug + 1)
+			else
+				t = t .. "  ·  teto da tabela"
+			end
+			if subiu ~= nil then
+				t = t .. "   ⭐ SUBIU PARA O NÍVEL " .. subiu .. ": gaste os pontos na aba Principal"
+				self.lblNivelSug.fontColor = "#E2B04A"
+			else
+				self.lblNivelSug.fontColor = "#C8C3B4"
+			end
+			self.lblNivelSug.text = t
 		</event>
 	</dataLink>
 </form>

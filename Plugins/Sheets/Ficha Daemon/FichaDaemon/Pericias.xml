@@ -16,7 +16,8 @@
 				if pers == nil or pers.dono == nil then doMestre = true
 				elseif pers.dono.isMestre == true then doMestre = true end
 			end)
-			local aberto = (sh.mercadoAberto == "1") or semMesa or doMestre
+			-- o Mestre tambem ve o mercado fechado; so fica sempre aberto se o Escudo nunca definiu o estado
+			local aberto = (sh.mercadoAberto == "1") or semMesa or (doMestre and tostring(sh.mercadoAberto or "") == "")
 			frm.lytMercadoLoja.visible = aberto
 			frm.lblMercadoFechado.visible = not aberto
 			if aberto then frm.lytMercado.height = 420 else frm.lytMercado.height = 150 end
@@ -66,8 +67,8 @@
 					<label name="lblMercRep" align="right" width="360" text="" fontSize="10" fontColor="#9CB6E8" horzTextAlign="trailing" margins="{right=8}" vertTextAlign="center" hint="Reputação do grupo com a Liga de Mercadores: muda o preço de compra e de venda. Quem define é o Mestre."/>
 					<dataLink fields="{'estoqueEra','localTam','mercadoMsg','mercadoOvr','eventoMercDelta','eventoMercEstq'}">
 						<event name="onChange">
-							if sheet ~= nil and daemonMercadoLista ~= nil and self.cmbMercItem ~= nil and self.cmbMercCat ~= nil then
-								daemonMercadoLista(self.cmbMercItem, self.cmbMercCat.value, self.edtMercBusca.text, NDB.getRoot(sheet))
+							if sheet ~= nil and daemonAgendaMercado ~= nil and self.cmbMercItem ~= nil and self.cmbMercCat ~= nil then
+								daemonAgendaMercado(self.cmbMercItem, self.cmbMercCat.value, self.edtMercBusca.text, NDB.getRoot(sheet))
 							end
 						</event>
 					</dataLink>
@@ -102,8 +103,8 @@
 						<event name="onChange">
 							if sheet == nil then return end
 							self.lblBargTxt.text = daemonBargTxt(sheet)
-							if daemonMercadoLista ~= nil and self.cmbMercItem ~= nil and self.cmbMercCat ~= nil then
-								daemonMercadoLista(self.cmbMercItem, self.cmbMercCat.value, self.edtMercBusca.text, sheet)
+							if daemonAgendaMercado ~= nil and self.cmbMercItem ~= nil and self.cmbMercCat ~= nil then
+								daemonAgendaMercado(self.cmbMercItem, self.cmbMercCat.value, self.edtMercBusca.text, sheet)
 							end
 						</event>
 					</dataLink>
@@ -117,7 +118,7 @@
 								daemonMercadoInicia(self.cmbMercCat, self.cmbMercItem)
 							</event>
 							<event name="onChange">
-								daemonMercadoLista(self.cmbMercItem, self.cmbMercCat.value, self.edtMercBusca.text, NDB.getRoot(sheet))
+								daemonAgendaMercado(self.cmbMercItem, self.cmbMercCat.value, self.edtMercBusca.text, NDB.getRoot(sheet))
 							</event>
 						</comboBox>
 					</rectangle>
@@ -125,7 +126,7 @@
 					<rectangle align="client" color="#0A0D13" strokeColor="#3C4860" strokeSize="1" margins="{top=3,bottom=3}">
 						<edit name="edtMercBusca" align="client" class="transparente" fontColor="#E8E3D4" margins="{left=4,right=4}" vertTextAlign="center" hint="Digite parte do nome (espada, cavalo, estalagem...) para filtrar a lista">
 							<event name="onChange">
-								daemonMercadoLista(self.cmbMercItem, self.cmbMercCat.value, self.edtMercBusca.text, NDB.getRoot(sheet))
+								daemonAgendaMercado(self.cmbMercItem, self.cmbMercCat.value, self.edtMercBusca.text, NDB.getRoot(sheet))
 							</event>
 						</edit>
 					</rectangle>
